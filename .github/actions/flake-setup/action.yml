@@ -1,6 +1,7 @@
 # Setup for the jobs of a deploy repo (e.g. terraflake's
 # OpenTofu plan/apply/deploy): Nix with access to the private flake
-# inputs, an optional /nix/store cache, an optional OpenTofu provider cache and
+# inputs, a cache of the fetched inputs, an optional /nix/store cache, an
+# optional OpenTofu provider cache and
 # the CI secrets (masked environment variables for the following steps;
 # optionally the deploy SSH key in an ssh-agent). Run it after actions/checkout:
 #
@@ -89,6 +90,13 @@ runs:
         extra_nix_config: |
           experimental-features = nix-command flakes
           sandbox = relaxed
+
+    - name: Restore Nix fetcher cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/nix
+        key: nix-fetcher-${{ runner.os }}-${{ hashFiles('flake.lock') }}
+        restore-keys: nix-fetcher-${{ runner.os }}-
 
     # Restores the newest store saved by a previous run and saves a new one
     # after a successful job (GitHub evicts the oldest past 10 GB per repo).

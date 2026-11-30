@@ -98,15 +98,14 @@ runs:
         key: nix-fetcher-${{ runner.os }}-${{ hashFiles('flake.lock') }}
         restore-keys: nix-fetcher-${{ runner.os }}-
 
-    # Restores the newest store saved by a previous run and saves a new one
-    # after a successful job (GitHub evicts the oldest past 10 GB per repo).
-    # Every caller shares the flake-deploy-* keys.
+    # Saved after a successful job (GitHub evicts the oldest past 10 GB per
+    # repo). No prefix restore: a new key starts empty, so old store paths
+    # don't pile up and slow down every restore.
     - name: Restore Nix store
       if: inputs.nix-cache == 'true'
       uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
       with:
         primary-key: flake-deploy-${{ runner.os }}-${{ hashFiles('flake.lock') }}
-        restore-prefixes-first-match: flake-deploy-${{ runner.os }}-
         gc-max-store-size-linux: 6G
 
     # Every job runs tofu init on a fresh runner; without this cache each one

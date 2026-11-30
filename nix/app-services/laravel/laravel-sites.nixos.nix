@@ -1,5 +1,6 @@
 {
   config,
+  options,
   lib,
   pkgs,
   util,
@@ -88,84 +89,97 @@ in
     description = "Laravel application configuration";
   };
 
-  config = lib.mkIf (sites != { }) {
-    systemd.tmpfiles.rules = lib.concatMap mkTmpfilesRules (lib.attrValues sites);
+  config = lib.mkMerge [
+    # Only when the host imports agenix-rekey.
+    (lib.optionalAttrs (options ? age.generators) {
+      age.generators.laravel-app-keys =
+        { pkgs, ... }:
+        ''
+          cat <<EOF
+          APP_KEY=base64:$(${pkgs.openssl}/bin/openssl rand -base64 32)
+          EOF
+        '';
+    })
 
-    system.activationScripts = lib.mkMerge (
-      lib.mapAttrsToList (
-        name: siteCfg:
-        lib.mkIf (siteCfg.generateEnv) {
-          "generate-env-${name}" = (
-            import ../../utils/generate-env.nixos.nix {
-              inherit lib pkgs siteCfg;
-              defaultEnv = (mkDefaultEnv name siteCfg);
-            }
-          );
-        }
-      ) sites
-    );
+    (lib.mkIf (sites != { }) {
+      systemd.tmpfiles.rules = lib.concatMap mkTmpfilesRules (lib.attrValues sites);
 
-    services.ts1997.nginx = {
-      enable = true;
-      virtualHosts = lib.mapAttrs (name: siteCfg: {
-        serverName = siteCfg.domain;
-        serverAliases = siteCfg.extraDomains;
-        root = siteCfg.webRoot;
-        forceWWW = siteCfg.forceWWW;
-        basicAuthFile = siteCfg.basicAuthFile;
-        user = siteCfg.user;
-        locations = mkLocations name siteCfg;
-      }) sites;
-    };
+      system.activationScripts = lib.mkMerge (
+        lib.mapAttrsToList (
+          name: siteCfg:
+          lib.mkIf (siteCfg.generateEnv) {
+            "generate-env-${name}" = (
+              import ../../utils/generate-env.nixos.nix {
+                inherit lib pkgs siteCfg;
+                defaultEnv = (mkDefaultEnv name siteCfg);
+              }
+            );
+          }
+        ) sites
+      );
 
-    services.ts1997.phpfpm = {
-      enable = true;
-      pools = lib.mapAttrs (name: siteCfg: builtins.removeAttrs siteCfg.phpPool [ "fullPackage" ]) sites;
-    };
-
-    services.ts1997.mysql = lib.mkIf (mysqlSites != { }) {
-      enable = true;
-      databases = lib.mapAttrsToList (_: siteCfg: {
-        name = siteCfg.database.name;
-        user = siteCfg.database.user;
-      }) mysqlSites;
-    };
-
-    services.ts1997.pgsql = lib.mkIf (pgsqlSites != { }) {
-      enable = true;
-      databases = lib.mapAttrsToList (_: siteCfg: {
-        name = siteCfg.database.name;
-        user = siteCfg.database.user;
-        extensions = siteCfg.database.extensions;
-      }) pgsqlSites;
-    };
-
-    services.ts1997.redis = lib.mkIf (redisSites != { }) {
-      enable = true;
-      servers = lib.mapAttrs (name: siteCfg: {
-        enable = siteCfg.redis.enable;
-        user = name;
-      }) redisSites;
-    };
-
-    services.ts1997.restic.jobs = lib.mapAttrs (name: siteCfg: {
-      inherit (siteCfg.backup) paths exclude;
-      databases = lib.optional (siteCfg.database.enable && siteCfg.backup.database) {
-        inherit (siteCfg.database) driver name;
+      services.ts1997.nginx = {
+        enable = true;
+        virtualHosts = lib.mapAttrs (name: siteCfg: {
+          serverName = siteCfg.domain;
+          serverAliases = siteCfg.extraDomains;
+          root = siteCfg.webRoot;
+          forceWWW = siteCfg.forceWWW;
+          basicAuthFile = siteCfg.basicAuthFile;
+          user = siteCfg.user;
+          locations = mkLocations name siteCfg;
+        }) sites;
       };
-    }) backupSites;
 
-    environment.systemPackages = lib.mapAttrsToList (
-      name: siteCfg:
-      import ../../utils/db-dump.nixos.nix {
-        inherit
-          config
-          lib
-          pkgs
-          name
-          ;
-        databases = [ { inherit (siteCfg.database) driver name; } ];
-      }
-    ) databaseSites;
-  };
+      services.ts1997.phpfpm = {
+        enable = true;
+        pools = lib.mapAttrs (name: siteCfg: builtins.removeAttrs siteCfg.phpPool [ "fullPackage" ]) sites;
+      };
+
+      services.ts1997.mysql = lib.mkIf (mysqlSites != { }) {
+        enable = true;
+        databases = lib.mapAttrsToList (_: siteCfg: {
+          name = siteCfg.database.name;
+          user = siteCfg.database.user;
+        }) mysqlSites;
+      };
+
+      services.ts1997.pgsql = lib.mkIf (pgsqlSites != { }) {
+        enable = true;
+        databases = lib.mapAttrsToList (_: siteCfg: {
+          name = siteCfg.database.name;
+          user = siteCfg.database.user;
+          extensions = siteCfg.database.extensions;
+        }) pgsqlSites;
+      };
+
+      services.ts1997.redis = lib.mkIf (redisSites != { }) {
+        enable = true;
+        servers = lib.mapAttrs (name: siteCfg: {
+          enable = siteCfg.redis.enable;
+          user = name;
+        }) redisSites;
+      };
+
+      services.ts1997.restic.jobs = lib.mapAttrs (name: siteCfg: {
+        inherit (siteCfg.backup) paths exclude;
+        databases = lib.optional (siteCfg.database.enable && siteCfg.backup.database) {
+          inherit (siteCfg.database) driver name;
+        };
+      }) backupSites;
+
+      environment.systemPackages = lib.mapAttrsToList (
+        name: siteCfg:
+        import ../../utils/db-dump.nixos.nix {
+          inherit
+            config
+            lib
+            pkgs
+            name
+            ;
+          databases = [ { inherit (siteCfg.database) driver name; } ];
+        }
+      ) databaseSites;
+    })
+  ];
 }

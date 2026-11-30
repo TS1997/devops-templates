@@ -45,7 +45,6 @@ runs:
       uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
       with:
         primary-key: devenv-${{ runner.os }}-${{ hashFiles('devenv.yaml', 'devenv.lock') }}
-        restore-prefixes-first-match: devenv-${{ runner.os }}-
         paths: ~/.cache/nix
         gc-max-store-size-linux: 6G
 

@@ -19,13 +19,17 @@ runs:
     - name: Locate npm cache
       id: cache-dir
       shell: devenv-run {0}
-      run: echo "dir=$(npm config get cache)" >> "$GITHUB_OUTPUT"
+      env:
+        KEY: npm-${{ runner.os }}-${{ hashFiles('**/package-lock.json', '!**/node_modules/**', '!**/vendor/**') }}
+      run: |
+        echo "dir=$(npm config get cache)" >> "$GITHUB_OUTPUT"
+        echo "key=$KEY" >> "$GITHUB_OUTPUT"
 
     - name: Restore npm cache
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.cache-dir.outputs.dir }}
-        key: npm-${{ runner.os }}-${{ hashFiles('**/package-lock.json', '!**/node_modules/**', '!**/vendor/**') }}
+        key: ${{ steps.cache-dir.outputs.key }}
         restore-keys: npm-${{ runner.os }}-
 
     - name: Install npm dependencies

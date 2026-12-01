@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   util,
   ...
 }:
@@ -49,6 +50,8 @@ in
 
   config = lib.mkIf (siteCfg.enable) {
     env = defaultEnv // siteCfg.env;
+
+    packages = with pkgs; [ wp-cli ];
 
     services.ts1997.nodejs = siteCfg.nodejs;
 

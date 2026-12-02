@@ -12,7 +12,7 @@ on:
                 required: false
                 default: "/"
                 type: string
-                description: "Path on the domain that must respond with 200 after the deploy."
+                description: "Path on the domain that must respond with 200 after the deploy. Behind basic auth, set the BASIC_AUTH secret."
             build_dir:
                 required: false
                 default: "dist"
@@ -35,6 +35,9 @@ on:
             CI_AGE_KEY:
                 # Only needed for services.ts1997.tokens (for example nodejs.auth).
                 required: false
+            BASIC_AUTH:
+                required: false
+                description: "user:password for the health check on sites behind basic auth."
 
 jobs:
     deploy:

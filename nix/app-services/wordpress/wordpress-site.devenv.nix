@@ -82,6 +82,7 @@ in
     # WordPress requires MySQL
     services.ts1997.mysql = lib.mkIf siteCfg.database.enable {
       enable = true;
+      package = siteCfg.database.package;
       databases = [
         {
           name = siteCfg.database.name;

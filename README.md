@@ -48,6 +48,8 @@ Migrations only run forward; a rollback switches the code only. Since the old re
 
 Manual rollback on the server: `ln -sfn "$(cat ~/current/.previous)" ~/current.tmp && mv -Tf ~/current.tmp ~/current`, then `artisan queue:restart` for Laravel.
 
+`laravel-deploy.yml` copies the `VITE_*` lines of the server's `.env` into the CI checkout's `.env` before `npm run build`, since Vite inlines them at build time. Set them in the site's `env`/`envSecretsFile` on the server; they take effect with the next deploy.
+
 ### Static sites
 
 `services.ts1997.staticSites.<name>` on the server serves `~/current` with nginx. In the site repo, `services.ts1997.staticSite` (devenv) sets up Node.js and `hosts`, and `static-deploy.yml` runs `npm run build` and deploys only `build_dir` (default `dist`) as a release. Nothing is shared between releases.

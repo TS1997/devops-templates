@@ -92,6 +92,25 @@ jobs:
       - name: Install Composer dependencies
         uses: TS1997/devops-templates/.github/actions/composer-install@master
 
+      # Vite inlines VITE_* at build time, so take them from the server's .env
+      # (~/shared/.env with releases). .env* is never uploaded by the rsync.
+      - name: Load server Vite env
+        shell: bash
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          REMOTE_HOST: ${{ steps.target.outputs.host }}
+          REMOTE_USER: ${{ steps.target.outputs.user }}
+        run: |
+          set -euo pipefail
+          key_file="$RUNNER_TEMP/deploy-key"
+          trap 'rm -f "$key_file"' EXIT
+          (umask 077 && printf '%s\n' "$SSH_KEY" > "$key_file")
+          ssh -i "$key_file" -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+            "$REMOTE_USER@$REMOTE_HOST" \
+            'if [ -f shared/.env ]; then cat shared/.env; elif [ -f .env ]; then cat .env; fi' \
+            | { grep -E '^VITE_[A-Za-z0-9_]*=' || true; } > .env
+          echo "Loaded $(wc -l < .env) VITE_* variables from the server .env."
+
       - name: Build assets
         uses: TS1997/devops-templates/.github/actions/npm-build@master
 

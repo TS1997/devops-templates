@@ -5,6 +5,7 @@
   siteCfg,
 }:
 let
+  redisCfg = config.services.ts1997.redis.servers.${name} or null;
   mailpitCfg = config.services.ts1997.mailpit or null;
   mailpitPorts = config.processes.mailpit.ports or null;
   dbCfg = config.services.ts1997.mysql;
@@ -22,6 +23,15 @@ in
   DB_HOST = "localhost:${dbCfg.socket}";
 
   DB_PREFIX = "${siteCfg.tablePrefix}";
+
+  WP_REDIS_CLIENT = "phpredis";
+  WP_REDIS_HOST = if (redisCfg != null && redisCfg.enable) then redisCfg.socket else null;
+  WP_REDIS_PASSWORD = null;
+  WP_REDIS_PORT =
+    if (redisCfg != null && redisCfg.enable) then
+      (if redisCfg.port == 0 then 0 else config.processes.redis.ports.main.value)
+    else
+      null;
 
   SMTP_HOST = if (mailpitCfg != null && mailpitCfg.enable) then mailpitCfg.smtp.host else "127.0.0.1";
   SMTP_PORT = if (mailpitCfg != null && mailpitCfg.enable) then mailpitPorts.smtp.value else 1025;

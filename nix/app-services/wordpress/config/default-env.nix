@@ -32,6 +32,8 @@ in
       (if redisCfg.port == 0 then 0 else config.processes.redis.ports.main.value)
     else
       null;
+  WP_REDIS_SCHEME = if (redisCfg != null && redisCfg.enable) then "unix" else "tcp";
+  WP_REDIS_PATH = if (redisCfg != null && redisCfg.enable) then redisCfg.socket else null;
 
   SMTP_HOST = if (mailpitCfg != null && mailpitCfg.enable) then mailpitCfg.smtp.host else "127.0.0.1";
   SMTP_PORT = if (mailpitCfg != null && mailpitCfg.enable) then mailpitPorts.smtp.value else 1025;

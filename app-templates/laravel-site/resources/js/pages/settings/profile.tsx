@@ -5,16 +5,17 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import type { SharedPageProps } from '@/generated/types/App/Data';
 import type { ProfilePage } from '@/generated/types/App/Data/Pages/Settings';
 
 export default function Profile({ mustVerifyEmail, status }: ProfilePage) {
-  const { user } = usePage().props;
+  const { user } = usePage<SharedPageProps>().props;
 
   return (
     <>
       <Head title="Profile settings" />
 
-      <h1 className="sr-only">Profile settings</h1>
+      <Heading as="h1" title="Profile settings" />
 
       <div className="space-y-6">
         <Heading
@@ -66,7 +67,7 @@ export default function Profile({ mustVerifyEmail, status }: ProfilePage) {
                 <InputError className="mt-2" message={errors.email} />
               </div>
 
-              {mustVerifyEmail && user?.emailVerifiedAt === null && (
+              {mustVerifyEmail && !user?.emailVerifiedAt && (
                 <div>
                   <p className="-mt-4 text-sm text-muted-foreground">
                     Your email address is unverified.{' '}
@@ -103,12 +104,3 @@ export default function Profile({ mustVerifyEmail, status }: ProfilePage) {
     </>
   );
 }
-
-Profile.layout = {
-  breadcrumbs: [
-    {
-      title: 'Profile settings',
-      href: route('profile.edit'),
-    },
-  ],
-};

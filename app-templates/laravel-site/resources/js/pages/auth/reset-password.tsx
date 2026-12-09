@@ -1,4 +1,5 @@
 import { Form, Head } from '@inertiajs/react';
+import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
@@ -15,6 +16,11 @@ export default function ResetPassword({ token, email }: Props) {
   return (
     <>
       <Head title="Reset password" />
+      <Heading
+        as="h1"
+        title="Reset password"
+        description="Please enter your new password below"
+      />
 
       <Form
         action={route('password.update')}
@@ -81,8 +87,3 @@ export default function ResetPassword({ token, email }: Props) {
     </>
   );
 }
-
-ResetPassword.layout = {
-  title: 'Reset password',
-  description: 'Please enter your new password below',
-};

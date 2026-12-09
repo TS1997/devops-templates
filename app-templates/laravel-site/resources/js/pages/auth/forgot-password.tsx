@@ -1,6 +1,7 @@
 // Components
 import { Form, Head } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
+import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
@@ -11,6 +12,11 @@ export default function ForgotPassword({ status }: { status?: string }) {
   return (
     <>
       <Head title="Forgot password" />
+      <Heading
+        as="h1"
+        title="Forgot password"
+        description="Enter your email to receive a password reset link"
+      />
 
       {status && (
         <div className="mb-4 text-center text-sm font-medium text-green-600">
@@ -60,8 +66,3 @@ export default function ForgotPassword({ status }: { status?: string }) {
     </>
   );
 }
-
-ForgotPassword.layout = {
-  title: 'Forgot password',
-  description: 'Enter your email to receive a password reset link',
-};

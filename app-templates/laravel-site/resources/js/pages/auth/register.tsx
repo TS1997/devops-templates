@@ -1,4 +1,5 @@
 import { Form, Head } from '@inertiajs/react';
+import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -11,6 +12,11 @@ export default function Register() {
   return (
     <>
       <Head title="Register" />
+      <Heading
+        as="h1"
+        title="Create an account"
+        description="Enter your details below to create your account"
+      />
       <Form
         action={route('register.store')}
         method="post"
@@ -99,8 +105,3 @@ export default function Register() {
     </>
   );
 }
-
-Register.layout = {
-  title: 'Create an account',
-  description: 'Enter your details below to create your account',
-};

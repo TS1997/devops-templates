@@ -3,7 +3,6 @@
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 Route::middleware(['auth'])->group(function () {
     Route::get('settings', fn() => redirect()->route('profile.edit'));
@@ -20,6 +19,4 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('settings/password', [SecurityController::class, 'update'])
         ->middleware('throttle:6,1')
         ->name('user-password.update');
-
-    Route::get('settings/appearance', fn() => Inertia::render('settings/appearance'))->name('appearance.edit');
 });

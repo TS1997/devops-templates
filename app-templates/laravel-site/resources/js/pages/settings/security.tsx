@@ -45,7 +45,7 @@ export default function Security({
     <>
       <Head title="Security settings" />
 
-      <h1 className="sr-only">Security settings</h1>
+      <Heading as="h1" title="Security settings" />
 
       <div className="space-y-6">
         <Heading
@@ -218,12 +218,3 @@ export default function Security({
     </>
   );
 }
-
-Security.layout = {
-  breadcrumbs: [
-    {
-      title: 'Security settings',
-      href: route('security.edit'),
-    },
-  ],
-};

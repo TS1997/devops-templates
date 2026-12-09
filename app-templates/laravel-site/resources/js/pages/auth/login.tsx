@@ -1,4 +1,5 @@
 import { Form, Head } from '@inertiajs/react';
+import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -22,6 +23,11 @@ export default function Login({
   return (
     <>
       <Head title="Log in" />
+      <Heading
+        as="h1"
+        title="Log in to your account"
+        description="Enter your email and password below to log in"
+      />
 
       <Form
         action={route('login.store')}
@@ -108,8 +114,3 @@ export default function Login({
     </>
   );
 }
-
-Login.layout = {
-  title: 'Log in to your account',
-  description: 'Enter your email and password below to log in',
-};

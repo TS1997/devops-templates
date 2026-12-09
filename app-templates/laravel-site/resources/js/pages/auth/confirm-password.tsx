@@ -1,4 +1,5 @@
 import { Form, Head } from '@inertiajs/react';
+import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,11 @@ export default function ConfirmPassword() {
   return (
     <>
       <Head title="Confirm password" />
+      <Heading
+        as="h1"
+        title="Confirm your password"
+        description="This is a secure area of the application. Please confirm your password before continuing."
+      />
 
       <Form
         action={route('password.confirm.store')}
@@ -46,9 +52,3 @@ export default function ConfirmPassword() {
     </>
   );
 }
-
-ConfirmPassword.layout = {
-  title: 'Confirm your password',
-  description:
-    'This is a secure area of the application. Please confirm your password before continuing.',
-};

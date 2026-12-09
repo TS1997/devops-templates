@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Data\UserData;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use NielsNumbers\LaravelLocalizer\Routing\LocalizerZiggyV2;
@@ -36,10 +37,7 @@ class HandleInertiaRequests extends Middleware {
         return [
             ...parent::share($request),
             'name' => config('app.name'),
-            'auth' => [
-                'user' => $request->user(),
-            ],
-            'sidebarOpen' => !$request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'user' => $request->user() ? UserData::from($request->user()) : null,
             'locale' => app()->getLocale(),
             'defaultLocale' => config('app.fallback_locale'),
             'supportedLocales' => config('localizer.supported_locales'),

@@ -9,6 +9,6 @@ class UserData extends Data {
     public function __construct(
         public string $name,
         public string $email,
-        public Carbon $emailVerifiedAt,
+        public ?Carbon $emailVerifiedAt,
     ) {}
 }

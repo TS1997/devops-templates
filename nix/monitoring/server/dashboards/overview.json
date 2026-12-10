@@ -31,10 +31,7 @@
         "label": "Server",
         "type": "query",
         "datasource": { "type": "prometheus", "uid": "${datasource}" },
-        "query": {
-          "query": "label_values(up{job=\"node\"}, server)",
-          "refId": "server"
-        },
+        "query": { "query": "label_values(up{job=\"node\"}, server)", "refId": "server" },
         "definition": "label_values(up{job=\"node\"}, server)",
         "refresh": 2,
         "sort": 1,
@@ -48,10 +45,7 @@
         "label": "Environment",
         "type": "query",
         "datasource": { "type": "prometheus", "uid": "${datasource}" },
-        "query": {
-          "query": "label_values(ts1997_application_info, environment)",
-          "refId": "environment"
-        },
+        "query": { "query": "label_values(ts1997_application_info, environment)", "refId": "environment" },
         "definition": "label_values(ts1997_application_info, environment)",
         "refresh": 2,
         "sort": 1,
@@ -184,224 +178,211 @@
       }
     },
     {
-      "id": 10,
-      "type": "row",
-      "title": "$server",
-      "repeat": "server",
-      "collapsed": false,
-      "gridPos": { "x": 0, "y": 4, "w": 24, "h": 1 },
-      "panels": []
-    },
-    {
-      "id": 11,
-      "type": "stat",
-      "title": "Health",
-      "description": "Down: not scraped. Incident: a firing alert that isn't a warning. Warning: a firing warning.",
-      "gridPos": { "x": 0, "y": 5, "w": 4, "h": 5 },
+      "id": 5,
+      "type": "table",
+      "title": "Servers",
+      "description": "Health: Down = not scraped, Incident = a firing alert that isn't a warning, Warning = a firing warning.",
+      "gridPos": { "x": 0, "y": 4, "w": 24, "h": 10 },
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "links": [
-        {
-          "title": "View server details",
-          "url": "/d/rYdddlPWk/node-exporter-full?var-job=node&var-nodename=${server}&var-node=${server}&${__url_time_range}"
-        }
-      ],
       "targets": [
         {
           "refId": "A",
           "expr": "max by (server) (\n    (up{job=\"node\", server=~\"$server\"} == bool 0) * 3\n  or\n    label_replace(max by (instance) (ALERTS{alertstate=\"firing\", severity!=\"warning\", instance=~\"$server\"}) * 2, \"server\", \"$1\", \"instance\", \"(.*)\")\n  or\n    label_replace(max by (instance) (ALERTS{alertstate=\"firing\", severity=\"warning\", instance=~\"$server\"}), \"server\", \"$1\", \"instance\", \"(.*)\")\n)",
-          "instant": true
-        }
-      ],
-      "options": {
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "textMode": "value",
-        "reduceOptions": { "calcs": ["lastNotNull"] }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "noValue": "Unknown",
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": { "text": "Healthy", "color": "green", "index": 0 },
-                "1": { "text": "Warning", "color": "orange", "index": 1 },
-                "2": { "text": "Incident", "color": "red", "index": 2 },
-                "3": { "text": "Down", "color": "dark-red", "index": 3 }
-              }
-            }
-          ],
-          "links": [
-            {
-              "title": "View server details",
-              "url": "/d/rYdddlPWk/node-exporter-full?var-job=node&var-nodename=${server}&var-node=${server}&${__url_time_range}"
-            }
-          ]
-        },
-        "overrides": []
-      }
-    },
-    {
-      "id": 12,
-      "type": "stat",
-      "title": "Specs",
-      "gridPos": { "x": 4, "y": 5, "w": 6, "h": 5 },
-      "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "count by (server) (node_cpu_seconds_total{mode=\"idle\", server=~\"$server\"})",
-          "legendFormat": "vCPU",
+          "format": "table",
           "instant": true
         },
         {
           "refId": "B",
-          "expr": "max by (server) (node_memory_MemTotal_bytes{server=~\"$server\"})",
-          "legendFormat": "RAM",
+          "expr": "count by (server) (node_cpu_seconds_total{mode=\"idle\", server=~\"$server\"})",
+          "format": "table",
           "instant": true
         },
         {
           "refId": "C",
+          "expr": "max by (server) (node_memory_MemTotal_bytes{server=~\"$server\"})",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "D",
+          "expr": "100 * (1 - avg by (server) (rate(node_cpu_seconds_total{mode=\"idle\", server=~\"$server\"}[5m])))",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "E",
+          "expr": "100 * (1 - max by (server) (node_memory_MemAvailable_bytes{server=~\"$server\"}) / max by (server) (node_memory_MemTotal_bytes{server=~\"$server\"}))",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "F",
+          "expr": "max by (server) (100 * (1 - node_filesystem_avail_bytes{fstype!~\"tmpfs|ramfs\", server=~\"$server\"} / node_filesystem_size_bytes{fstype!~\"tmpfs|ramfs\", server=~\"$server\"}))",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "G",
           "expr": "max by (server) (node_time_seconds{server=~\"$server\"} - node_boot_time_seconds{server=~\"$server\"})",
-          "legendFormat": "Uptime",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "H",
+          "expr": "ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}",
+          "format": "table",
           "instant": true
         }
       ],
+      "transformations": [
+        {
+          "id": "groupBy",
+          "filter": { "id": "byRefId", "options": "H" },
+          "options": {
+            "fields": {
+              "server": { "operation": "groupby" },
+              "application": { "operation": "aggregate", "aggregations": ["allValues"] }
+            }
+          }
+        },
+        {
+          "id": "joinByField",
+          "options": { "byField": "server", "mode": "outer" }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true,
+              "Time 3": true,
+              "Time 4": true,
+              "Time 5": true,
+              "Time 6": true,
+              "Time 7": true
+            },
+            "indexByName": {
+              "server": 0,
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3,
+              "Value #D": 4,
+              "Value #E": 5,
+              "Value #F": 6,
+              "Value #G": 7,
+              "application (allValues)": 8
+            },
+            "renameByName": {
+              "server": "Server",
+              "Value #A": "Health",
+              "Value #B": "vCPU",
+              "Value #C": "Memory",
+              "Value #D": "CPU",
+              "Value #E": "RAM",
+              "Value #F": "Disk",
+              "Value #G": "Uptime",
+              "application (allValues)": "Hosted applications"
+            }
+          }
+        }
+      ],
       "options": {
-        "colorMode": "none",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "textMode": "value_and_name",
-        "orientation": "vertical",
-        "reduceOptions": { "calcs": ["lastNotNull"] },
-        "text": { "titleSize": 12, "valueSize": 18 }
+        "showHeader": true,
+        "cellHeight": "md",
+        "sortBy": [{ "displayName": "Server", "desc": false }]
       },
       "fieldConfig": {
-        "defaults": { "color": { "mode": "fixed", "fixedColor": "text" } },
+        "defaults": {
+          "custom": { "align": "auto", "cellOptions": { "type": "auto" } },
+          "noValue": "–"
+        },
         "overrides": [
           {
-            "matcher": { "id": "byFrameRefID", "options": "B" },
+            "matcher": { "id": "byName", "options": "Server" },
             "properties": [
-              { "id": "unit", "value": "bytes" },
-              { "id": "decimals", "value": 0 }
+              { "id": "custom.width", "value": 150 },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "View server details",
+                    "url": "/d/rYdddlPWk/node-exporter-full?var-job=node&var-nodename=${__value.raw}&var-node=${__value.raw}&${__url_time_range}"
+                  }
+                ]
+              }
             ]
           },
           {
-            "matcher": { "id": "byFrameRefID", "options": "C" },
+            "matcher": { "id": "byName", "options": "Health" },
+            "properties": [
+              { "id": "custom.width", "value": 110 },
+              { "id": "custom.align", "value": "center" },
+              { "id": "custom.cellOptions", "value": { "type": "color-background", "mode": "basic" } },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": { "text": "Healthy", "color": "green", "index": 0 },
+                      "1": { "text": "Warning", "color": "orange", "index": 1 },
+                      "2": { "text": "Incident", "color": "red", "index": 2 },
+                      "3": { "text": "Down", "color": "dark-red", "index": 3 }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "vCPU" },
+            "properties": [{ "id": "custom.width", "value": 70 }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Memory" },
+            "properties": [
+              { "id": "unit", "value": "bytes" },
+              { "id": "decimals", "value": 0 },
+              { "id": "custom.width", "value": 90 }
+            ]
+          },
+          {
+            "matcher": { "id": "byRegexp", "options": "^(CPU|RAM|Disk)$" },
+            "properties": [
+              { "id": "unit", "value": "percent" },
+              { "id": "decimals", "value": 0 },
+              { "id": "min", "value": 0 },
+              { "id": "max", "value": 100 },
+              { "id": "custom.width", "value": 150 },
+              { "id": "color", "value": { "mode": "thresholds" } },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    { "color": "green", "value": null },
+                    { "color": "orange", "value": 70 },
+                    { "color": "red", "value": 85 }
+                  ]
+                }
+              },
+              { "id": "custom.cellOptions", "value": { "type": "gauge", "mode": "basic", "valueDisplayMode": "text" } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Uptime" },
             "properties": [
               { "id": "unit", "value": "s" },
-              { "id": "decimals", "value": 0 }
+              { "id": "decimals", "value": 0 },
+              { "id": "custom.width", "value": 100 }
             ]
-          }
-        ]
-      }
-    },
-    {
-      "id": 13,
-      "type": "stat",
-      "title": "Usage",
-      "gridPos": { "x": 10, "y": 5, "w": 14, "h": 5 },
-      "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "100 * (1 - avg by (server) (rate(node_cpu_seconds_total{mode=\"idle\", server=~\"$server\"}[5m])))",
-          "legendFormat": "CPU"
-        },
-        {
-          "refId": "B",
-          "expr": "100 * (1 - max by (server) (node_memory_MemAvailable_bytes{server=~\"$server\"}) / max by (server) (node_memory_MemTotal_bytes{server=~\"$server\"}))",
-          "legendFormat": "RAM"
-        },
-        {
-          "refId": "C",
-          "expr": "max by (server) (100 * (1 - node_filesystem_avail_bytes{fstype!~\"tmpfs|ramfs\", server=~\"$server\"} / node_filesystem_size_bytes{fstype!~\"tmpfs|ramfs\", server=~\"$server\"}))",
-          "legendFormat": "Disk"
-        }
-      ],
-      "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "textMode": "value_and_name",
-        "orientation": "vertical",
-        "reduceOptions": { "calcs": ["lastNotNull"] },
-        "text": { "titleSize": 12, "valueSize": 24 }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "decimals": 0,
-          "min": 0,
-          "max": 100,
-          "color": { "mode": "thresholds" },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              { "color": "green", "value": null },
-              { "color": "orange", "value": 70 },
-              { "color": "red", "value": 85 }
-            ]
-          }
-        },
-        "overrides": []
-      }
-    },
-    {
-      "id": 14,
-      "type": "stat",
-      "title": "Hosted applications",
-      "description": "Production in grey, other environments in orange. Click an application to open it.",
-      "gridPos": { "x": 0, "y": 10, "w": 24, "h": 4 },
-      "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "ts1997_application_info{server=~\"$server\", environment=\"production\", environment=~\"$environment\"}",
-          "legendFormat": "{{application}}",
-          "instant": true
-        },
-        {
-          "refId": "B",
-          "expr": "ts1997_application_info{server=~\"$server\", environment!=\"production\", environment=~\"$environment\"}",
-          "legendFormat": "{{application}}",
-          "instant": true
-        }
-      ],
-      "options": {
-        "colorMode": "background_solid",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "textMode": "name",
-        "orientation": "auto",
-        "wideLayout": true,
-        "minVizWidth": 140,
-        "minVizHeight": 36,
-        "reduceOptions": { "calcs": ["lastNotNull"] },
-        "text": { "valueSize": 14 }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "noValue": "No applications",
-          "color": { "mode": "fixed", "fixedColor": "#3a3d45" },
-          "links": [
-            {
-              "title": "Open ${__field.labels.application}",
-              "url": "https://${__field.labels.domain}",
-              "targetBlank": true
-            }
-          ]
-        },
-        "overrides": [
+          },
           {
-            "matcher": { "id": "byFrameRefID", "options": "B" },
+            "matcher": { "id": "byName", "options": "Hosted applications" },
             "properties": [
-              {
-                "id": "color",
-                "value": { "mode": "fixed", "fixedColor": "semi-dark-orange" }
-              }
+              { "id": "custom.cellOptions", "value": { "type": "pill" } },
+              { "id": "custom.wrapText", "value": true }
             ]
           }
         ]
@@ -471,13 +452,7 @@
                 "properties": [
                   {
                     "id": "links",
-                    "value": [
-                      {
-                        "title": "Open site",
-                        "url": "https://${__value.raw}",
-                        "targetBlank": true
-                      }
-                    ]
+                    "value": [{ "title": "Open site", "url": "https://${__value.raw}", "targetBlank": true }]
                   }
                 ]
               },
@@ -488,7 +463,7 @@
                     "id": "links",
                     "value": [
                       {
-                        "title": "Server details",
+                        "title": "View server details",
                         "url": "/d/rYdddlPWk/node-exporter-full?var-job=node&var-nodename=${__value.raw}&var-node=${__value.raw}&${__url_time_range}"
                       }
                     ]
@@ -498,10 +473,7 @@
               {
                 "matcher": { "id": "byName", "options": "Environment" },
                 "properties": [
-                  {
-                    "id": "custom.cellOptions",
-                    "value": { "type": "color-text" }
-                  },
+                  { "id": "custom.cellOptions", "value": { "type": "color-text" } },
                   {
                     "id": "mappings",
                     "value": [

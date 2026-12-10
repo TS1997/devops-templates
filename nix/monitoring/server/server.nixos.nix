@@ -33,6 +33,7 @@ let
   dashboards = pkgs.runCommand "grafana-dashboards" { } ''
     mkdir $out
     cp ${nodeExporterFullDashboard} $out/node-exporter-full.json
+    cp ${./dashboards/overview.json} $out/overview.json
   '';
 in
 {
@@ -68,6 +69,7 @@ in
           secret_key = "$__file{${cfg.grafana.secretKeyFile}}";
           cookie_secure = true;
         };
+        dashboards.default_home_dashboard_path = "${dashboards}/overview.json";
       };
 
       provision = {

@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  util,
   ...
 }:
 let
@@ -50,6 +51,7 @@ in
 
         serviceConfig = {
           Type = "oneshot";
+          Slice = util.appSlice name;
           User = siteCfg.user;
           WorkingDirectory = siteCfg.currentDir;
           ExecStart = "${siteCfg.phpPool.fullPackage}/bin/php artisan schedule:run";

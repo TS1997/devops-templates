@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  util,
   ...
 }:
 let
@@ -52,6 +53,7 @@ in
 
         serviceConfig = {
           Type = "simple";
+          Slice = util.appSlice name;
           User = siteCfg.user;
           Group = siteCfg.user;
           WorkingDirectory = siteCfg.currentDir;

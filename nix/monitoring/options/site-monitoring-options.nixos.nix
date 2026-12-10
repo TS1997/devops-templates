@@ -15,6 +15,12 @@
           defaultText = lib.literalExpression ''appEnv or "production"'';
           description = "Environment label of the site in monitoring.";
         };
+
+        http = lib.mkOption {
+          type = lib.types.submodule { imports = [ ./http-check-options.nixos.nix ]; };
+          default = { };
+          description = "HTTPS availability check of the site.";
+        };
       };
     };
     default = { };

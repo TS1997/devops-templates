@@ -21,7 +21,19 @@
     domain = lib.mkOption {
       type = lib.types.str;
       default = "";
-      description = "Domain the application is served on.";
+      description = "Domain the application is served on. Applications without a domain aren't probed.";
+    };
+
+    database = lib.mkOption {
+      type = lib.types.str;
+      default = "";
+      description = "Name of the application's MySQL or PostgreSQL database, if any.";
+    };
+
+    http = lib.mkOption {
+      type = lib.types.submodule { imports = [ ../../options/http-check-options.nixos.nix ]; };
+      default = { };
+      description = "HTTPS availability check of the application.";
     };
   };
 }

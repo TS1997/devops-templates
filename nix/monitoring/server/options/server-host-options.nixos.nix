@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, util, ... }:
 {
   options = {
     address = lib.mkOption {
@@ -7,11 +7,15 @@
     };
 
     exporters = lib.mkOption {
-      type = lib.types.attrsOf lib.types.port;
+      type = lib.types.attrsOf (
+        util.submodule {
+          imports = [ ../../options/scrape-job-options.nixos.nix ];
+        }
+      );
       default = {
-        node = 9100;
+        node.port = 9100;
       };
-      description = "Exporters to scrape (job name to port).";
+      description = "Exporters to scrape, keyed by job name.";
     };
 
     applications = lib.mkOption {

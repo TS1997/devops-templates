@@ -30,6 +30,35 @@
       '';
     };
 
+    exporters = lib.genAttrs [ "nginx" "phpfpm" "mysqld" "postgres" "redis" "cadvisor" ] (
+      name:
+      lib.mkOption {
+        type = lib.types.submodule {
+          options.enable = lib.mkEnableOption "the ${name} exporter (defaults to whether the service runs on the host)";
+        };
+        default = { };
+        description = "The ${name} exporter.";
+      }
+    );
+
+    scrapeJobs = lib.mkOption {
+      type = lib.types.attrsOf (
+        util.submodule {
+          imports = [ ../../options/scrape-job-options.nixos.nix ];
+        }
+      );
+      default = { };
+      internal = true;
+      description = "Exporters on this host, keyed by Prometheus job name; filled in by the exporter modules.";
+    };
+
+    applications = lib.mkOption {
+      type = lib.types.listOf lib.types.attrs;
+      readOnly = true;
+      internal = true;
+      description = "All monitored applications on this host (sites and extra applications), read by the exporter modules.";
+    };
+
     export = lib.mkOption {
       type = lib.types.attrs;
       readOnly = true;

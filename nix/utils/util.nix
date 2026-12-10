@@ -23,6 +23,9 @@ let
           config._module.args = { inherit pkgs util; };
         }
       );
+
+    # systemd slice grouping all units of a site; `-` means nesting in slice names.
+    appSlice = name: "ts1997-${lib.replaceStrings [ "-" ] [ "\\x2d" ] name}.slice";
   };
 in
 {

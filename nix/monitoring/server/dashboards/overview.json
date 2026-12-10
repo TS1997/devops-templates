@@ -1,19 +1,31 @@
 {
   "uid": "ts1997-overview",
   "title": "Overview",
-  "tags": [
-    "ts1997"
-  ],
+  "tags": ["ts1997"],
   "editable": true,
   "graphTooltip": 0,
   "refresh": "1m",
   "schemaVersion": 41,
   "time": {
-    "from": "now-6h",
+    "from": "now-24h",
     "to": "now"
   },
   "timezone": "browser",
   "links": [
+    {
+      "title": "Application",
+      "type": "link",
+      "icon": "dashboard",
+      "url": "/d/ts1997-application/application",
+      "keepTime": true
+    },
+    {
+      "title": "Capacity",
+      "type": "link",
+      "icon": "dashboard",
+      "url": "/d/ts1997-capacity/capacity",
+      "keepTime": false
+    },
     {
       "title": "Node Exporter Full",
       "type": "link",
@@ -50,12 +62,8 @@
         "includeAll": true,
         "allValue": ".*",
         "current": {
-          "text": [
-            "All"
-          ],
-          "value": [
-            "$__all"
-          ]
+          "text": ["All"],
+          "value": ["$__all"]
         }
       },
       {
@@ -77,12 +85,8 @@
         "includeAll": true,
         "allValue": ".*",
         "current": {
-          "text": [
-            "All"
-          ],
-          "value": [
-            "$__all"
-          ]
+          "text": ["All"],
+          "value": ["$__all"]
         }
       }
     ]
@@ -115,9 +119,7 @@
         "justifyMode": "auto",
         "textMode": "value",
         "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ]
+          "calcs": ["lastNotNull"]
         }
       },
       "fieldConfig": {
@@ -157,9 +159,7 @@
         "justifyMode": "auto",
         "textMode": "value",
         "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ]
+          "calcs": ["lastNotNull"]
         }
       },
       "fieldConfig": {
@@ -176,7 +176,7 @@
       "id": 3,
       "type": "stat",
       "title": "Incidents",
-      "description": "Firing alerts that aren't warnings.",
+      "description": "Firing critical alerts.",
       "gridPos": {
         "x": 12,
         "y": 0,
@@ -190,7 +190,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "count(ALERTS{alertstate=\"firing\", severity!=\"warning\", instance=~\"$server\"}) or vector(0)",
+          "expr": "count(ALERTS{alertstate=\"firing\", severity=\"critical\", server=~\"$server\"}) or vector(0)",
           "instant": true
         }
       ],
@@ -200,9 +200,7 @@
         "justifyMode": "auto",
         "textMode": "value",
         "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ]
+          "calcs": ["lastNotNull"]
         }
       },
       "fieldConfig": {
@@ -245,7 +243,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "count(ALERTS{alertstate=\"firing\", severity=\"warning\", instance=~\"$server\"}) or vector(0)",
+          "expr": "count(ALERTS{alertstate=\"firing\", severity=\"warning\", server=~\"$server\"}) or vector(0)",
           "instant": true
         }
       ],
@@ -255,9 +253,7 @@
         "justifyMode": "auto",
         "textMode": "value",
         "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ]
+          "calcs": ["lastNotNull"]
         }
       },
       "fieldConfig": {
@@ -300,7 +296,7 @@
       "id": 11,
       "type": "stat",
       "title": "",
-      "description": "Down: not scraped. Incident: a firing alert that isn't a warning. Warning: a firing warning.",
+      "description": "Down: not scraped. Incident: a production site is down, or a firing critical alert. Warning: a staging site is down, a backup is late, or a firing warning.",
       "gridPos": {
         "x": 0,
         "y": 4,
@@ -320,7 +316,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max by (server) (\n    (up{job=\"node\", server=~\"$server\"} == bool 0) * 3\n  or\n    label_replace(max by (instance) (ALERTS{alertstate=\"firing\", severity!=\"warning\", instance=~\"$server\"}) * 2, \"server\", \"$1\", \"instance\", \"(.*)\")\n  or\n    label_replace(max by (instance) (ALERTS{alertstate=\"firing\", severity=\"warning\", instance=~\"$server\"}), \"server\", \"$1\", \"instance\", \"(.*)\")\n)",
+          "expr": "max by (server) (\n    (up{job=\"node\", server=~\"$server\"} == bool 0) * 3\n  or\n    label_replace(max by (server) (ALERTS{alertstate=\"firing\", severity=\"critical\", server=~\"$server\"}) * 2, \"source\", \"critical\", \"\", \"\")\n  or\n    label_replace(max by (server) (ALERTS{alertstate=\"firing\", severity=\"warning\", server=~\"$server\"}), \"source\", \"warning\", \"\", \"\")\n  or\n    max by (server) (\n        (probe_success{job=\"blackbox\", environment=\"production\", server=~\"$server\"} == bool 0) * 2\n      or\n        (probe_success{job=\"blackbox\", environment!=\"production\", server=~\"$server\"} == bool 0)\n      or\n        (time() - ts1997_backup_last_success_timestamp_seconds{server=~\"$server\"} > bool 93600)\n    )\n)",
           "instant": true
         }
       ],
@@ -330,9 +326,7 @@
         "justifyMode": "center",
         "textMode": "value",
         "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ]
+          "calcs": ["lastNotNull"]
         },
         "text": {
           "valueSize": 26
@@ -410,6 +404,12 @@
           "expr": "max by (server) (node_time_seconds{server=~\"$server\"} - node_boot_time_seconds{server=~\"$server\"})",
           "legendFormat": "Uptime",
           "instant": true
+        },
+        {
+          "refId": "D",
+          "expr": "sum by (server) (max by (server, device) (node_filesystem_size_bytes{fstype!~\"tmpfs|ramfs|vfat\", server=~\"$server\"}))",
+          "legendFormat": "Disk",
+          "instant": true
         }
       ],
       "options": {
@@ -419,9 +419,7 @@
         "textMode": "value_and_name",
         "orientation": "horizontal",
         "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ]
+          "calcs": ["lastNotNull"]
         },
         "text": {
           "titleSize": 12,
@@ -458,6 +456,18 @@
               {
                 "id": "unit",
                 "value": "s"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "D"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
               }
             ]
           }
@@ -503,9 +513,7 @@
         "textMode": "value_and_name",
         "orientation": "auto",
         "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ]
+          "calcs": ["lastNotNull"]
         },
         "text": {
           "titleSize": 12,
@@ -546,6 +554,7 @@
       "id": 14,
       "type": "table",
       "title": "Applications",
+      "description": "Down: the HTTPS check fails. Late backup: no successful backup in the last 26 hours.",
       "gridPos": {
         "x": 14,
         "y": 4,
@@ -556,10 +565,16 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
+      "links": [
+        {
+          "title": "Application details",
+          "url": "/d/ts1997-application/application?var-server=${server}&${__url_time_range}"
+        }
+      ],
       "targets": [
         {
           "refId": "A",
-          "expr": "ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}",
+          "expr": "label_replace(\n  ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}\n    and on (server, application) (max by (server, application) (probe_success{job=\"blackbox\"}) == 0),\n  \"environment\", \"down\", \"\", \"\"\n)\nor\nlabel_replace(\n  ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}\n    and on (server, application) (time() - max by (server, application) (ts1997_backup_last_success_timestamp_seconds) > 93600)\n    unless on (server, application) (max by (server, application) (probe_success{job=\"blackbox\"}) == 0),\n  \"environment\", \"late backup\", \"\", \"\"\n)\nor\n(\n  ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}\n    unless on (server, application) (\n        (max by (server, application) (probe_success{job=\"blackbox\"}) == 0)\n      or\n        (time() - max by (server, application) (ts1997_backup_last_success_timestamp_seconds) > 93600)\n    )\n)",
           "format": "table",
           "instant": true
         }
@@ -574,9 +589,7 @@
               },
               "application": {
                 "operation": "aggregate",
-                "aggregations": [
-                  "allValues"
-                ]
+                "aggregations": ["allValues"]
               }
             }
           }
@@ -637,13 +650,21 @@
                   {
                     "type": "value",
                     "options": {
-                      "production": {
-                        "color": "green",
+                      "down": {
+                        "color": "red",
                         "index": 0
                       },
-                      "staging": {
+                      "late backup": {
                         "color": "orange",
                         "index": 1
+                      },
+                      "production": {
+                        "color": "green",
+                        "index": 2
+                      },
+                      "staging": {
+                        "color": "blue",
+                        "index": 3
                       }
                     }
                   }

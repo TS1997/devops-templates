@@ -5,6 +5,8 @@
   ...
 }:
 {
+  imports = [ ../../../monitoring/options/site-monitoring-options.nixos.nix ];
+
   options = {
     enable = lib.mkEnableOption "this static site";
 

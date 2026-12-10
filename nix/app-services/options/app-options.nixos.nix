@@ -5,6 +5,8 @@
   ...
 }:
 {
+  imports = [ ../../monitoring/options/site-monitoring-options.nixos.nix ];
+
   options = {
     envSecretsFile = lib.mkOption {
       type = lib.types.nullOr lib.types.path;

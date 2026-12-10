@@ -6,8 +6,22 @@
 }:
 let
   cfg = config.services.ts1997.monitoring.server;
-  nodeExporterPort = toString config.services.prometheus.exporters.node.port;
   grafanaPort = config.services.grafana.settings.server.http_port;
+
+  exporterNames = lib.unique (
+    lib.concatMap (host: lib.attrNames host.exporters) (lib.attrValues cfg.hosts)
+  );
+
+  scrapeConfig = exporter: {
+    job_name = exporter;
+    static_configs = lib.mapAttrsToList (name: host: {
+      targets = [ "${host.address}:${toString host.exporters.${exporter}}" ];
+      labels = host.labels // {
+        instance = name;
+        server = name;
+      };
+    }) (lib.filterAttrs (_: host: host.exporters ? ${exporter}) cfg.hosts);
+  };
 
   # "Node Exporter Full", https://grafana.com/grafana/dashboards/1860
   nodeExporterFullDashboard = pkgs.fetchurl {
@@ -45,14 +59,39 @@ in
     hosts = lib.mkOption {
       type = lib.types.attrsOf (
         lib.types.submodule {
-          options.address = lib.mkOption {
-            type = lib.types.str;
-            description = "Address the host's exporters are scraped on.";
+          options = {
+            address = lib.mkOption {
+              type = lib.types.str;
+              description = "Address the host's exporters are scraped on.";
+            };
+
+            exporters = lib.mkOption {
+              type = lib.types.attrsOf lib.types.port;
+              default = {
+                node = 9100;
+              };
+              description = "Exporters to scrape (job name to port).";
+            };
+
+            applications = lib.mkOption {
+              type = lib.types.listOf lib.types.attrs;
+              default = [ ];
+              description = "Applications running on the host, see `services.ts1997.monitoring.node.export`.";
+            };
+
+            labels = lib.mkOption {
+              type = lib.types.attrsOf lib.types.str;
+              default = { };
+              description = "Extra labels added to every series scraped from the host.";
+            };
           };
         }
       );
       default = { };
-      description = "Hosts to scrape, keyed by the name used as `instance` label.";
+      description = ''
+        Hosts to scrape, keyed by the name used as `instance` and `server` label.
+        Usually generated with `lib.monitoring.hostsFrom`.
+      '';
     };
 
     grafana = {
@@ -75,15 +114,7 @@ in
       retentionTime = cfg.retentionTime;
       globalConfig.scrape_interval = cfg.scrapeInterval;
 
-      scrapeConfigs = [
-        {
-          job_name = "node";
-          static_configs = lib.mapAttrsToList (name: host: {
-            targets = [ "${host.address}:${nodeExporterPort}" ];
-            labels.instance = name;
-          }) cfg.hosts;
-        }
-      ];
+      scrapeConfigs = map scrapeConfig exporterNames;
     };
 
     services.grafana = {

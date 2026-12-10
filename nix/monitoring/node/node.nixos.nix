@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  util,
   ...
 }:
 let
@@ -29,7 +30,8 @@ let
     ) siteOptions
   );
 
-  applications = siteApplications ++ cfg.extraApplications;
+  # Sorted so the generated file doesn't change when module import order does.
+  applications = lib.sort (a: b: a.name < b.name) (siteApplications ++ cfg.extraApplications);
 
   escapeLabel = lib.replaceStrings [ "\\" "\"" "\n" ] [ "\\\\" "\\\"" "\\n" ];
 
@@ -44,61 +46,12 @@ let
   );
 in
 {
-  options.services.ts1997.monitoring.node = {
-    enable = lib.mkEnableOption "Host metrics (node exporter) for the central monitoring server";
-
-    allowFrom = lib.mkOption {
-      type = lib.types.listOf lib.types.str;
-      default = [ ];
-      example = [ "203.0.113.10" ];
-      description = "IPv4 addresses allowed to scrape the exporters, usually the monitoring server.";
+  options.services.ts1997.monitoring.node = lib.mkOption {
+    type = util.submodule {
+      imports = [ ./options/node-options.nixos.nix ];
     };
-
-    extraApplications = lib.mkOption {
-      type = lib.types.listOf (
-        lib.types.submodule {
-          options = {
-            name = lib.mkOption {
-              type = lib.types.str;
-              description = "Application name, used as `application` label.";
-            };
-            framework = lib.mkOption {
-              type = lib.types.str;
-              example = "matomo";
-              description = "What the application runs on.";
-            };
-            environment = lib.mkOption {
-              type = lib.types.str;
-              default = "production";
-              description = "Environment label.";
-            };
-            domain = lib.mkOption {
-              type = lib.types.str;
-              default = "";
-              description = "Domain the application is served on.";
-            };
-          };
-        }
-      );
-      default = [ ];
-      description = "Applications that aren't ts1997 sites, added to the application inventory.";
-    };
-
-    textfileDirectory = lib.mkOption {
-      type = lib.types.str;
-      default = "/var/lib/ts1997-monitoring/textfile";
-      readOnly = true;
-      description = ''
-        Directory read by the node exporter textfile collector. Other modules write
-        `<name>.prom` files here (atomically: write a temp file, then rename).
-      '';
-    };
-
-    export = lib.mkOption {
-      type = lib.types.attrs;
-      readOnly = true;
-      description = "What this host exposes to the monitoring server (exporter ports, applications); read by `lib.monitoring.hostsFrom`.";
-    };
+    default = { };
+    description = "Node exporter and application inventory for the central monitoring server.";
   };
 
   config = lib.mkMerge [

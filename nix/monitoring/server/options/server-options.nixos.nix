@@ -1,0 +1,49 @@
+{ lib, util, ... }:
+{
+  options = {
+    enable = lib.mkEnableOption "The central monitoring server (Prometheus, Alertmanager and Grafana)";
+
+    domain = lib.mkOption {
+      type = lib.types.str;
+      example = "monitoring.example.com";
+      description = "Domain Grafana is served on, through nginx with ACME.";
+    };
+
+    retentionTime = lib.mkOption {
+      type = lib.types.str;
+      default = "1y";
+      description = "How long Prometheus keeps metrics.";
+    };
+
+    scrapeInterval = lib.mkOption {
+      type = lib.types.str;
+      default = "30s";
+      description = "Default Prometheus scrape interval.";
+    };
+
+    hosts = lib.mkOption {
+      type = lib.types.attrsOf (
+        util.submodule {
+          imports = [ ./server-host-options.nixos.nix ];
+        }
+      );
+      default = { };
+      description = ''
+        Hosts to scrape, keyed by the name used as `instance` and `server` label.
+        Usually generated with `lib.monitoring.hostsFrom`.
+      '';
+    };
+
+    grafana = {
+      adminPasswordFile = lib.mkOption {
+        type = lib.types.str;
+        description = "File with the Grafana admin password, readable by the grafana user.";
+      };
+
+      secretKeyFile = lib.mkOption {
+        type = lib.types.str;
+        description = "File with the Grafana secret key, readable by the grafana user.";
+      };
+    };
+  };
+}

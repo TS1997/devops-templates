@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  util,
   ...
 }:
 let
@@ -35,76 +36,12 @@ let
   '';
 in
 {
-  options.services.ts1997.monitoring.server = {
-    enable = lib.mkEnableOption "The central monitoring server (Prometheus, Alertmanager and Grafana)";
-
-    domain = lib.mkOption {
-      type = lib.types.str;
-      example = "monitoring.example.com";
-      description = "Domain Grafana is served on, through nginx with ACME.";
+  options.services.ts1997.monitoring.server = lib.mkOption {
+    type = util.submodule {
+      imports = [ ./options/server-options.nixos.nix ];
     };
-
-    retentionTime = lib.mkOption {
-      type = lib.types.str;
-      default = "1y";
-      description = "How long Prometheus keeps metrics.";
-    };
-
-    scrapeInterval = lib.mkOption {
-      type = lib.types.str;
-      default = "30s";
-      description = "Default Prometheus scrape interval.";
-    };
-
-    hosts = lib.mkOption {
-      type = lib.types.attrsOf (
-        lib.types.submodule {
-          options = {
-            address = lib.mkOption {
-              type = lib.types.str;
-              description = "Address the host's exporters are scraped on.";
-            };
-
-            exporters = lib.mkOption {
-              type = lib.types.attrsOf lib.types.port;
-              default = {
-                node = 9100;
-              };
-              description = "Exporters to scrape (job name to port).";
-            };
-
-            applications = lib.mkOption {
-              type = lib.types.listOf lib.types.attrs;
-              default = [ ];
-              description = "Applications running on the host, see `services.ts1997.monitoring.node.export`.";
-            };
-
-            labels = lib.mkOption {
-              type = lib.types.attrsOf lib.types.str;
-              default = { };
-              description = "Extra labels added to every series scraped from the host.";
-            };
-          };
-        }
-      );
-      default = { };
-      description = ''
-        Hosts to scrape, keyed by the name used as `instance` and `server` label.
-        Usually generated with `lib.monitoring.hostsFrom`.
-      '';
-    };
-
-    grafana = {
-      adminPasswordFile = lib.mkOption {
-        type = lib.types.str;
-        description = "File with the Grafana admin password, readable by the grafana user.";
-      };
-
-      secretKeyFile = lib.mkOption {
-        type = lib.types.str;
-        description = "File with the Grafana secret key, readable by the grafana user.";
-      };
-    };
+    default = { };
+    description = "Central monitoring server (Prometheus, Alertmanager and Grafana).";
   };
 
   config = lib.mkIf cfg.enable {

@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  util,
   ...
 }:
 let
@@ -12,11 +13,12 @@ let
   alertRules.groups = [ (import ./rules/node.nix) ];
 in
 {
-  options.services.ts1997.monitoring.alerting = {
-    slack.webhookFile = lib.mkOption {
-      type = lib.types.str;
-      description = "File with the Slack incoming webhook URL alerts are sent to.";
+  options.services.ts1997.monitoring.alerting = lib.mkOption {
+    type = util.submodule {
+      imports = [ ./options/alerting-options.nixos.nix ];
     };
+    default = { };
+    description = "Alert rules and Alertmanager notifications of the monitoring server.";
   };
 
   config = lib.mkIf server.enable {

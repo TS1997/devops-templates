@@ -28,13 +28,11 @@
 
   config = {
     packages =
-      if pkgs.stdenv.hostPlatform.system != "aarch64-darwin" then
-        (with pkgs; [
-          wl-clipboard
-          ripgrep
-        ])
-      else
-        [ ];
+      (with pkgs; [
+        git
+        ripgrep
+      ])
+      ++ lib.optionals (pkgs.stdenv.hostPlatform.system != "aarch64-darwin") [ pkgs.wl-clipboard ];
 
     processes = {
       env-config.exec = ''

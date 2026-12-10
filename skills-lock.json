@@ -1,0 +1,152 @@
+{
+  "skills": {
+    "alerting-irm": {
+      "commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
+      "computedHash": "83da3a896c281bb9f82a92a1328e5a78a34840b1c968779d37b24783f30bd540",
+      "skillPath": "skills/grafana-core/alerting-irm/SKILL.md",
+      "source": "grafana/skills",
+      "sourceType": "github"
+    },
+    "alloy": {
+      "commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
+      "computedHash": "b888b5ccefa4c0c44e4dce61b1091d09dbc5c3874303ca204f3efcf206d33093",
+      "skillPath": "skills/grafana-core/alloy/SKILL.md",
+      "source": "grafana/skills",
+      "sourceType": "github"
+    },
+    "beyla": {
+      "commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
+      "computedHash": "700f72fb7960180c93261e2093815ed67e17bd47056246af399f56c65cf02fbe",
+      "skillPath": "skills/grafana-core/beyla/SKILL.md",
+      "source": "grafana/skills",
+      "sourceType": "github"
+    },
+    "dashboarding": {
+      "commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
+      "computedHash": "4fbaa0ef1b4d80df923a0960de0b17fc0ba394b3c262389499b8a744a65291bf",
+      "skillPath": "skills/grafana-core/dashboarding/SKILL.md",
+      "source": "grafana/skills",
+      "sourceType": "github"
+    },
+    "grafana-oss": {
+      "commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
+      "computedHash": "1f7d5cd7960686d534407584293df4e71de010a626d3be60b6b5df975f558897",
+      "skillPath": "skills/grafana-core/grafana-oss/SKILL.md",
+      "source": "grafana/skills",
+      "sourceType": "github"
+    },
+    "k6": {
+      "commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
+      "computedHash": "64134d01f65a7eac154b8cab18a0cbb761ba5c1fb1b275ba7f9590ca4cfdb35a",
+      "skillPath": "skills/grafana-k6/k6/SKILL.md",
+      "source": "grafana/skills",
+      "sourceType": "github"
+    },
+    "k6-browser-test": {
+      "commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
+      "computedHash": "d7120515ca350af41a71b2a69f6ae6015e612aa52a1ae97bc3e4f0dda228350b",
+      "skillPath": "skills/grafana-k6/k6-browser-test/SKILL.md",
+      "source": "grafana/skills",
+      "sourceType": "github"
+    },
+    "k6-cloud-investigate-test": {
+      "commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
+      "computedHash": "54b56c758134b4f87d1ed3c5234e546a84f77970c5c5c87cf35155e8a7bc3028",
+      "skillPath": "skills/grafana-k6/k6-cloud-investigate-test/SKILL.md",
+      "source": "grafana/skills",
+      "sourceType": "github"
+    },
+    "k6-docs": {
+      "commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
+      "computedHash": "56d9c96fea1af411df6ece08a32e3111e7303b44f9d221e6db0e469babb73eed",
+      "skillPath": "skills/grafana-k6/k6-docs/SKILL.md",
+      "source": "grafana/skills",
+      "sourceType": "github"
+    },
+    "k6-manage": {
+      "commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
+      "computedHash": "2efc856cfec1b232e4d3c24316d15ae8cb0fe86596f995d8950e4c847fd65cd6",
+      "skillPath": "skills/grafana-k6/k6-manage/SKILL.md",
+      "source": "grafana/skills",
+      "sourceType": "github"
+    },
+    "k6-perf-test-website": {
+      "commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
+      "computedHash": "63494b063d0db3762e68122afde4f8f4728cac486c4d3d81af94c8f02fb55c27",
+      "skillPath": "skills/grafana-k6/k6-perf-test-website/SKILL.md",
+      "source": "grafana/skills",
+      "sourceType": "github"
+    },
+    "k6-test-maintenance": {
+      "commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
+      "computedHash": "e877c9057b6ef2240fb4dccbfd71393137805235d861af4c3de6371bbeab6ca8",
+      "skillPath": "skills/grafana-k6/k6-test-maintenance/SKILL.md",
+      "source": "grafana/skills",
+      "sourceType": "github"
+    },
+    "k6-trend-analysis": {
+      "commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
+      "computedHash": "fc8dd75b1c7803fd3a83538d78607d304d702ae1d3c253ac7c1014828f2823f5",
+      "skillPath": "skills/grafana-k6/k6-trend-analysis/SKILL.md",
+      "source": "grafana/skills",
+      "sourceType": "github"
+    },
+    "loki": {
+      "commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
+      "computedHash": "3b6c0fc9d89e59922413feb8795524eeaf197e20048a54c60af987bbcbe3980d",
+      "skillPath": "skills/grafana-lgtm/loki/SKILL.md",
+      "source": "grafana/skills",
+      "sourceType": "github"
+    },
+    "opentelemetry": {
+      "commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
+      "computedHash": "e4302d3369cb60e2cfc300624b8f686537251f13a6dc3f0c86d1b16e3c7d0b22",
+      "skillPath": "skills/grafana-core/opentelemetry/SKILL.md",
+      "source": "grafana/skills",
+      "sourceType": "github"
+    },
+    "prometheus": {
+      "commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
+      "computedHash": "11459f6990a2d0a7b31df2954e99c7d9b3dee0b3e01653d00c6c6e12df6a31bd",
+      "skillPath": "skills/grafana-lgtm/prometheus/SKILL.md",
+      "source": "grafana/skills",
+      "sourceType": "github"
+    },
+    "prometheus-cardinality-troubleshooter": {
+      "commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
+      "computedHash": "64a9173c9157555419220d3d80dcfcf69b5f1550d2cbecc73988d71f5bb996fa",
+      "skillPath": "skills/grafana-cloud/prometheus-cardinality-troubleshooter/SKILL.md",
+      "source": "grafana/skills",
+      "sourceType": "github"
+    },
+    "prometheus-label-strategy": {
+      "commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
+      "computedHash": "c01f0ecf6089dca20f518ea777f1cb77ec210244663db3eb3b99ab798c713403",
+      "skillPath": "skills/grafana-cloud/prometheus-label-strategy/SKILL.md",
+      "source": "grafana/skills",
+      "sourceType": "github"
+    },
+    "promql": {
+      "commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
+      "computedHash": "cd2734ebf460270c3c0b17abe568f7283f77e2336c3ffc5687ccb7dcc1de08e1",
+      "skillPath": "skills/grafana-core/promql/SKILL.md",
+      "source": "grafana/skills",
+      "sourceType": "github"
+    },
+    "pyroscope": {
+      "commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
+      "computedHash": "e564907ee9b9e0990098a08a2320f7b35dbcb25741e7c12669bee3408d42f4c7",
+      "skillPath": "skills/grafana-lgtm/pyroscope/SKILL.md",
+      "source": "grafana/skills",
+      "sourceType": "github"
+    },
+    "tempo": {
+      "commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
+      "computedHash": "6e96f6b216660cb1bff0756615912cba969c5328195a1ef88847f4ef09028d62",
+      "skillPath": "skills/grafana-lgtm/tempo/SKILL.md",
+      "source": "grafana/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

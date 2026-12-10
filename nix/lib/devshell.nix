@@ -2,6 +2,7 @@
 pkgs.mkShell {
   packages = [
     pkgs.age
+    pkgs.gcx
     agenix-rekey
     (pkgs.callPackage ../pkgs/select-age-identity.nix { })
   ];

@@ -36,7 +36,7 @@
         "kind": "Panel",
         "spec": {
           "id": 1,
-          "title": "Status",
+          "title": "Node exporter",
           "description": "Whether Prometheus reaches the node exporter.",
           "links": [],
           "data": {
@@ -74,7 +74,7 @@
             "version": "",
             "spec": {
               "options": {
-                "colorMode": "background",
+                "colorMode": "value",
                 "graphMode": "none",
                 "justifyMode": "center",
                 "textMode": "value",
@@ -500,7 +500,7 @@
         "kind": "Panel",
         "spec": {
           "id": 8,
-          "title": "Failed units",
+          "title": "Failed services",
           "description": "systemd units in the failed state; see Services below.",
           "links": [],
           "data": {
@@ -518,7 +518,7 @@
                         "name": "${datasource}"
                       },
                       "spec": {
-                        "expr": "count(node_systemd_unit_state{server=\"$server\", state=\"failed\"} == 1) or vector(0)",
+                        "expr": "count(node_systemd_unit_state{server=\"$server\", state=\"failed\"} == 1) or (0 * count(node_systemd_unit_state{server=\"$server\",state=\"failed\"}))",
                         "instant": true,
                         "range": false
                       }
@@ -538,7 +538,7 @@
             "version": "",
             "spec": {
               "options": {
-                "colorMode": "background",
+                "colorMode": "value",
                 "graphMode": "none",
                 "justifyMode": "center",
                 "textMode": "value",
@@ -594,7 +594,7 @@
                         "name": "${datasource}"
                       },
                       "spec": {
-                        "expr": "count(ALERTS{server=\"$server\", alertstate=\"firing\", severity!=\"none\"}) or vector(0)",
+                        "expr": "count(ALERTS{server=\"$server\", alertstate=\"firing\", severity!=\"none\"}) or (0 * count(up{server=\"$server\",job=\"node\"}))",
                         "instant": true,
                         "range": false
                       }
@@ -614,7 +614,7 @@
             "version": "",
             "spec": {
               "options": {
-                "colorMode": "background",
+                "colorMode": "value",
                 "graphMode": "none",
                 "justifyMode": "center",
                 "textMode": "value",
@@ -1117,7 +1117,7 @@
         "kind": "Panel",
         "spec": {
           "id": 105,
-          "title": "Pressure",
+          "title": "Time waiting for resources",
           "description": "Share of time some task waited for the resource (Linux PSI). Sustained values above 10 % mean the server is short on it, even when utilization looks fine.",
           "links": [],
           "data": {
@@ -1627,7 +1627,7 @@
         "kind": "Panel",
         "spec": {
           "id": 201,
-          "title": "Applications",
+          "title": "Applications on this server",
           "description": "Resources of each application's systemd slice (PHP-FPM, Redis, workers, backups, ...). Shared services (nginx, MySQL, PostgreSQL) are not included. Restarts are over the selected time range.",
           "links": [],
           "data": {
@@ -1708,27 +1708,6 @@
                         "name": "${datasource}"
                       },
                       "spec": {
-                        "expr": "max by (application) (max_over_time(application:memory_working_set_bytes:sum{server=\"$server\"}[7d]))",
-                        "instant": true,
-                        "range": false,
-                        "format": "table"
-                      }
-                    },
-                    "refId": "D",
-                    "hidden": false
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "${datasource}"
-                      },
-                      "spec": {
                         "expr": "max by (application) (ts1997_application_disk_bytes{server=\"$server\"})",
                         "instant": true,
                         "range": false,
@@ -1736,48 +1715,6 @@
                       }
                     },
                     "refId": "E",
-                    "hidden": false
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "${datasource}"
-                      },
-                      "spec": {
-                        "expr": "sum by (application) (application:disk_io_bytes:rate5m{server=\"$server\"})",
-                        "instant": true,
-                        "range": false,
-                        "format": "table"
-                      }
-                    },
-                    "refId": "F",
-                    "hidden": false
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "${datasource}"
-                      },
-                      "spec": {
-                        "expr": "sum by (application) (application:processes:sum{server=\"$server\"})",
-                        "instant": true,
-                        "range": false,
-                        "format": "table"
-                      }
-                    },
-                    "refId": "G",
                     "hidden": false
                   }
                 },
@@ -1848,10 +1785,7 @@
                         "Value #I": 3,
                         "Value #B": 4,
                         "Value #C": 5,
-                        "Value #D": 6,
                         "Value #E": 7,
-                        "Value #F": 8,
-                        "Value #G": 9,
                         "Value #H": 10
                       },
                       "renameByName": {
@@ -1860,10 +1794,7 @@
                         "environment": "Environment",
                         "Value #B": "CPU",
                         "Value #C": "Memory",
-                        "Value #D": "Memory peak (7d)",
                         "Value #E": "Files",
-                        "Value #F": "Disk I/O",
-                        "Value #G": "Processes",
                         "Value #H": "Restarts",
                         "Value #I": "Site"
                       }
@@ -1988,52 +1919,12 @@
                   {
                     "matcher": {
                       "id": "byName",
-                      "options": "Memory peak (7d)"
-                    },
-                    "properties": [
-                      {
-                        "id": "unit",
-                        "value": "bytes"
-                      }
-                    ]
-                  },
-                  {
-                    "matcher": {
-                      "id": "byName",
                       "options": "Files"
                     },
                     "properties": [
                       {
                         "id": "unit",
                         "value": "bytes"
-                      },
-                      {
-                        "id": "noValue",
-                        "value": "–"
-                      }
-                    ]
-                  },
-                  {
-                    "matcher": {
-                      "id": "byName",
-                      "options": "Disk I/O"
-                    },
-                    "properties": [
-                      {
-                        "id": "unit",
-                        "value": "Bps"
-                      }
-                    ]
-                  },
-                  {
-                    "matcher": {
-                      "id": "byName",
-                      "options": "Processes"
-                    },
-                    "properties": [
-                      {
-                        "id": "decimals",
-                        "value": 0
                       },
                       {
                         "id": "noValue",
@@ -2469,8 +2360,8 @@
         "kind": "Panel",
         "spec": {
           "id": 301,
-          "title": "Filesystems",
-          "description": "Growth and forecasts are a straight line through the last 7 days; treat them as estimates.",
+          "title": "Filesystem headroom and growth",
+          "description": "Per persistent mount. Growth uses a seven-day linear fit; forecasts require samples from at least six days ago and positive growth. A blank forecast is not a promise of free space.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2550,7 +2441,7 @@
                         "name": "${datasource}"
                       },
                       "spec": {
-                        "expr": "max by (mountpoint) (-deriv(node_filesystem_avail_bytes{server=\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"}[7d]) * 86400)",
+                        "expr": "max by (mountpoint) (-deriv(node_filesystem_avail_bytes{server=\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"}[7d]) * 86400) and on (mountpoint) max by (mountpoint) (node_filesystem_avail_bytes{server=\"$server\",fstype!~\"tmpfs|ramfs\",mountpoint!=\"/nix/store\"} offset 6d)",
                         "instant": true,
                         "range": false,
                         "format": "table"
@@ -2571,28 +2462,7 @@
                         "name": "${datasource}"
                       },
                       "spec": {
-                        "expr": "max by (mountpoint) (clamp_min((node_filesystem_avail_bytes{server=\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"} - 0.2 * node_filesystem_size_bytes{server=\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"}) / (-deriv(node_filesystem_avail_bytes{server=\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"}[7d]) > 0), 0))",
-                        "instant": true,
-                        "range": false,
-                        "format": "table"
-                      }
-                    },
-                    "refId": "E",
-                    "hidden": false
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "${datasource}"
-                      },
-                      "spec": {
-                        "expr": "max by (mountpoint) (clamp_min((node_filesystem_avail_bytes{server=\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"} - 0.1 * node_filesystem_size_bytes{server=\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"}) / (-deriv(node_filesystem_avail_bytes{server=\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"}[7d]) > 0), 0))",
+                        "expr": "max by (mountpoint) (clamp_min((node_filesystem_avail_bytes{server=\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"} - 0.1 * node_filesystem_size_bytes{server=\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"}) / (-deriv(node_filesystem_avail_bytes{server=\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"}[7d]) > 0), 0)) and on (mountpoint) max by (mountpoint) (node_filesystem_avail_bytes{server=\"$server\",fstype!~\"tmpfs|ramfs\",mountpoint!=\"/nix/store\"} offset 6d)",
                         "instant": true,
                         "range": false,
                         "format": "table"
@@ -2613,7 +2483,7 @@
                         "name": "${datasource}"
                       },
                       "spec": {
-                        "expr": "max by (mountpoint) (clamp_min((node_filesystem_avail_bytes{server=\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"} - 0 * node_filesystem_size_bytes{server=\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"}) / (-deriv(node_filesystem_avail_bytes{server=\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"}[7d]) > 0), 0))",
+                        "expr": "max by (mountpoint) (clamp_min((node_filesystem_avail_bytes{server=\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"} - 0 * node_filesystem_size_bytes{server=\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"}) / (-deriv(node_filesystem_avail_bytes{server=\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"}[7d]) > 0), 0)) and on (mountpoint) max by (mountpoint) (node_filesystem_avail_bytes{server=\"$server\",fstype!~\"tmpfs|ramfs\",mountpoint!=\"/nix/store\"} offset 6d)",
                         "instant": true,
                         "range": false,
                         "format": "table"
@@ -2646,7 +2516,6 @@
                         "Value #B": 2,
                         "Value #C": 3,
                         "Value #D": 4,
-                        "Value #E": 5,
                         "Value #F": 6,
                         "Value #G": 7
                       },
@@ -2656,7 +2525,6 @@
                         "Value #B": "Used",
                         "Value #C": "Inodes used",
                         "Value #D": "Growth per day",
-                        "Value #E": "80 % in",
                         "Value #F": "90 % in",
                         "Value #G": "Full in"
                       }
@@ -2835,69 +2703,6 @@
                   {
                     "matcher": {
                       "id": "byName",
-                      "options": "80 % in"
-                    },
-                    "properties": [
-                      {
-                        "id": "custom.cellOptions",
-                        "value": {
-                          "type": "color-text"
-                        }
-                      },
-                      {
-                        "id": "unit",
-                        "value": "dtdurations"
-                      },
-                      {
-                        "id": "noValue",
-                        "value": "Not growing"
-                      },
-                      {
-                        "id": "mappings",
-                        "value": [
-                          {
-                            "type": "value",
-                            "options": {
-                              "0": {
-                                "text": "Reached",
-                                "color": "red",
-                                "index": 0
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      {
-                        "id": "thresholds",
-                        "value": {
-                          "mode": "absolute",
-                          "steps": [
-                            {
-                              "value": null,
-                              "color": "red"
-                            },
-                            {
-                              "value": 2592000,
-                              "color": "orange"
-                            },
-                            {
-                              "value": 7776000,
-                              "color": "text"
-                            }
-                          ]
-                        }
-                      },
-                      {
-                        "id": "color",
-                        "value": {
-                          "mode": "thresholds"
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "matcher": {
-                      "id": "byName",
                       "options": "90 % in"
                     },
                     "properties": [
@@ -2913,7 +2718,7 @@
                       },
                       {
                         "id": "noValue",
-                        "value": "Not growing"
+                        "value": "No estimate"
                       },
                       {
                         "id": "mappings",
@@ -2976,7 +2781,7 @@
                       },
                       {
                         "id": "noValue",
-                        "value": "Not growing"
+                        "value": "No estimate"
                       },
                       {
                         "id": "mappings",
@@ -3279,498 +3084,12 @@
           }
         }
       },
-      "panel-401": {
-        "kind": "Panel",
-        "spec": {
-          "id": 401,
-          "title": "CPU p95 (7d)",
-          "description": "95 % of the time CPU usage was below this.",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "${datasource}"
-                      },
-                      "spec": {
-                        "expr": "quantile_over_time(0.95, server:cpu_usage:ratio_rate5m{server=\"$server\"}[7d])",
-                        "instant": true,
-                        "range": false
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "stat",
-            "version": "",
-            "spec": {
-              "options": {
-                "colorMode": "value",
-                "graphMode": "none",
-                "justifyMode": "center",
-                "textMode": "value",
-                "reduceOptions": {
-                  "calcs": ["lastNotNull"]
-                }
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "color": {
-                    "mode": "thresholds",
-                    "fixedColor": "text"
-                  },
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": null,
-                        "color": "green"
-                      },
-                      {
-                        "value": 0.7,
-                        "color": "orange"
-                      },
-                      {
-                        "value": 0.85,
-                        "color": "red"
-                      }
-                    ]
-                  },
-                  "unit": "percentunit"
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-402": {
-        "kind": "Panel",
-        "spec": {
-          "id": 402,
-          "title": "CPU p95 (30d)",
-          "description": "",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "${datasource}"
-                      },
-                      "spec": {
-                        "expr": "quantile_over_time(0.95, server:cpu_usage:ratio_rate5m{server=\"$server\"}[30d])",
-                        "instant": true,
-                        "range": false
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "stat",
-            "version": "",
-            "spec": {
-              "options": {
-                "colorMode": "value",
-                "graphMode": "none",
-                "justifyMode": "center",
-                "textMode": "value",
-                "reduceOptions": {
-                  "calcs": ["lastNotNull"]
-                }
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "color": {
-                    "mode": "thresholds",
-                    "fixedColor": "text"
-                  },
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": null,
-                        "color": "green"
-                      },
-                      {
-                        "value": 0.7,
-                        "color": "orange"
-                      },
-                      {
-                        "value": 0.85,
-                        "color": "red"
-                      }
-                    ]
-                  },
-                  "unit": "percentunit"
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-403": {
-        "kind": "Panel",
-        "spec": {
-          "id": 403,
-          "title": "CPU p95 (90d)",
-          "description": "",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "${datasource}"
-                      },
-                      "spec": {
-                        "expr": "quantile_over_time(0.95, server:cpu_usage:ratio_rate5m{server=\"$server\"}[90d])",
-                        "instant": true,
-                        "range": false
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "stat",
-            "version": "",
-            "spec": {
-              "options": {
-                "colorMode": "value",
-                "graphMode": "none",
-                "justifyMode": "center",
-                "textMode": "value",
-                "reduceOptions": {
-                  "calcs": ["lastNotNull"]
-                }
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "color": {
-                    "mode": "thresholds",
-                    "fixedColor": "text"
-                  },
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": null,
-                        "color": "green"
-                      },
-                      {
-                        "value": 0.7,
-                        "color": "orange"
-                      },
-                      {
-                        "value": 0.85,
-                        "color": "red"
-                      }
-                    ]
-                  },
-                  "unit": "percentunit"
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-404": {
-        "kind": "Panel",
-        "spec": {
-          "id": 404,
-          "title": "Memory peak (7d)",
-          "description": "",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "${datasource}"
-                      },
-                      "spec": {
-                        "expr": "max_over_time(server:memory_used:ratio{server=\"$server\"}[7d])",
-                        "instant": true,
-                        "range": false
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "stat",
-            "version": "",
-            "spec": {
-              "options": {
-                "colorMode": "value",
-                "graphMode": "none",
-                "justifyMode": "center",
-                "textMode": "value",
-                "reduceOptions": {
-                  "calcs": ["lastNotNull"]
-                }
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "color": {
-                    "mode": "thresholds",
-                    "fixedColor": "text"
-                  },
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": null,
-                        "color": "green"
-                      },
-                      {
-                        "value": 0.85,
-                        "color": "orange"
-                      },
-                      {
-                        "value": 0.95,
-                        "color": "red"
-                      }
-                    ]
-                  },
-                  "unit": "percentunit"
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-405": {
-        "kind": "Panel",
-        "spec": {
-          "id": 405,
-          "title": "Memory peak (30d)",
-          "description": "",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "${datasource}"
-                      },
-                      "spec": {
-                        "expr": "max_over_time(server:memory_used:ratio{server=\"$server\"}[30d])",
-                        "instant": true,
-                        "range": false
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "stat",
-            "version": "",
-            "spec": {
-              "options": {
-                "colorMode": "value",
-                "graphMode": "none",
-                "justifyMode": "center",
-                "textMode": "value",
-                "reduceOptions": {
-                  "calcs": ["lastNotNull"]
-                }
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "color": {
-                    "mode": "thresholds",
-                    "fixedColor": "text"
-                  },
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": null,
-                        "color": "green"
-                      },
-                      {
-                        "value": 0.85,
-                        "color": "orange"
-                      },
-                      {
-                        "value": 0.95,
-                        "color": "red"
-                      }
-                    ]
-                  },
-                  "unit": "percentunit"
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-406": {
-        "kind": "Panel",
-        "spec": {
-          "id": 406,
-          "title": "Memory peak (90d)",
-          "description": "",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "${datasource}"
-                      },
-                      "spec": {
-                        "expr": "max_over_time(server:memory_used:ratio{server=\"$server\"}[90d])",
-                        "instant": true,
-                        "range": false
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "stat",
-            "version": "",
-            "spec": {
-              "options": {
-                "colorMode": "value",
-                "graphMode": "none",
-                "justifyMode": "center",
-                "textMode": "value",
-                "reduceOptions": {
-                  "calcs": ["lastNotNull"]
-                }
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "color": {
-                    "mode": "thresholds",
-                    "fixedColor": "text"
-                  },
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": null,
-                        "color": "green"
-                      },
-                      {
-                        "value": 0.85,
-                        "color": "orange"
-                      },
-                      {
-                        "value": 0.95,
-                        "color": "red"
-                      }
-                    ]
-                  },
-                  "unit": "percentunit"
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
       "panel-407": {
         "kind": "Panel",
         "spec": {
           "id": 407,
-          "title": "Daily trend (90 days)",
-          "description": "One point per day. A line that keeps rising is a trend; a single spike is not.",
+          "title": "Daily capacity envelope",
+          "description": "One point per day. A line that keeps rising is a trend; a single spike is not. Daily samples use available history. The 90-day override applies to relative dashboard ranges.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3902,44 +3221,12 @@
           }
         }
       },
-      "panel-408": {
-        "kind": "Panel",
-        "spec": {
-          "id": 408,
-          "title": "When to act",
-          "description": "",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "text",
-            "version": "",
-            "spec": {
-              "options": {
-                "mode": "markdown",
-                "content": "- **CPU p95 above 70 %**: the server is busy most of the day.\n- **Memory peak above 85 %**: little room for spikes, risk of the OOM killer.\n- **Disk full in under 60 days** (Storage): clean up (logs, old releases, uploads) or grow the volume.\n\nThen decide where the fix belongs:\n\n- **Several applications grow together**: upgrade the server (vCPUs, memory, disk).\n- **One application dominates** CPU or memory: move it to its own server.\n- **An application uses a lot for its traffic** (Application dashboard: requests vs. CPU): optimize it.\n- **PHP-FPM max children reached** (Application dashboard): raise `pm.max_children` if memory allows.\n\nThe 30- and 90-day figures use the history that exists, so they equal the 7-day ones on a new server."
-              },
-              "fieldConfig": {
-                "defaults": {},
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
       "panel-409": {
         "kind": "Panel",
         "spec": {
           "id": 409,
-          "title": "Memory by application, daily peak (90 days)",
-          "description": "Which application grows.",
+          "title": "Daily peak memory by application",
+          "description": "Which application grows. Daily samples use available history. The 90-day override applies to relative dashboard ranges.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4014,8 +3301,8 @@
         "kind": "Panel",
         "spec": {
           "id": 410,
-          "title": "CPU by application, daily average (90 days)",
-          "description": "",
+          "title": "Daily mean CPU by application",
+          "description": " Daily samples use available history. The 90-day override applies to relative dashboard ranges.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -5713,117 +5000,139 @@
             }
           }
         }
+      },
+      "panel-100": {
+        "kind": "Panel",
+        "spec": {
+          "id": 100,
+          "title": "Resource utilization",
+          "description": "CPU work as a share of vCPUs, memory excluding available pages, and the fullest persistent filesystem. All use the same percentage scale.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "server:cpu_usage:ratio_rate5m{server=\"$server\"}",
+                        "instant": false,
+                        "range": true,
+                        "format": "time_series",
+                        "legendFormat": "CPU"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "server:memory_used:ratio{server=\"$server\"}",
+                        "instant": false,
+                        "range": true,
+                        "format": "time_series",
+                        "legendFormat": "Memory"
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "max(1-node_filesystem_avail_bytes{server=\"$server\",fstype!~\"tmpfs|ramfs\",mountpoint!=\"/nix/store\"}/(node_filesystem_size_bytes{server=\"$server\",fstype!~\"tmpfs|ramfs\",mountpoint!=\"/nix/store\"} > 0))",
+                        "instant": false,
+                        "range": true,
+                        "format": "time_series",
+                        "legendFormat": "Fullest disk"
+                      }
+                    },
+                    "refId": "C",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "",
+            "spec": {
+              "options": {
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "desc"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "custom": {
+                    "drawStyle": "line",
+                    "lineWidth": 1,
+                    "fillOpacity": 0,
+                    "showPoints": "never",
+                    "pointSize": 5,
+                    "stacking": {
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  },
+                  "unit": "percentunit",
+                  "max": 1,
+                  "min": 0
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
       }
     },
     "layout": {
-      "kind": "RowsLayout",
+      "kind": "TabsLayout",
       "spec": {
-        "rows": [
+        "tabs": [
           {
-            "kind": "RowsLayoutRow",
+            "kind": "TabsLayoutTab",
             "spec": {
-              "title": "",
-              "collapse": false,
-              "hideHeader": true,
-              "layout": {
-                "kind": "AutoGridLayout",
-                "spec": {
-                  "maxColumnCount": 9,
-                  "columnWidthMode": "narrow",
-                  "rowHeightMode": "custom",
-                  "rowHeight": 110,
-                  "items": [
-                    {
-                      "kind": "AutoGridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-1"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "AutoGridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-2"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "AutoGridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-3"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "AutoGridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-4"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "AutoGridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-5"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "AutoGridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-6"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "AutoGridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-7"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "AutoGridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-8"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "AutoGridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-9"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "kind": "RowsLayoutRow",
-            "spec": {
-              "title": "Utilization",
-              "collapse": false,
+              "title": "Summary",
               "layout": {
                 "kind": "GridLayout",
                 "spec": {
@@ -5833,37 +5142,11 @@
                       "spec": {
                         "x": 0,
                         "y": 0,
-                        "width": 12,
-                        "height": 8,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-101"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 12,
-                        "y": 0,
-                        "width": 12,
-                        "height": 8,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-102"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 0,
-                        "y": 8,
                         "width": 8,
-                        "height": 8,
+                        "height": 3,
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-103"
+                          "name": "panel-1"
                         }
                       }
                     },
@@ -5871,12 +5154,12 @@
                       "kind": "GridLayoutItem",
                       "spec": {
                         "x": 8,
-                        "y": 8,
+                        "y": 0,
                         "width": 8,
-                        "height": 8,
+                        "height": 3,
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-104"
+                          "name": "panel-8"
                         }
                       }
                     },
@@ -5884,8 +5167,34 @@
                       "kind": "GridLayoutItem",
                       "spec": {
                         "x": 16,
-                        "y": 8,
+                        "y": 0,
                         "width": 8,
+                        "height": 3,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-9"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 3,
+                        "width": 12,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-100"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 12,
+                        "y": 3,
+                        "width": 12,
                         "height": 8,
                         "element": {
                           "kind": "ElementReference",
@@ -5897,73 +5206,7 @@
                       "kind": "GridLayoutItem",
                       "spec": {
                         "x": 0,
-                        "y": 16,
-                        "width": 6,
-                        "height": 8,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-106"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 6,
-                        "y": 16,
-                        "width": 6,
-                        "height": 8,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-107"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 12,
-                        "y": 16,
-                        "width": 6,
-                        "height": 8,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-108"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 18,
-                        "y": 16,
-                        "width": 6,
-                        "height": 8,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-109"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "kind": "RowsLayoutRow",
-            "spec": {
-              "title": "Applications",
-              "collapse": false,
-              "layout": {
-                "kind": "GridLayout",
-                "spec": {
-                  "items": [
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 0,
-                        "y": 0,
+                        "y": 11,
                         "width": 24,
                         "height": 10,
                         "element": {
@@ -5971,32 +5214,6 @@
                           "name": "panel-201"
                         }
                       }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 0,
-                        "y": 10,
-                        "width": 12,
-                        "height": 9,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-202"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 12,
-                        "y": 10,
-                        "width": 12,
-                        "height": 9,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-203"
-                        }
-                      }
                     }
                   ]
                 }
@@ -6004,234 +5221,129 @@
             }
           },
           {
-            "kind": "RowsLayoutRow",
-            "spec": {
-              "title": "Storage",
-              "collapse": false,
-              "layout": {
-                "kind": "GridLayout",
-                "spec": {
-                  "items": [
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 0,
-                        "y": 0,
-                        "width": 24,
-                        "height": 6,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-301"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 0,
-                        "y": 6,
-                        "width": 12,
-                        "height": 9,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-302"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 12,
-                        "y": 6,
-                        "width": 6,
-                        "height": 9,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-303"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 18,
-                        "y": 6,
-                        "width": 6,
-                        "height": 9,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-304"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "kind": "RowsLayoutRow",
-            "spec": {
-              "title": "Backups",
-              "collapse": false,
-              "layout": {
-                "kind": "GridLayout",
-                "spec": {
-                  "items": [
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 0,
-                        "y": 0,
-                        "width": 24,
-                        "height": 8,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-601"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "kind": "RowsLayoutRow",
+            "kind": "TabsLayoutTab",
             "spec": {
               "title": "Capacity",
-              "collapse": false,
               "layout": {
-                "kind": "GridLayout",
+                "kind": "RowsLayout",
                 "spec": {
-                  "items": [
+                  "rows": [
                     {
-                      "kind": "GridLayoutItem",
+                      "kind": "RowsLayoutRow",
                       "spec": {
-                        "x": 0,
-                        "y": 0,
-                        "width": 4,
-                        "height": 4,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-401"
+                        "title": "Filesystems",
+                        "collapse": false,
+                        "layout": {
+                          "kind": "GridLayout",
+                          "spec": {
+                            "items": [
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "width": 24,
+                                  "height": 7,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-301"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 0,
+                                  "y": 7,
+                                  "width": 24,
+                                  "height": 7,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-302"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 0,
+                                  "y": 14,
+                                  "width": 12,
+                                  "height": 6,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-303"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 12,
+                                  "y": 14,
+                                  "width": 12,
+                                  "height": 6,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-304"
+                                  }
+                                }
+                              }
+                            ]
+                          }
                         }
                       }
                     },
                     {
-                      "kind": "GridLayoutItem",
+                      "kind": "RowsLayoutRow",
                       "spec": {
-                        "x": 4,
-                        "y": 0,
-                        "width": 4,
-                        "height": 4,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-402"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 8,
-                        "y": 0,
-                        "width": 4,
-                        "height": 4,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-403"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 12,
-                        "y": 0,
-                        "width": 4,
-                        "height": 4,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-404"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 16,
-                        "y": 0,
-                        "width": 4,
-                        "height": 4,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-405"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 20,
-                        "y": 0,
-                        "width": 4,
-                        "height": 4,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-406"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 0,
-                        "y": 4,
-                        "width": 12,
-                        "height": 9,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-407"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 12,
-                        "y": 4,
-                        "width": 12,
-                        "height": 9,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-408"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 0,
-                        "y": 13,
-                        "width": 12,
-                        "height": 9,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-409"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 12,
-                        "y": 13,
-                        "width": 12,
-                        "height": 9,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-410"
+                        "title": "Long-term utilization",
+                        "collapse": false,
+                        "layout": {
+                          "kind": "GridLayout",
+                          "spec": {
+                            "items": [
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "width": 24,
+                                  "height": 8,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-407"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 0,
+                                  "y": 8,
+                                  "width": 12,
+                                  "height": 8,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-409"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 12,
+                                  "y": 8,
+                                  "width": 12,
+                                  "height": 8,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-410"
+                                  }
+                                }
+                              }
+                            ]
+                          }
                         }
                       }
                     }
@@ -6241,204 +5353,508 @@
             }
           },
           {
-            "kind": "RowsLayoutRow",
+            "kind": "TabsLayoutTab",
             "spec": {
-              "title": "Services",
-              "collapse": false,
+              "title": "Diagnostics",
               "layout": {
-                "kind": "GridLayout",
+                "kind": "RowsLayout",
                 "spec": {
-                  "items": [
+                  "rows": [
                     {
-                      "kind": "GridLayoutItem",
+                      "kind": "RowsLayoutRow",
                       "spec": {
-                        "x": 0,
-                        "y": 0,
-                        "width": 24,
-                        "height": 12,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-501"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "kind": "RowsLayoutRow",
-            "spec": {
-              "title": "Logs",
-              "collapse": false,
-              "layout": {
-                "kind": "GridLayout",
-                "spec": {
-                  "items": [
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 0,
-                        "y": 0,
-                        "width": 16,
-                        "height": 7,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-701"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 16,
-                        "y": 0,
-                        "width": 8,
-                        "height": 7,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-702"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 0,
-                        "y": 7,
-                        "width": 24,
-                        "height": 12,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-703"
-                        }
-                      }
-                    }
-                  ]
-                }
-              },
-              "conditionalRendering": {
-                "kind": "ConditionalRenderingGroup",
-                "spec": {
-                  "visibility": "show",
-                  "condition": "and",
-                  "items": [
-                    {
-                      "kind": "ConditionalRenderingVariable",
-                      "spec": {
-                        "variable": "has_logs",
-                        "operator": "matches",
-                        "value": ".+"
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "kind": "RowsLayoutRow",
-            "spec": {
-              "title": "Monitoring stack",
-              "collapse": false,
-              "layout": {
-                "kind": "GridLayout",
-                "spec": {
-                  "items": [
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 0,
-                        "y": 0,
-                        "width": 4,
-                        "height": 4,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-801"
+                        "title": "Host specifications",
+                        "collapse": true,
+                        "layout": {
+                          "kind": "GridLayout",
+                          "spec": {
+                            "items": [
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "width": 4,
+                                  "height": 3,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-2"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 4,
+                                  "y": 0,
+                                  "width": 4,
+                                  "height": 3,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-3"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 8,
+                                  "y": 0,
+                                  "width": 4,
+                                  "height": 3,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-4"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 12,
+                                  "y": 0,
+                                  "width": 4,
+                                  "height": 3,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-5"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 16,
+                                  "y": 0,
+                                  "width": 4,
+                                  "height": 3,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-6"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 20,
+                                  "y": 0,
+                                  "width": 4,
+                                  "height": 3,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-7"
+                                  }
+                                }
+                              }
+                            ]
+                          }
                         }
                       }
                     },
                     {
-                      "kind": "GridLayoutItem",
+                      "kind": "RowsLayoutRow",
                       "spec": {
-                        "x": 4,
-                        "y": 0,
-                        "width": 4,
-                        "height": 4,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-802"
+                        "title": "CPU and memory",
+                        "collapse": true,
+                        "layout": {
+                          "kind": "GridLayout",
+                          "spec": {
+                            "items": [
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "width": 12,
+                                  "height": 7,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-101"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 12,
+                                  "y": 0,
+                                  "width": 12,
+                                  "height": 7,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-102"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 0,
+                                  "y": 7,
+                                  "width": 12,
+                                  "height": 7,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-103"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 12,
+                                  "y": 7,
+                                  "width": 12,
+                                  "height": 7,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-104"
+                                  }
+                                }
+                              }
+                            ]
+                          }
                         }
                       }
                     },
                     {
-                      "kind": "GridLayoutItem",
+                      "kind": "RowsLayoutRow",
                       "spec": {
-                        "x": 0,
-                        "y": 4,
-                        "width": 4,
-                        "height": 4,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-803"
+                        "title": "Network and disk I/O",
+                        "collapse": true,
+                        "layout": {
+                          "kind": "GridLayout",
+                          "spec": {
+                            "items": [
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "width": 12,
+                                  "height": 7,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-106"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 12,
+                                  "y": 0,
+                                  "width": 12,
+                                  "height": 7,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-107"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 0,
+                                  "y": 7,
+                                  "width": 12,
+                                  "height": 7,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-108"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 12,
+                                  "y": 7,
+                                  "width": 12,
+                                  "height": 7,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-109"
+                                  }
+                                }
+                              }
+                            ]
+                          }
                         }
                       }
                     },
                     {
-                      "kind": "GridLayoutItem",
+                      "kind": "RowsLayoutRow",
                       "spec": {
-                        "x": 4,
-                        "y": 4,
-                        "width": 4,
-                        "height": 4,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-804"
+                        "title": "Application load",
+                        "collapse": true,
+                        "layout": {
+                          "kind": "GridLayout",
+                          "spec": {
+                            "items": [
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "width": 12,
+                                  "height": 8,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-202"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 12,
+                                  "y": 0,
+                                  "width": 12,
+                                  "height": 8,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-203"
+                                  }
+                                }
+                              }
+                            ]
+                          }
                         }
                       }
                     },
                     {
-                      "kind": "GridLayoutItem",
+                      "kind": "RowsLayoutRow",
                       "spec": {
-                        "x": 8,
-                        "y": 0,
-                        "width": 8,
-                        "height": 8,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-805"
+                        "title": "Services",
+                        "collapse": true,
+                        "layout": {
+                          "kind": "GridLayout",
+                          "spec": {
+                            "items": [
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "width": 24,
+                                  "height": 12,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-501"
+                                  }
+                                }
+                              }
+                            ]
+                          }
                         }
                       }
                     },
                     {
-                      "kind": "GridLayoutItem",
+                      "kind": "RowsLayoutRow",
                       "spec": {
-                        "x": 16,
-                        "y": 0,
-                        "width": 8,
-                        "height": 8,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-806"
+                        "title": "Backups",
+                        "collapse": true,
+                        "layout": {
+                          "kind": "GridLayout",
+                          "spec": {
+                            "items": [
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "width": 24,
+                                  "height": 8,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-601"
+                                  }
+                                }
+                              }
+                            ]
+                          }
                         }
                       }
-                    }
-                  ]
-                }
-              },
-              "conditionalRendering": {
-                "kind": "ConditionalRenderingGroup",
-                "spec": {
-                  "visibility": "show",
-                  "condition": "and",
-                  "items": [
+                    },
                     {
-                      "kind": "ConditionalRenderingVariable",
+                      "kind": "RowsLayoutRow",
                       "spec": {
-                        "variable": "has_monitoring",
-                        "operator": "matches",
-                        "value": ".+"
+                        "title": "Logs",
+                        "collapse": true,
+                        "layout": {
+                          "kind": "GridLayout",
+                          "spec": {
+                            "items": [
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "width": 16,
+                                  "height": 7,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-701"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 16,
+                                  "y": 0,
+                                  "width": 8,
+                                  "height": 7,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-702"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 0,
+                                  "y": 7,
+                                  "width": 24,
+                                  "height": 12,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-703"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "conditionalRendering": {
+                          "kind": "ConditionalRenderingGroup",
+                          "spec": {
+                            "visibility": "show",
+                            "condition": "and",
+                            "items": [
+                              {
+                                "kind": "ConditionalRenderingVariable",
+                                "spec": {
+                                  "variable": "has_logs",
+                                  "operator": "matches",
+                                  "value": ".+"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "kind": "RowsLayoutRow",
+                      "spec": {
+                        "title": "Monitoring stack",
+                        "collapse": true,
+                        "layout": {
+                          "kind": "GridLayout",
+                          "spec": {
+                            "items": [
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "width": 4,
+                                  "height": 4,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-801"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 4,
+                                  "y": 0,
+                                  "width": 4,
+                                  "height": 4,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-802"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 0,
+                                  "y": 4,
+                                  "width": 4,
+                                  "height": 4,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-803"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 4,
+                                  "y": 4,
+                                  "width": 4,
+                                  "height": 4,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-804"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 8,
+                                  "y": 0,
+                                  "width": 8,
+                                  "height": 8,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-805"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 16,
+                                  "y": 0,
+                                  "width": 8,
+                                  "height": 8,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-806"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "conditionalRendering": {
+                          "kind": "ConditionalRenderingGroup",
+                          "spec": {
+                            "visibility": "show",
+                            "condition": "and",
+                            "items": [
+                              {
+                                "kind": "ConditionalRenderingVariable",
+                                "spec": {
+                                  "variable": "has_monitoring",
+                                  "operator": "matches",
+                                  "value": ".+"
+                                }
+                              }
+                            ]
+                          }
+                        }
                       }
                     }
                   ]
@@ -6508,7 +5924,7 @@
       "hideTimepicker": false,
       "fiscalYearStartMonth": 0
     },
-    "title": "Server",
+    "title": "Server investigation",
     "variables": [
       {
         "kind": "DatasourceVariable",
@@ -6629,6 +6045,7 @@
           "allowCustomValue": true
         }
       }
-    ]
+    ],
+    "description": "Start with utilization and application ownership. Use Capacity for filesystem headroom and long-term growth, or Diagnostics for device, service and log evidence."
   }
 }

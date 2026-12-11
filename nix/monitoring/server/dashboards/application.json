@@ -77,7 +77,9 @@
                 "graphMode": "none",
                 "justifyMode": "center",
                 "reduceOptions": {
-                  "calcs": ["lastNotNull"]
+                  "calcs": [
+                    "lastNotNull"
+                  ]
                 },
                 "textMode": "value"
               },
@@ -157,7 +159,9 @@
                 "graphMode": "none",
                 "justifyMode": "center",
                 "reduceOptions": {
-                  "calcs": ["lastNotNull"]
+                  "calcs": [
+                    "lastNotNull"
+                  ]
                 },
                 "textMode": "value"
               },
@@ -237,7 +241,9 @@
                 "graphMode": "none",
                 "justifyMode": "center",
                 "reduceOptions": {
-                  "calcs": ["lastNotNull"]
+                  "calcs": [
+                    "lastNotNull"
+                  ]
                 },
                 "textMode": "value"
               },
@@ -307,7 +313,9 @@
                 "graphMode": "none",
                 "justifyMode": "center",
                 "reduceOptions": {
-                  "calcs": ["lastNotNull"]
+                  "calcs": [
+                    "lastNotNull"
+                  ]
                 },
                 "textMode": "value"
               },
@@ -387,7 +395,9 @@
                 "graphMode": "none",
                 "justifyMode": "center",
                 "reduceOptions": {
-                  "calcs": ["lastNotNull"]
+                  "calcs": [
+                    "lastNotNull"
+                  ]
                 },
                 "textMode": "value"
               },
@@ -490,7 +500,9 @@
                 "justifyMode": "auto",
                 "orientation": "horizontal",
                 "reduceOptions": {
-                  "calcs": ["lastNotNull"]
+                  "calcs": [
+                    "lastNotNull"
+                  ]
                 },
                 "text": {
                   "titleSize": 12,
@@ -558,7 +570,9 @@
                 "justifyMode": "center",
                 "textMode": "name",
                 "reduceOptions": {
-                  "calcs": ["lastNotNull"]
+                  "calcs": [
+                    "lastNotNull"
+                  ]
                 }
               },
               "fieldConfig": {
@@ -621,7 +635,9 @@
                 "justifyMode": "center",
                 "textMode": "value",
                 "reduceOptions": {
-                  "calcs": ["lastNotNull"]
+                  "calcs": [
+                    "lastNotNull"
+                  ]
                 }
               },
               "fieldConfig": {
@@ -686,7 +702,9 @@
                 "justifyMode": "center",
                 "textMode": "value",
                 "reduceOptions": {
-                  "calcs": ["lastNotNull"]
+                  "calcs": [
+                    "lastNotNull"
+                  ]
                 }
               },
               "fieldConfig": {
@@ -751,7 +769,9 @@
                 "justifyMode": "center",
                 "textMode": "value",
                 "reduceOptions": {
-                  "calcs": ["lastNotNull"]
+                  "calcs": [
+                    "lastNotNull"
+                  ]
                 }
               },
               "fieldConfig": {
@@ -833,7 +853,9 @@
                 "justifyMode": "center",
                 "textMode": "value",
                 "reduceOptions": {
-                  "calcs": ["lastNotNull"]
+                  "calcs": [
+                    "lastNotNull"
+                  ]
                 }
               },
               "fieldConfig": {
@@ -914,7 +936,9 @@
                 "justifyMode": "center",
                 "textMode": "value",
                 "reduceOptions": {
-                  "calcs": ["lastNotNull"]
+                  "calcs": [
+                    "lastNotNull"
+                  ]
                 }
               },
               "fieldConfig": {
@@ -995,7 +1019,9 @@
                 "justifyMode": "center",
                 "textMode": "value",
                 "reduceOptions": {
-                  "calcs": ["lastNotNull"]
+                  "calcs": [
+                    "lastNotNull"
+                  ]
                 }
               },
               "fieldConfig": {
@@ -2145,92 +2171,6 @@
           }
         }
       },
-      "panel-304": {
-        "kind": "Panel",
-        "spec": {
-          "id": 304,
-          "title": "Storage",
-          "description": "Files: the application directory, measured every 6 hours. Database: tables and indexes.",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "${datasource}"
-                      },
-                      "spec": {
-                        "expr": "max(ts1997_application_disk_bytes{server=\"$server\", application=\"$application\"})",
-                        "legendFormat": "Files"
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "${datasource}"
-                      },
-                      "spec": {
-                        "expr": "sum(mysql_info_schema_table_size{server=\"$server\", schema=\"$database\", component!=\"data_free\"}) or max(pg_database_size_bytes{server=\"$server\", datname=\"$database\"})",
-                        "legendFormat": "Database"
-                      }
-                    },
-                    "refId": "B",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "timeseries",
-            "version": "",
-            "spec": {
-              "options": {
-                "legend": {
-                  "displayMode": "list",
-                  "placement": "bottom"
-                },
-                "tooltip": {
-                  "mode": "multi",
-                  "sort": "none"
-                }
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "bytes",
-                  "min": 0,
-                  "custom": {
-                    "drawStyle": "line",
-                    "fillOpacity": 10,
-                    "lineWidth": 1,
-                    "spanNulls": true
-                  }
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
       "panel-351": {
         "kind": "Panel",
         "spec": {
@@ -2491,7 +2431,10 @@
                       {
                         "id": "custom.lineStyle",
                         "value": {
-                          "dash": [10, 10],
+                          "dash": [
+                            10,
+                            10
+                          ],
                           "fill": "dash"
                         }
                       },
@@ -3023,6 +2966,474 @@
             }
           }
         }
+      },
+      "panel-601": {
+        "kind": "Panel",
+        "spec": {
+          "id": 601,
+          "title": "Size over time",
+          "description": "Files: the application directory, measured every 6 hours. Database: tables and indexes.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "max(ts1997_application_disk_bytes{server=\"$server\", application=\"$application\"})",
+                        "legendFormat": "Files"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "sum(mysql_info_schema_table_size{server=\"$server\", schema=\"$database\", component!=\"data_free\"}) or max(pg_database_size_bytes{server=\"$server\", datname=\"$database\"})",
+                        "legendFormat": "Database"
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "",
+            "spec": {
+              "options": {
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom"
+                },
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "bytes",
+                  "min": 0,
+                  "custom": {
+                    "drawStyle": "line",
+                    "fillOpacity": 10,
+                    "lineWidth": 1,
+                    "spanNulls": true
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-602": {
+        "kind": "Panel",
+        "spec": {
+          "id": 602,
+          "title": "Directories",
+          "description": "Every directory with at least 5 % of the application, nested paths below their parent; levels where one subdirectory holds almost everything are skipped. `releases` is all deployed releases together (hardlinked, so each release only adds what changed). Measured every 6 hours.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "max by (path) (ts1997_application_directory_bytes{server=\"$server\", application=\"$application\"})",
+                        "instant": true,
+                        "range": false,
+                        "format": "table"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "max by (path) (ts1997_application_directory_bytes{server=\"$server\", application=\"$application\"}) / scalar(max(ts1997_application_disk_bytes{server=\"$server\", application=\"$application\"}))",
+                        "instant": true,
+                        "range": false,
+                        "format": "table"
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "max by (path) (ts1997_application_directory_bytes{server=\"$server\", application=\"$application\"}) - max by (path) (ts1997_application_directory_bytes{server=\"$server\", application=\"$application\"} offset 7d)",
+                        "instant": true,
+                        "range": false,
+                        "format": "table"
+                      }
+                    },
+                    "refId": "C",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "merge",
+                  "spec": {
+                    "options": {}
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "organize",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {
+                        "Time": true
+                      },
+                      "indexByName": {
+                        "path": 0,
+                        "Value #A": 1,
+                        "Value #B": 2,
+                        "Value #C": 3
+                      },
+                      "renameByName": {
+                        "path": "Directory",
+                        "Value #A": "Size",
+                        "Value #B": "Share",
+                        "Value #C": "Change (7d)"
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "sortBy",
+                  "spec": {
+                    "options": {
+                      "sort": [
+                        {
+                          "field": "Directory"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "table",
+            "version": "",
+            "spec": {
+              "options": {
+                "cellHeight": "sm",
+                "showHeader": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "custom": {
+                    "cellOptions": {
+                      "type": "auto"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Size"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "bytes"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Share"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "percentunit"
+                      },
+                      {
+                        "id": "min",
+                        "value": 0
+                      },
+                      {
+                        "id": "max",
+                        "value": 1
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "gauge",
+                          "mode": "basic"
+                        }
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "fixed",
+                          "fixedColor": "blue"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Change (7d)"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "bytes"
+                      },
+                      {
+                        "id": "noValue",
+                        "value": "–"
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "color-text"
+                        }
+                      },
+                      {
+                        "id": "thresholds",
+                        "value": {
+                          "mode": "absolute",
+                          "steps": [
+                            {
+                              "value": null,
+                              "color": "text"
+                            },
+                            {
+                              "value": 104857600,
+                              "color": "orange"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "thresholds"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-603": {
+        "kind": "Panel",
+        "spec": {
+          "id": 603,
+          "title": "Files",
+          "description": "Files and directories (inodes).",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "max(ts1997_application_disk_inodes{server=\"$server\", application=\"$application\"})",
+                        "instant": true,
+                        "range": false
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "none",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "textMode": "value",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ]
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "text"
+                  },
+                  "unit": "short"
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-604": {
+        "kind": "Panel",
+        "spec": {
+          "id": 604,
+          "title": "Measured",
+          "description": "Time since the disk usage was last measured (every 6 hours).",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "time() - max(ts1997_disk_usage_last_success_timestamp_seconds{server=\"$server\"})",
+                        "instant": true,
+                        "range": false
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "textMode": "value",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ]
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "thresholds",
+                    "fixedColor": "text"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "text"
+                      },
+                      {
+                        "value": 86400,
+                        "color": "orange"
+                      }
+                    ]
+                  },
+                  "unit": "dtdurations"
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
       }
     },
     "layout": {
@@ -3540,7 +3951,7 @@
                       "spec": {
                         "x": 0,
                         "y": 0,
-                        "width": 6,
+                        "width": 8,
                         "height": 8,
                         "element": {
                           "kind": "ElementReference",
@@ -3551,9 +3962,9 @@
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 6,
+                        "x": 8,
                         "y": 0,
-                        "width": 6,
+                        "width": 8,
                         "height": 8,
                         "element": {
                           "kind": "ElementReference",
@@ -3564,26 +3975,13 @@
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 12,
+                        "x": 16,
                         "y": 0,
-                        "width": 6,
+                        "width": 8,
                         "height": 8,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-303"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 18,
-                        "y": 0,
-                        "width": 6,
-                        "height": 8,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-304"
                         }
                       }
                     }
@@ -3600,6 +3998,89 @@
                       "kind": "ConditionalRenderingVariable",
                       "spec": {
                         "variable": "has_own",
+                        "operator": "matches",
+                        "value": ".+"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
+              "title": "Storage",
+              "collapse": false,
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 0,
+                        "width": 10,
+                        "height": 9,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-601"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 10,
+                        "y": 0,
+                        "width": 10,
+                        "height": 9,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-602"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 20,
+                        "y": 0,
+                        "width": 4,
+                        "height": 4,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-603"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 20,
+                        "y": 4,
+                        "width": 4,
+                        "height": 5,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-604"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "conditionalRendering": {
+                "kind": "ConditionalRenderingGroup",
+                "spec": {
+                  "visibility": "show",
+                  "condition": "and",
+                  "items": [
+                    {
+                      "kind": "ConditionalRenderingVariable",
+                      "spec": {
+                        "variable": "has_files",
                         "operator": "matches",
                         "value": ".+"
                       }
@@ -3811,7 +4292,9 @@
     ],
     "liveNow": false,
     "preload": false,
-    "tags": ["ts1997"],
+    "tags": [
+      "ts1997"
+    ],
     "timeSettings": {
       "timezone": "browser",
       "from": "now-24h",
@@ -4111,6 +4594,39 @@
           "regex": "",
           "sort": "disabled",
           "definition": "label_values(ts1997_application_component_info{server=\"$server\", application=\"$application\", component!~\"nginx|mysql|postgres\"}, component)",
+          "options": [],
+          "multi": false,
+          "includeAll": false,
+          "allowCustomValue": true
+        }
+      },
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "name": "has_files",
+          "current": {
+            "text": "",
+            "value": ""
+          },
+          "hide": "hideVariable",
+          "label": "Has files",
+          "refresh": "onTimeRangeChanged",
+          "skipUrlSync": true,
+          "query": {
+            "kind": "DataQuery",
+            "group": "prometheus",
+            "version": "v0",
+            "datasource": {
+              "name": "${datasource}"
+            },
+            "spec": {
+              "query": "label_values(ts1997_application_disk_bytes{server=\"$server\", application=\"$application\"}, application)",
+              "refId": "has_files"
+            }
+          },
+          "regex": "",
+          "sort": "disabled",
+          "definition": "label_values(ts1997_application_disk_bytes{server=\"$server\", application=\"$application\"}, application)",
           "options": [],
           "multi": false,
           "includeAll": false,

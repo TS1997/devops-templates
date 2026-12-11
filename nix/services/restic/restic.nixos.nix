@@ -105,6 +105,24 @@ in
       description = "Default retention for all jobs.";
     };
 
+    check = {
+      timerConfig = lib.mkOption {
+        type = lib.types.attrsOf lib.types.str;
+        default = {
+          OnCalendar = "Sun 13:00";
+          RandomizedDelaySec = "1h";
+          Persistent = "true";
+        };
+        description = "When `restic check` runs on each repository (restic-check-<job>), away from the nightly backups.";
+      };
+
+      opts = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [ "--read-data-subset=5%" ];
+        description = "Arguments to `restic check`. The default also downloads and verifies a random 5 % of the data.";
+      };
+    };
+
     jobs = lib.mkOption {
       type = lib.types.attrsOf (lib.types.submodule jobOptions);
       default = { };
@@ -147,6 +165,39 @@ in
           #!${pkgs.runtimeShell}
           rm -rf ${dumpDir name}
         '';
+      }
+    ) cfg.jobs;
+
+    systemd.services = lib.mapAttrs' (
+      name: _:
+      lib.nameValuePair "restic-check-${name}" {
+        description = "Check restic repository ${name}";
+        wants = [ "network-online.target" ];
+        after = [ "network-online.target" ];
+        # Same repository and cache as restic-backups-<job>.
+        environment = {
+          RESTIC_REPOSITORY = "${cfg.repositoryBase}/${name}";
+          RESTIC_PASSWORD_FILE = cfg.passwordFile;
+          RESTIC_CACHE_DIR = "/var/cache/restic-backups-${name}";
+        };
+        serviceConfig = {
+          Type = "oneshot";
+          EnvironmentFile = cfg.environmentFile;
+          ExecStart = "${lib.getExe config.services.restic.backups.${name}.package} check --retry-lock 2h ${
+            lib.replaceStrings [ "%" ] [ "%%" ] (lib.concatStringsSep " " cfg.check.opts)
+          }";
+          CacheDirectory = "restic-backups-${name}";
+          CacheDirectoryMode = "0700";
+          PrivateTmp = true;
+        };
+      }
+    ) cfg.jobs;
+
+    systemd.timers = lib.mapAttrs' (
+      name: _:
+      lib.nameValuePair "restic-check-${name}" {
+        wantedBy = [ "timers.target" ];
+        inherit (cfg.check) timerConfig;
       }
     ) cfg.jobs;
   };

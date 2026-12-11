@@ -21,5 +21,8 @@ in
     (lib.mapAttrs' (
       name: _: lib.nameValuePair "restic-backups-${name}" (inSlice name)
     ) ts1997.restic.jobs)
+    (lib.mapAttrs' (
+      name: _: lib.nameValuePair "restic-check-${name}" (inSlice name)
+    ) ts1997.restic.jobs)
   ];
 }

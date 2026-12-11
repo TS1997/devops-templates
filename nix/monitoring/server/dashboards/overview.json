@@ -1,697 +1,2115 @@
 {
-  "uid": "ts1997-overview",
-  "title": "Overview",
-  "tags": ["ts1997"],
-  "editable": true,
-  "graphTooltip": 0,
-  "refresh": "1m",
-  "schemaVersion": 41,
-  "time": {
-    "from": "now-24h",
-    "to": "now"
+  "apiVersion": "dashboard.grafana.app/v2",
+  "kind": "Dashboard",
+  "metadata": {
+    "name": "ts1997-overview"
   },
-  "timezone": "browser",
-  "links": [
-    {
-      "title": "Application",
-      "type": "link",
-      "icon": "dashboard",
-      "url": "/d/ts1997-application/application",
-      "keepTime": true
-    },
-    {
-      "title": "Server",
-      "type": "link",
-      "icon": "dashboard",
-      "url": "/d/ts1997-server/server",
-      "keepTime": true
-    }
-  ],
-  "templating": {
-    "list": [
+  "spec": {
+    "annotations": [
       {
-        "name": "datasource",
-        "label": "Data source",
-        "type": "datasource",
-        "query": "prometheus",
-        "hide": 2
-      },
-      {
-        "name": "server",
-        "label": "Server",
-        "type": "query",
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${datasource}"
-        },
-        "query": {
-          "query": "label_values(up{job=\"node\"}, server)",
-          "refId": "server"
-        },
-        "definition": "label_values(up{job=\"node\"}, server)",
-        "refresh": 2,
-        "sort": 1,
-        "multi": true,
-        "includeAll": true,
-        "allValue": ".*",
-        "current": {
-          "text": ["All"],
-          "value": ["$__all"]
-        }
-      },
-      {
-        "name": "environment",
-        "label": "Environment",
-        "type": "query",
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${datasource}"
-        },
-        "query": {
-          "query": "label_values(ts1997_application_info, environment)",
-          "refId": "environment"
-        },
-        "definition": "label_values(ts1997_application_info, environment)",
-        "refresh": 2,
-        "sort": 1,
-        "multi": true,
-        "includeAll": true,
-        "allValue": ".*",
-        "current": {
-          "text": ["All"],
-          "value": ["$__all"]
-        }
-      }
-    ]
-  },
-  "panels": [
-    {
-      "id": 1,
-      "type": "stat",
-      "title": "Servers",
-      "gridPos": {
-        "x": 0,
-        "y": 0,
-        "w": 6,
-        "h": 3
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "count(up{job=\"node\", server=~\"$server\"}) or vector(0)",
-          "instant": true
-        }
-      ],
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "textMode": "value",
-        "reduceOptions": {
-          "calcs": ["lastNotNull"]
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "text"
-          }
-        },
-        "overrides": []
-      }
-    },
-    {
-      "id": 2,
-      "type": "stat",
-      "title": "Applications",
-      "gridPos": {
-        "x": 6,
-        "y": 0,
-        "w": 6,
-        "h": 3
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "count(ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) or vector(0)",
-          "instant": true
-        }
-      ],
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "textMode": "value",
-        "reduceOptions": {
-          "calcs": ["lastNotNull"]
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "text"
-          }
-        },
-        "overrides": []
-      }
-    },
-    {
-      "id": 3,
-      "type": "stat",
-      "title": "Incidents",
-      "description": "Firing critical alerts.",
-      "gridPos": {
-        "x": 12,
-        "y": 0,
-        "w": 6,
-        "h": 3
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "count(ALERTS{alertstate=\"firing\", severity=\"critical\", server=~\"$server\"}) or vector(0)",
-          "instant": true
-        }
-      ],
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "textMode": "value",
-        "reduceOptions": {
-          "calcs": ["lastNotNull"]
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
+        "kind": "AnnotationQuery",
+        "spec": {
+          "query": {
+            "kind": "DataQuery",
+            "group": "grafana",
+            "version": "v0",
+            "datasource": {
+              "name": "-- Grafana --"
+            },
+            "spec": {}
           },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 1
-              }
-            ]
+          "enable": true,
+          "hide": true,
+          "iconColor": "rgba(0, 211, 255, 1)",
+          "name": "Annotations & Alerts",
+          "builtIn": true,
+          "legacyOptions": {
+            "type": "dashboard"
           }
-        },
-        "overrides": []
+        }
       }
-    },
-    {
-      "id": 4,
-      "type": "stat",
-      "title": "Warnings",
-      "description": "Firing alerts with severity warning.",
-      "gridPos": {
-        "x": 18,
-        "y": 0,
-        "w": 6,
-        "h": 3
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "count(ALERTS{alertstate=\"firing\", severity=\"warning\", server=~\"$server\"}) or vector(0)",
-          "instant": true
-        }
-      ],
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "textMode": "value",
-        "reduceOptions": {
-          "calcs": ["lastNotNull"]
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 1
-              }
-            ]
-          }
-        },
-        "overrides": []
-      }
-    },
-    {
-      "id": 10,
-      "type": "row",
-      "title": "$server",
-      "repeat": "server",
-      "collapsed": false,
-      "gridPos": {
-        "x": 0,
-        "y": 3,
-        "w": 24,
-        "h": 1
-      },
-      "panels": []
-    },
-    {
-      "id": 11,
-      "type": "stat",
-      "title": "",
-      "description": "Down: not scraped. Incident: a production site is down, or a firing critical alert. Warning: a staging site is down, a backup is late, or a firing warning.",
-      "gridPos": {
-        "x": 0,
-        "y": 4,
-        "w": 3,
-        "h": 5
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "links": [
-        {
-          "title": "Server details",
-          "url": "/d/ts1997-server/server?var-server=${server}&${__url_time_range}"
-        }
-      ],
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "max by (server) (\n    (up{job=\"node\", server=~\"$server\"} == bool 0) * 3\n  or\n    label_replace(max by (server) (ALERTS{alertstate=\"firing\", severity=\"critical\", server=~\"$server\"}) * 2, \"source\", \"critical\", \"\", \"\")\n  or\n    label_replace(max by (server) (ALERTS{alertstate=\"firing\", severity=\"warning\", server=~\"$server\"}), \"source\", \"warning\", \"\", \"\")\n  or\n    max by (server) (\n        (probe_success{job=\"blackbox\", environment=\"production\", server=~\"$server\"} == bool 0) * 2\n      or\n        (probe_success{job=\"blackbox\", environment!=\"production\", server=~\"$server\"} == bool 0)\n      or\n        (time() - ts1997_backup_last_success_timestamp_seconds{server=~\"$server\"} > bool 93600)\n    )\n)",
-          "instant": true
-        }
-      ],
-      "options": {
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "textMode": "value",
-        "reduceOptions": {
-          "calcs": ["lastNotNull"]
-        },
-        "text": {
-          "valueSize": 26
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "noValue": "Unknown",
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "Healthy",
-                  "color": "green",
-                  "index": 0
-                },
-                "1": {
-                  "text": "Warning",
-                  "color": "orange",
-                  "index": 1
-                },
-                "2": {
-                  "text": "Incident",
-                  "color": "red",
-                  "index": 2
-                },
-                "3": {
-                  "text": "Down",
-                  "color": "dark-red",
-                  "index": 3
+    ],
+    "cursorSync": "Off",
+    "editable": true,
+    "elements": {
+      "panel-1": {
+        "kind": "Panel",
+        "spec": {
+          "id": 1,
+          "title": "Servers",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "count(up{job=\"node\", server=~\"$server\"}) or vector(0)",
+                        "instant": true
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
                 }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "reduceOptions": {
+                  "calcs": ["lastNotNull"]
+                },
+                "textMode": "value"
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "text"
+                  }
+                },
+                "overrides": []
               }
             }
-          ],
+          }
+        }
+      },
+      "panel-2": {
+        "kind": "Panel",
+        "spec": {
+          "id": 2,
+          "title": "Applications",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "count(ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) or vector(0)",
+                        "instant": true
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "reduceOptions": {
+                  "calcs": ["lastNotNull"]
+                },
+                "textMode": "value"
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "text"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-3": {
+        "kind": "Panel",
+        "spec": {
+          "id": 3,
+          "title": "Critical",
+          "description": "Critical items in Needs attention (sites down, failed backups, expiring certificates, critical alerts, ...).",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "count((label_replace(label_replace((up{job=\"node\", server=~\"$server\"} == 0) * 0 + 2, \"issue\", \"Server unreachable\", \"\", \"\"), \"severity\", \"critical\", \"\", \"\")\n  or\nlabel_replace(label_replace(((max by (server, application) (probe_success{job=\"blackbox\", server=~\"$server\", application!=\"\"}) == 0) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 2, \"issue\", \"Site down\", \"\", \"\"), \"severity\", \"critical\", \"\", \"\")\n  or\nlabel_replace(label_replace((((sum by (server, application) (rate(nginx_vhost_http_response_count_total{server=~\"$server\", application!=\"other\", status=~\"5..\"}[15m])) / sum by (server, application) (rate(nginx_vhost_http_response_count_total{server=~\"$server\", application!=\"other\"}[15m]))) > 0.05) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"5xx above 5 % (15 min)\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(((avg_over_time(application:apdex:ratio_rate5m{server=~\"$server\"}[15m]) < 0.7) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"Apdex below 0.7 (15 min)\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(((min by (server, application) (probe_ssl_earliest_cert_expiry{server=~\"$server\"} - time()) < 7 * 86400) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 2, \"issue\", \"Certificate expires within 7 days\", \"\", \"\"), \"severity\", \"critical\", \"\", \"\")\n  or\nlabel_replace(label_replace(((min by (server, application) (probe_ssl_earliest_cert_expiry{server=~\"$server\"} - time()) < 21 * 86400 > 7 * 86400) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"Certificate expires within 21 days\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(label_replace((max by (server, mountpoint) (1 - node_filesystem_avail_bytes{server=~\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"} / node_filesystem_size_bytes{server=~\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"}) > 0.85) * 0 + 1, \"issue\", \"Disk above 85 %\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\"), \"detail\", \"$1\", \"mountpoint\", \"(.+)\")\n  or\nlabel_replace(label_replace(label_replace((max by (server, mountpoint) (1 - node_filesystem_files_free{server=~\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"} / node_filesystem_files{server=~\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"}) > 0.85) * 0 + 1, \"issue\", \"Inodes above 85 %\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\"), \"detail\", \"$1\", \"mountpoint\", \"(.+)\")\n  or\nlabel_replace(label_replace((avg_over_time(server:memory_used:ratio{server=~\"$server\"}[15m]) > 0.9) * 0 + 1, \"issue\", \"Memory above 90 % (15 min)\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace((avg_over_time(server:cpu_usage:ratio_rate5m{server=~\"$server\"}[15m]) > 0.9) * 0 + 1, \"issue\", \"CPU above 90 % (15 min)\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(label_replace((max by (server, name) (node_systemd_unit_state{server=~\"$server\", state=\"failed\"} == 1) * on (server, name) group_left (application) ts1997_application_unit_info{server=~\"$server\"}) * 0 + 1, \"issue\", \"Failed unit\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\"), \"detail\", \"$1\", \"name\", \"(.+)\")\n  or\nlabel_replace(label_replace(label_replace((max by (server, name) (node_systemd_unit_state{server=~\"$server\", state=\"failed\"} == 1) unless on (server, name) ts1997_application_unit_info) * 0 + 1, \"issue\", \"Failed unit\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\"), \"detail\", \"$1\", \"name\", \"(.+)\")\n  or\nlabel_replace(label_replace(label_replace((max by (server, job) (up{server=~\"$server\", job!=\"node\"}) == 0) * 0 + 1, \"issue\", \"Exporter down\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\"), \"detail\", \"$1\", \"job\", \"(.+)\")\n  or\nlabel_replace(label_replace(((max by (server, application) (ts1997_backup_last_run_success{server=~\"$server\"}) == 0) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 2, \"issue\", \"Last backup failed\", \"\", \"\"), \"severity\", \"critical\", \"\", \"\")\n  or\nlabel_replace(label_replace(((time() - max by (server, application) (ts1997_backup_last_success_timestamp_seconds{server=~\"$server\"}) > 26 * 3600) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"No backup for 26 hours\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(((max by (server, application) (ts1997_backup_last_check_success{server=~\"$server\"}) == 0) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 2, \"issue\", \"Backup check found errors\", \"\", \"\"), \"severity\", \"critical\", \"\", \"\")\n  or\nlabel_replace(label_replace(((sum by (server, application) (ts1997_queue_jobs{server=~\"$server\", state=\"pending\"}) > 100) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"Queue backlog above 100 jobs\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(((max by (server, application) (ts1997_queue_oldest_pending_seconds{server=~\"$server\"}) > 1800) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"Queued job waiting over 30 min\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(((max by (server, application) (delta(ts1997_queue_failed_jobs{server=~\"$server\"}[1h])) > 0) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"New failed jobs (1 h)\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(((sum by (server, application) (increase(phpfpm_max_children_reached{server=~\"$server\"}[1h])) > 0) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"PHP-FPM max children reached (1 h)\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace((max by (server) (mysql_global_status_threads_connected{server=~\"$server\"}) / max by (server) (mysql_global_variables_max_connections{server=~\"$server\"}) > 0.8) * 0 + 1, \"issue\", \"MySQL connections above 80 %\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace((sum by (server) (pg_stat_database_numbackends{server=~\"$server\"}) / max by (server) (pg_settings_max_connections{server=~\"$server\"}) > 0.8) * 0 + 1, \"issue\", \"PostgreSQL connections above 80 %\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(max by (server, application, alertname, severity) (ALERTS{alertstate=\"firing\", server=~\"$server\", severity=\"critical\"}) * 0 + 2, \"issue\", \"Alert: $1\", \"alertname\", \"(.+)\")\n  or\nlabel_replace(max by (server, application, alertname, severity) (ALERTS{alertstate=\"firing\", server=~\"$server\", severity=\"warning\"}) * 0 + 1, \"issue\", \"Alert: $1\", \"alertname\", \"(.+)\")) == 2) or vector(0)",
+                        "instant": true,
+                        "range": false
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "textMode": "value",
+                "reduceOptions": {
+                  "calcs": ["lastNotNull"]
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "thresholds",
+                    "fixedColor": "text"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "green"
+                      },
+                      {
+                        "value": 1,
+                        "color": "red"
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-4": {
+        "kind": "Panel",
+        "spec": {
+          "id": 4,
+          "title": "Warnings",
+          "description": "Warnings in Needs attention.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "count((label_replace(label_replace((up{job=\"node\", server=~\"$server\"} == 0) * 0 + 2, \"issue\", \"Server unreachable\", \"\", \"\"), \"severity\", \"critical\", \"\", \"\")\n  or\nlabel_replace(label_replace(((max by (server, application) (probe_success{job=\"blackbox\", server=~\"$server\", application!=\"\"}) == 0) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 2, \"issue\", \"Site down\", \"\", \"\"), \"severity\", \"critical\", \"\", \"\")\n  or\nlabel_replace(label_replace((((sum by (server, application) (rate(nginx_vhost_http_response_count_total{server=~\"$server\", application!=\"other\", status=~\"5..\"}[15m])) / sum by (server, application) (rate(nginx_vhost_http_response_count_total{server=~\"$server\", application!=\"other\"}[15m]))) > 0.05) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"5xx above 5 % (15 min)\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(((avg_over_time(application:apdex:ratio_rate5m{server=~\"$server\"}[15m]) < 0.7) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"Apdex below 0.7 (15 min)\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(((min by (server, application) (probe_ssl_earliest_cert_expiry{server=~\"$server\"} - time()) < 7 * 86400) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 2, \"issue\", \"Certificate expires within 7 days\", \"\", \"\"), \"severity\", \"critical\", \"\", \"\")\n  or\nlabel_replace(label_replace(((min by (server, application) (probe_ssl_earliest_cert_expiry{server=~\"$server\"} - time()) < 21 * 86400 > 7 * 86400) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"Certificate expires within 21 days\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(label_replace((max by (server, mountpoint) (1 - node_filesystem_avail_bytes{server=~\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"} / node_filesystem_size_bytes{server=~\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"}) > 0.85) * 0 + 1, \"issue\", \"Disk above 85 %\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\"), \"detail\", \"$1\", \"mountpoint\", \"(.+)\")\n  or\nlabel_replace(label_replace(label_replace((max by (server, mountpoint) (1 - node_filesystem_files_free{server=~\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"} / node_filesystem_files{server=~\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"}) > 0.85) * 0 + 1, \"issue\", \"Inodes above 85 %\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\"), \"detail\", \"$1\", \"mountpoint\", \"(.+)\")\n  or\nlabel_replace(label_replace((avg_over_time(server:memory_used:ratio{server=~\"$server\"}[15m]) > 0.9) * 0 + 1, \"issue\", \"Memory above 90 % (15 min)\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace((avg_over_time(server:cpu_usage:ratio_rate5m{server=~\"$server\"}[15m]) > 0.9) * 0 + 1, \"issue\", \"CPU above 90 % (15 min)\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(label_replace((max by (server, name) (node_systemd_unit_state{server=~\"$server\", state=\"failed\"} == 1) * on (server, name) group_left (application) ts1997_application_unit_info{server=~\"$server\"}) * 0 + 1, \"issue\", \"Failed unit\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\"), \"detail\", \"$1\", \"name\", \"(.+)\")\n  or\nlabel_replace(label_replace(label_replace((max by (server, name) (node_systemd_unit_state{server=~\"$server\", state=\"failed\"} == 1) unless on (server, name) ts1997_application_unit_info) * 0 + 1, \"issue\", \"Failed unit\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\"), \"detail\", \"$1\", \"name\", \"(.+)\")\n  or\nlabel_replace(label_replace(label_replace((max by (server, job) (up{server=~\"$server\", job!=\"node\"}) == 0) * 0 + 1, \"issue\", \"Exporter down\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\"), \"detail\", \"$1\", \"job\", \"(.+)\")\n  or\nlabel_replace(label_replace(((max by (server, application) (ts1997_backup_last_run_success{server=~\"$server\"}) == 0) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 2, \"issue\", \"Last backup failed\", \"\", \"\"), \"severity\", \"critical\", \"\", \"\")\n  or\nlabel_replace(label_replace(((time() - max by (server, application) (ts1997_backup_last_success_timestamp_seconds{server=~\"$server\"}) > 26 * 3600) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"No backup for 26 hours\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(((max by (server, application) (ts1997_backup_last_check_success{server=~\"$server\"}) == 0) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 2, \"issue\", \"Backup check found errors\", \"\", \"\"), \"severity\", \"critical\", \"\", \"\")\n  or\nlabel_replace(label_replace(((sum by (server, application) (ts1997_queue_jobs{server=~\"$server\", state=\"pending\"}) > 100) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"Queue backlog above 100 jobs\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(((max by (server, application) (ts1997_queue_oldest_pending_seconds{server=~\"$server\"}) > 1800) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"Queued job waiting over 30 min\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(((max by (server, application) (delta(ts1997_queue_failed_jobs{server=~\"$server\"}[1h])) > 0) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"New failed jobs (1 h)\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(((sum by (server, application) (increase(phpfpm_max_children_reached{server=~\"$server\"}[1h])) > 0) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"PHP-FPM max children reached (1 h)\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace((max by (server) (mysql_global_status_threads_connected{server=~\"$server\"}) / max by (server) (mysql_global_variables_max_connections{server=~\"$server\"}) > 0.8) * 0 + 1, \"issue\", \"MySQL connections above 80 %\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace((sum by (server) (pg_stat_database_numbackends{server=~\"$server\"}) / max by (server) (pg_settings_max_connections{server=~\"$server\"}) > 0.8) * 0 + 1, \"issue\", \"PostgreSQL connections above 80 %\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(max by (server, application, alertname, severity) (ALERTS{alertstate=\"firing\", server=~\"$server\", severity=\"critical\"}) * 0 + 2, \"issue\", \"Alert: $1\", \"alertname\", \"(.+)\")\n  or\nlabel_replace(max by (server, application, alertname, severity) (ALERTS{alertstate=\"firing\", server=~\"$server\", severity=\"warning\"}) * 0 + 1, \"issue\", \"Alert: $1\", \"alertname\", \"(.+)\")) == 1) or vector(0)",
+                        "instant": true,
+                        "range": false
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "textMode": "value",
+                "reduceOptions": {
+                  "calcs": ["lastNotNull"]
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "thresholds",
+                    "fixedColor": "text"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "green"
+                      },
+                      {
+                        "value": 1,
+                        "color": "orange"
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-5": {
+        "kind": "Panel",
+        "spec": {
+          "id": 5,
+          "title": "Sites down",
+          "description": "Applications whose external HTTPS check fails.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "count(max by (server, application) (probe_success{job=\"blackbox\", server=~\"$server\", application!=\"\"}) == 0 and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) or vector(0)",
+                        "instant": true,
+                        "range": false
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "textMode": "value",
+                "reduceOptions": {
+                  "calcs": ["lastNotNull"]
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "thresholds",
+                    "fixedColor": "text"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "green"
+                      },
+                      {
+                        "value": 1,
+                        "color": "red"
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-11": {
+        "kind": "Panel",
+        "spec": {
+          "id": 11,
+          "title": "",
+          "description": "Down: the server can't be reached. Incident: something critical in Needs attention. Warning: a warning there.",
           "links": [
             {
               "title": "Server details",
               "url": "/d/ts1997-server/server?var-server=${server}&${__url_time_range}"
             }
-          ]
-        },
-        "overrides": []
-      }
-    },
-    {
-      "id": 12,
-      "type": "stat",
-      "title": "Specs",
-      "gridPos": {
-        "x": 3,
-        "y": 4,
-        "w": 3,
-        "h": 5
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "count by (server) (node_cpu_seconds_total{mode=\"idle\", server=~\"$server\"})",
-          "legendFormat": "vCPU",
-          "instant": true
-        },
-        {
-          "refId": "B",
-          "expr": "max by (server) (node_memory_MemTotal_bytes{server=~\"$server\"})",
-          "legendFormat": "Memory",
-          "instant": true
-        },
-        {
-          "refId": "C",
-          "expr": "max by (server) (node_time_seconds{server=~\"$server\"} - node_boot_time_seconds{server=~\"$server\"})",
-          "legendFormat": "Uptime",
-          "instant": true
-        },
-        {
-          "refId": "D",
-          "expr": "sum by (server) (max by (server, device) (node_filesystem_size_bytes{fstype!~\"tmpfs|ramfs|vfat\", server=~\"$server\"}))",
-          "legendFormat": "Disk",
-          "instant": true
-        }
-      ],
-      "options": {
-        "colorMode": "none",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "textMode": "value_and_name",
-        "orientation": "horizontal",
-        "reduceOptions": {
-          "calcs": ["lastNotNull"]
-        },
-        "text": {
-          "titleSize": 12,
-          "valueSize": 16
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "text"
-          },
-          "decimals": 0
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "B"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "bytes"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "C"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "s"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "D"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "bytes"
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "id": 13,
-      "type": "stat",
-      "title": "Usage",
-      "description": "Orange from 70 %, red from 85 %.",
-      "gridPos": {
-        "x": 6,
-        "y": 4,
-        "w": 8,
-        "h": 5
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "100 * (1 - avg by (server) (rate(node_cpu_seconds_total{mode=\"idle\", server=~\"$server\"}[5m])))",
-          "legendFormat": "CPU"
-        },
-        {
-          "refId": "B",
-          "expr": "100 * (1 - max by (server) (node_memory_MemAvailable_bytes{server=~\"$server\"}) / max by (server) (node_memory_MemTotal_bytes{server=~\"$server\"}))",
-          "legendFormat": "RAM"
-        },
-        {
-          "refId": "C",
-          "expr": "max by (server) (100 * (1 - node_filesystem_avail_bytes{fstype!~\"tmpfs|ramfs\", server=~\"$server\"} / node_filesystem_size_bytes{fstype!~\"tmpfs|ramfs\", server=~\"$server\"}))",
-          "legendFormat": "Disk"
-        }
-      ],
-      "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "textMode": "value_and_name",
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": ["lastNotNull"]
-        },
-        "text": {
-          "titleSize": 12,
-          "valueSize": 22
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "decimals": 0,
-          "min": 0,
-          "max": 100,
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 70
-              },
-              {
-                "color": "red",
-                "value": 85
-              }
-            ]
-          }
-        },
-        "overrides": []
-      }
-    },
-    {
-      "id": 14,
-      "type": "table",
-      "title": "Applications",
-      "description": "Down: the HTTPS check fails. Late backup: no successful backup in the last 26 hours.",
-      "gridPos": {
-        "x": 14,
-        "y": 4,
-        "w": 10,
-        "h": 5
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "links": [
-        {
-          "title": "Application details",
-          "url": "/d/ts1997-application/application?var-server=${server}&${__url_time_range}"
-        }
-      ],
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "label_replace(\n  ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}\n    and on (server, application) (max by (server, application) (probe_success{job=\"blackbox\"}) == 0),\n  \"environment\", \"down\", \"\", \"\"\n)\nor\nlabel_replace(\n  ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}\n    and on (server, application) (time() - max by (server, application) (ts1997_backup_last_success_timestamp_seconds) > 93600)\n    unless on (server, application) (max by (server, application) (probe_success{job=\"blackbox\"}) == 0),\n  \"environment\", \"late backup\", \"\", \"\"\n)\nor\n(\n  ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}\n    unless on (server, application) (\n        (max by (server, application) (probe_success{job=\"blackbox\"}) == 0)\n      or\n        (time() - max by (server, application) (ts1997_backup_last_success_timestamp_seconds) > 93600)\n    )\n)",
-          "format": "table",
-          "instant": true
-        }
-      ],
-      "transformations": [
-        {
-          "id": "groupBy",
-          "options": {
-            "fields": {
-              "environment": {
-                "operation": "groupby"
-              },
-              "application": {
-                "operation": "aggregate",
-                "aggregations": ["allValues"]
-              }
-            }
-          }
-        },
-        {
-          "id": "sortBy",
-          "options": {
-            "sort": [
-              {
-                "field": "environment"
-              }
-            ]
-          }
-        },
-        {
-          "id": "organize",
-          "options": {
-            "renameByName": {
-              "environment": "Environment",
-              "application (allValues)": "Applications"
-            }
-          }
-        }
-      ],
-      "options": {
-        "showHeader": false,
-        "cellHeight": "sm"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "noValue": "No applications",
-          "custom": {
-            "cellOptions": {
-              "type": "auto"
-            }
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Environment"
-            },
-            "properties": [
-              {
-                "id": "custom.width",
-                "value": 100
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-text"
+          ],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "max by (server) ((up{job=\"node\", server=~\"$server\"} == bool 0) * 3\n  or\nlabel_replace(label_replace((up{job=\"node\", server=~\"$server\"} == 0) * 0 + 2, \"issue\", \"Server unreachable\", \"\", \"\"), \"severity\", \"critical\", \"\", \"\")\n  or\nlabel_replace(label_replace(((max by (server, application) (probe_success{job=\"blackbox\", server=~\"$server\", application!=\"\"}) == 0) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 2, \"issue\", \"Site down\", \"\", \"\"), \"severity\", \"critical\", \"\", \"\")\n  or\nlabel_replace(label_replace((((sum by (server, application) (rate(nginx_vhost_http_response_count_total{server=~\"$server\", application!=\"other\", status=~\"5..\"}[15m])) / sum by (server, application) (rate(nginx_vhost_http_response_count_total{server=~\"$server\", application!=\"other\"}[15m]))) > 0.05) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"5xx above 5 % (15 min)\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(((avg_over_time(application:apdex:ratio_rate5m{server=~\"$server\"}[15m]) < 0.7) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"Apdex below 0.7 (15 min)\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(((min by (server, application) (probe_ssl_earliest_cert_expiry{server=~\"$server\"} - time()) < 7 * 86400) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 2, \"issue\", \"Certificate expires within 7 days\", \"\", \"\"), \"severity\", \"critical\", \"\", \"\")\n  or\nlabel_replace(label_replace(((min by (server, application) (probe_ssl_earliest_cert_expiry{server=~\"$server\"} - time()) < 21 * 86400 > 7 * 86400) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"Certificate expires within 21 days\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(label_replace((max by (server, mountpoint) (1 - node_filesystem_avail_bytes{server=~\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"} / node_filesystem_size_bytes{server=~\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"}) > 0.85) * 0 + 1, \"issue\", \"Disk above 85 %\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\"), \"detail\", \"$1\", \"mountpoint\", \"(.+)\")\n  or\nlabel_replace(label_replace(label_replace((max by (server, mountpoint) (1 - node_filesystem_files_free{server=~\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"} / node_filesystem_files{server=~\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"}) > 0.85) * 0 + 1, \"issue\", \"Inodes above 85 %\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\"), \"detail\", \"$1\", \"mountpoint\", \"(.+)\")\n  or\nlabel_replace(label_replace((avg_over_time(server:memory_used:ratio{server=~\"$server\"}[15m]) > 0.9) * 0 + 1, \"issue\", \"Memory above 90 % (15 min)\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace((avg_over_time(server:cpu_usage:ratio_rate5m{server=~\"$server\"}[15m]) > 0.9) * 0 + 1, \"issue\", \"CPU above 90 % (15 min)\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(label_replace((max by (server, name) (node_systemd_unit_state{server=~\"$server\", state=\"failed\"} == 1) * on (server, name) group_left (application) ts1997_application_unit_info{server=~\"$server\"}) * 0 + 1, \"issue\", \"Failed unit\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\"), \"detail\", \"$1\", \"name\", \"(.+)\")\n  or\nlabel_replace(label_replace(label_replace((max by (server, name) (node_systemd_unit_state{server=~\"$server\", state=\"failed\"} == 1) unless on (server, name) ts1997_application_unit_info) * 0 + 1, \"issue\", \"Failed unit\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\"), \"detail\", \"$1\", \"name\", \"(.+)\")\n  or\nlabel_replace(label_replace(label_replace((max by (server, job) (up{server=~\"$server\", job!=\"node\"}) == 0) * 0 + 1, \"issue\", \"Exporter down\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\"), \"detail\", \"$1\", \"job\", \"(.+)\")\n  or\nlabel_replace(label_replace(((max by (server, application) (ts1997_backup_last_run_success{server=~\"$server\"}) == 0) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 2, \"issue\", \"Last backup failed\", \"\", \"\"), \"severity\", \"critical\", \"\", \"\")\n  or\nlabel_replace(label_replace(((time() - max by (server, application) (ts1997_backup_last_success_timestamp_seconds{server=~\"$server\"}) > 26 * 3600) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"No backup for 26 hours\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(((max by (server, application) (ts1997_backup_last_check_success{server=~\"$server\"}) == 0) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 2, \"issue\", \"Backup check found errors\", \"\", \"\"), \"severity\", \"critical\", \"\", \"\")\n  or\nlabel_replace(label_replace(((sum by (server, application) (ts1997_queue_jobs{server=~\"$server\", state=\"pending\"}) > 100) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"Queue backlog above 100 jobs\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(((max by (server, application) (ts1997_queue_oldest_pending_seconds{server=~\"$server\"}) > 1800) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"Queued job waiting over 30 min\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(((max by (server, application) (delta(ts1997_queue_failed_jobs{server=~\"$server\"}[1h])) > 0) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"New failed jobs (1 h)\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(((sum by (server, application) (increase(phpfpm_max_children_reached{server=~\"$server\"}[1h])) > 0) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"PHP-FPM max children reached (1 h)\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace((max by (server) (mysql_global_status_threads_connected{server=~\"$server\"}) / max by (server) (mysql_global_variables_max_connections{server=~\"$server\"}) > 0.8) * 0 + 1, \"issue\", \"MySQL connections above 80 %\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace((sum by (server) (pg_stat_database_numbackends{server=~\"$server\"}) / max by (server) (pg_settings_max_connections{server=~\"$server\"}) > 0.8) * 0 + 1, \"issue\", \"PostgreSQL connections above 80 %\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(max by (server, application, alertname, severity) (ALERTS{alertstate=\"firing\", server=~\"$server\", severity=\"critical\"}) * 0 + 2, \"issue\", \"Alert: $1\", \"alertname\", \"(.+)\")\n  or\nlabel_replace(max by (server, application, alertname, severity) (ALERTS{alertstate=\"firing\", server=~\"$server\", severity=\"warning\"}) * 0 + 1, \"issue\", \"Alert: $1\", \"alertname\", \"(.+)\"))",
+                        "instant": true
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
                 }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "background",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "reduceOptions": {
+                  "calcs": ["lastNotNull"]
+                },
+                "text": {
+                  "valueSize": 26
+                },
+                "textMode": "value"
               },
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "down": {
-                        "color": "red",
-                        "index": 0
-                      },
-                      "late backup": {
-                        "color": "orange",
-                        "index": 1
-                      },
-                      "production": {
-                        "color": "green",
-                        "index": 2
-                      },
-                      "staging": {
-                        "color": "blue",
-                        "index": 3
+              "fieldConfig": {
+                "defaults": {
+                  "mappings": [
+                    {
+                      "type": "value",
+                      "options": {
+                        "0": {
+                          "text": "Healthy",
+                          "color": "green",
+                          "index": 0
+                        },
+                        "1": {
+                          "text": "Warning",
+                          "color": "orange",
+                          "index": 1
+                        },
+                        "2": {
+                          "text": "Incident",
+                          "color": "red",
+                          "index": 2
+                        },
+                        "3": {
+                          "text": "Down",
+                          "color": "dark-red",
+                          "index": 3
+                        }
                       }
                     }
+                  ],
+                  "links": [
+                    {
+                      "title": "Server details",
+                      "url": "/d/ts1997-server/server?var-server=${server}&${__url_time_range}"
+                    }
+                  ],
+                  "noValue": "Unknown"
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-12": {
+        "kind": "Panel",
+        "spec": {
+          "id": 12,
+          "title": "Specs",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "count by (server) (node_cpu_seconds_total{mode=\"idle\", server=~\"$server\"})",
+                        "instant": true,
+                        "legendFormat": "vCPU"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "max by (server) (node_memory_MemTotal_bytes{server=~\"$server\"})",
+                        "instant": true,
+                        "legendFormat": "Memory"
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "max by (server) (node_time_seconds{server=~\"$server\"} - node_boot_time_seconds{server=~\"$server\"})",
+                        "instant": true,
+                        "legendFormat": "Uptime"
+                      }
+                    },
+                    "refId": "C",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "sum by (server) (max by (server, device) (node_filesystem_size_bytes{fstype!~\"tmpfs|ramfs|vfat\", server=~\"$server\"}))",
+                        "instant": true,
+                        "legendFormat": "Disk"
+                      }
+                    },
+                    "refId": "D",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "none",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "horizontal",
+                "reduceOptions": {
+                  "calcs": ["lastNotNull"]
+                },
+                "text": {
+                  "titleSize": 12,
+                  "valueSize": 16
+                },
+                "textMode": "value_and_name"
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "decimals": 0,
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "text"
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byFrameRefID",
+                      "options": "B"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "bytes"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byFrameRefID",
+                      "options": "C"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "s"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byFrameRefID",
+                      "options": "D"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "bytes"
+                      }
+                    ]
                   }
                 ]
               }
-            ]
+            }
+          }
+        }
+      },
+      "panel-13": {
+        "kind": "Panel",
+        "spec": {
+          "id": 13,
+          "title": "Usage",
+          "description": "Orange from 70 %, red from 85 %.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "100 * (1 - avg by (server) (rate(node_cpu_seconds_total{mode=\"idle\", server=~\"$server\"}[5m])))",
+                        "legendFormat": "CPU"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "100 * (1 - max by (server) (node_memory_MemAvailable_bytes{server=~\"$server\"}) / max by (server) (node_memory_MemTotal_bytes{server=~\"$server\"}))",
+                        "legendFormat": "RAM"
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "max by (server) (100 * (1 - node_filesystem_avail_bytes{fstype!~\"tmpfs|ramfs\", server=~\"$server\"} / node_filesystem_size_bytes{fstype!~\"tmpfs|ramfs\", server=~\"$server\"}))",
+                        "legendFormat": "Disk"
+                      }
+                    },
+                    "refId": "C",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "reduceOptions": {
+                  "calcs": ["lastNotNull"]
+                },
+                "text": {
+                  "titleSize": 12,
+                  "valueSize": 22
+                },
+                "textMode": "value_and_name"
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "percent",
+                  "decimals": 0,
+                  "min": 0,
+                  "max": 100,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "green"
+                      },
+                      {
+                        "value": 70,
+                        "color": "orange"
+                      },
+                      {
+                        "value": 85,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-14": {
+        "kind": "Panel",
+        "spec": {
+          "id": 14,
+          "title": "Applications",
+          "description": "Down: the HTTPS check fails. Late backup: no successful backup in the last 26 hours.",
+          "links": [
+            {
+              "title": "Application details",
+              "url": "/d/ts1997-application/application?var-server=${server}&${__url_time_range}"
+            }
+          ],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "label_replace(\n  ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}\n    and on (server, application) (max by (server, application) (probe_success{job=\"blackbox\"}) == 0),\n  \"environment\", \"down\", \"\", \"\"\n)\nor\nlabel_replace(\n  ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}\n    and on (server, application) (time() - max by (server, application) (ts1997_backup_last_success_timestamp_seconds) > 93600)\n    unless on (server, application) (max by (server, application) (probe_success{job=\"blackbox\"}) == 0),\n  \"environment\", \"late backup\", \"\", \"\"\n)\nor\n(\n  ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}\n    unless on (server, application) (\n        (max by (server, application) (probe_success{job=\"blackbox\"}) == 0)\n      or\n        (time() - max by (server, application) (ts1997_backup_last_success_timestamp_seconds) > 93600)\n    )\n)",
+                        "format": "table",
+                        "instant": true
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "groupBy",
+                  "spec": {
+                    "options": {
+                      "fields": {
+                        "application": {
+                          "aggregations": ["allValues"],
+                          "operation": "aggregate"
+                        },
+                        "environment": {
+                          "operation": "groupby"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "sortBy",
+                  "spec": {
+                    "options": {
+                      "sort": [
+                        {
+                          "field": "environment"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "organize",
+                  "spec": {
+                    "options": {
+                      "renameByName": {
+                        "application (allValues)": "Applications",
+                        "environment": "Environment"
+                      }
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "table",
+            "version": "",
+            "spec": {
+              "options": {
+                "cellHeight": "sm",
+                "showHeader": false
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "noValue": "No applications",
+                  "custom": {
+                    "cellOptions": {
+                      "type": "auto"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Environment"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 100
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "color-text"
+                        }
+                      },
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "options": {
+                              "down": {
+                                "color": "red",
+                                "index": 0
+                              },
+                              "late backup": {
+                                "color": "orange",
+                                "index": 1
+                              },
+                              "production": {
+                                "color": "green",
+                                "index": 2
+                              },
+                              "staging": {
+                                "color": "blue",
+                                "index": 3
+                              }
+                            },
+                            "type": "value"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Applications"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "pill"
+                        }
+                      },
+                      {
+                        "id": "custom.wrapText",
+                        "value": true
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "#3d424d",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-20": {
+        "kind": "Panel",
+        "spec": {
+          "id": 20,
+          "title": "",
+          "description": "Everything that needs a look right now: sites down, errors, slow sites, full disks, failed units and backups, queue backlogs, database connections, expiring certificates, and firing alerts. Empty means nothing needs attention.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "label_replace(label_replace((up{job=\"node\", server=~\"$server\"} == 0) * 0 + 2, \"issue\", \"Server unreachable\", \"\", \"\"), \"severity\", \"critical\", \"\", \"\")\n  or\nlabel_replace(label_replace(((max by (server, application) (probe_success{job=\"blackbox\", server=~\"$server\", application!=\"\"}) == 0) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 2, \"issue\", \"Site down\", \"\", \"\"), \"severity\", \"critical\", \"\", \"\")\n  or\nlabel_replace(label_replace((((sum by (server, application) (rate(nginx_vhost_http_response_count_total{server=~\"$server\", application!=\"other\", status=~\"5..\"}[15m])) / sum by (server, application) (rate(nginx_vhost_http_response_count_total{server=~\"$server\", application!=\"other\"}[15m]))) > 0.05) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"5xx above 5 % (15 min)\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(((avg_over_time(application:apdex:ratio_rate5m{server=~\"$server\"}[15m]) < 0.7) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"Apdex below 0.7 (15 min)\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(((min by (server, application) (probe_ssl_earliest_cert_expiry{server=~\"$server\"} - time()) < 7 * 86400) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 2, \"issue\", \"Certificate expires within 7 days\", \"\", \"\"), \"severity\", \"critical\", \"\", \"\")\n  or\nlabel_replace(label_replace(((min by (server, application) (probe_ssl_earliest_cert_expiry{server=~\"$server\"} - time()) < 21 * 86400 > 7 * 86400) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"Certificate expires within 21 days\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(label_replace((max by (server, mountpoint) (1 - node_filesystem_avail_bytes{server=~\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"} / node_filesystem_size_bytes{server=~\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"}) > 0.85) * 0 + 1, \"issue\", \"Disk above 85 %\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\"), \"detail\", \"$1\", \"mountpoint\", \"(.+)\")\n  or\nlabel_replace(label_replace(label_replace((max by (server, mountpoint) (1 - node_filesystem_files_free{server=~\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"} / node_filesystem_files{server=~\"$server\", fstype!~\"tmpfs|ramfs\", mountpoint!=\"/nix/store\"}) > 0.85) * 0 + 1, \"issue\", \"Inodes above 85 %\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\"), \"detail\", \"$1\", \"mountpoint\", \"(.+)\")\n  or\nlabel_replace(label_replace((avg_over_time(server:memory_used:ratio{server=~\"$server\"}[15m]) > 0.9) * 0 + 1, \"issue\", \"Memory above 90 % (15 min)\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace((avg_over_time(server:cpu_usage:ratio_rate5m{server=~\"$server\"}[15m]) > 0.9) * 0 + 1, \"issue\", \"CPU above 90 % (15 min)\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(label_replace((max by (server, name) (node_systemd_unit_state{server=~\"$server\", state=\"failed\"} == 1) * on (server, name) group_left (application) ts1997_application_unit_info{server=~\"$server\"}) * 0 + 1, \"issue\", \"Failed unit\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\"), \"detail\", \"$1\", \"name\", \"(.+)\")\n  or\nlabel_replace(label_replace(label_replace((max by (server, name) (node_systemd_unit_state{server=~\"$server\", state=\"failed\"} == 1) unless on (server, name) ts1997_application_unit_info) * 0 + 1, \"issue\", \"Failed unit\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\"), \"detail\", \"$1\", \"name\", \"(.+)\")\n  or\nlabel_replace(label_replace(label_replace((max by (server, job) (up{server=~\"$server\", job!=\"node\"}) == 0) * 0 + 1, \"issue\", \"Exporter down\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\"), \"detail\", \"$1\", \"job\", \"(.+)\")\n  or\nlabel_replace(label_replace(((max by (server, application) (ts1997_backup_last_run_success{server=~\"$server\"}) == 0) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 2, \"issue\", \"Last backup failed\", \"\", \"\"), \"severity\", \"critical\", \"\", \"\")\n  or\nlabel_replace(label_replace(((time() - max by (server, application) (ts1997_backup_last_success_timestamp_seconds{server=~\"$server\"}) > 26 * 3600) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"No backup for 26 hours\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(((max by (server, application) (ts1997_backup_last_check_success{server=~\"$server\"}) == 0) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 2, \"issue\", \"Backup check found errors\", \"\", \"\"), \"severity\", \"critical\", \"\", \"\")\n  or\nlabel_replace(label_replace(((sum by (server, application) (ts1997_queue_jobs{server=~\"$server\", state=\"pending\"}) > 100) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"Queue backlog above 100 jobs\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(((max by (server, application) (ts1997_queue_oldest_pending_seconds{server=~\"$server\"}) > 1800) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"Queued job waiting over 30 min\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(((max by (server, application) (delta(ts1997_queue_failed_jobs{server=~\"$server\"}[1h])) > 0) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"New failed jobs (1 h)\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace(((sum by (server, application) (increase(phpfpm_max_children_reached{server=~\"$server\"}[1h])) > 0) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}) * 0 + 1, \"issue\", \"PHP-FPM max children reached (1 h)\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace((max by (server) (mysql_global_status_threads_connected{server=~\"$server\"}) / max by (server) (mysql_global_variables_max_connections{server=~\"$server\"}) > 0.8) * 0 + 1, \"issue\", \"MySQL connections above 80 %\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(label_replace((sum by (server) (pg_stat_database_numbackends{server=~\"$server\"}) / max by (server) (pg_settings_max_connections{server=~\"$server\"}) > 0.8) * 0 + 1, \"issue\", \"PostgreSQL connections above 80 %\", \"\", \"\"), \"severity\", \"warning\", \"\", \"\")\n  or\nlabel_replace(max by (server, application, alertname, severity) (ALERTS{alertstate=\"firing\", server=~\"$server\", severity=\"critical\"}) * 0 + 2, \"issue\", \"Alert: $1\", \"alertname\", \"(.+)\")\n  or\nlabel_replace(max by (server, application, alertname, severity) (ALERTS{alertstate=\"firing\", server=~\"$server\", severity=\"warning\"}) * 0 + 1, \"issue\", \"Alert: $1\", \"alertname\", \"(.+)\")",
+                        "instant": true,
+                        "range": false,
+                        "format": "table"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "merge",
+                  "spec": {
+                    "options": {}
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "organize",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {
+                        "Time": true,
+                        "Value": true,
+                        "alertname": true,
+                        "name": true,
+                        "mountpoint": true,
+                        "job": true
+                      },
+                      "indexByName": {
+                        "severity": 0,
+                        "server": 1,
+                        "application": 2,
+                        "issue": 3,
+                        "detail": 4
+                      },
+                      "renameByName": {
+                        "severity": "Severity",
+                        "server": "Server",
+                        "application": "Application",
+                        "issue": "Issue",
+                        "detail": "Detail"
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "sortBy",
+                  "spec": {
+                    "options": {
+                      "sort": [
+                        {
+                          "field": "Severity"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "table",
+            "version": "",
+            "spec": {
+              "options": {
+                "cellHeight": "sm",
+                "showHeader": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "custom": {
+                    "cellOptions": {
+                      "type": "auto"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Severity"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 110
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "color-background"
+                        }
+                      },
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "type": "value",
+                            "options": {
+                              "critical": {
+                                "text": "Critical",
+                                "color": "red",
+                                "index": 0
+                              },
+                              "warning": {
+                                "text": "Warning",
+                                "color": "orange",
+                                "index": 1
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Server"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 150
+                      },
+                      {
+                        "id": "links",
+                        "value": [
+                          {
+                            "title": "Server dashboard",
+                            "url": "/d/ts1997-server/server?var-server=${__value.raw}&${__url_time_range}"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Application"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 220
+                      },
+                      {
+                        "id": "noValue",
+                        "value": "–"
+                      },
+                      {
+                        "id": "links",
+                        "value": [
+                          {
+                            "title": "Application dashboard",
+                            "url": "/d/ts1997-application/application?var-server=${__data.fields.server}&var-application=${__value.raw}&${__url_time_range}"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Detail"
+                    },
+                    "properties": [
+                      {
+                        "id": "noValue",
+                        "value": ""
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-30": {
+        "kind": "Panel",
+        "spec": {
+          "id": 30,
+          "title": "",
+          "description": "All applications over the selected time range. Availability: the external HTTPS check; Apdex: requests within the application's target (1 = all fast); Last backup: time since the last successful one.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "max by (server, application, environment, framework) (ts1997_application_info{server=~\"$server\", environment=~\"$environment\"})",
+                        "instant": true,
+                        "range": false,
+                        "format": "table"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "(avg by (server, application) (avg_over_time(probe_success{job=\"blackbox\", server=~\"$server\"}[$__range]))) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}",
+                        "instant": true,
+                        "range": false,
+                        "format": "table"
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "(sum by (server, application) (rate(nginx_vhost_http_response_count_total{server=~\"$server\"}[$__range]))) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}",
+                        "instant": true,
+                        "range": false,
+                        "format": "table"
+                      }
+                    },
+                    "refId": "C",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "((sum by (server, application) (rate(nginx_vhost_http_response_count_total{server=~\"$server\", status=~\"5..\"}[$__range])) or sum by (server, application) (rate(nginx_vhost_http_response_count_total{server=~\"$server\"}[$__range])) * 0) / sum by (server, application) (rate(nginx_vhost_http_response_count_total{server=~\"$server\"}[$__range]))) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}",
+                        "instant": true,
+                        "range": false,
+                        "format": "table"
+                      }
+                    },
+                    "refId": "D",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "(histogram_quantile(0.95, sum by (server, application, le) (rate(nginx_vhost_http_response_time_seconds_hist_bucket{server=~\"$server\"}[$__range])))) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}",
+                        "instant": true,
+                        "range": false,
+                        "format": "table"
+                      }
+                    },
+                    "refId": "E",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "(avg_over_time(application:apdex:ratio_rate5m{server=~\"$server\"}[$__range])) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}",
+                        "instant": true,
+                        "range": false,
+                        "format": "table"
+                      }
+                    },
+                    "refId": "F",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "((time() - max by (server, application) (ts1997_backup_last_success_timestamp_seconds{server=~\"$server\"})) or (max by (server, application) (ts1997_backup_last_run_timestamp_seconds{server=~\"$server\"}) * 0 - 1)) and on (server, application) ts1997_application_info{server=~\"$server\", environment=~\"$environment\"}",
+                        "instant": true,
+                        "range": false,
+                        "format": "table"
+                      }
+                    },
+                    "refId": "G",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "merge",
+                  "spec": {
+                    "options": {}
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "organize",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {
+                        "Time": true,
+                        "Value #A": true
+                      },
+                      "indexByName": {
+                        "application": 0,
+                        "server": 1,
+                        "environment": 2,
+                        "framework": 3,
+                        "Value #B": 4,
+                        "Value #C": 5,
+                        "Value #D": 6,
+                        "Value #E": 7,
+                        "Value #F": 8,
+                        "Value #G": 9
+                      },
+                      "renameByName": {
+                        "application": "Application",
+                        "server": "Server",
+                        "environment": "Environment",
+                        "framework": "Framework",
+                        "Value #B": "Availability",
+                        "Value #C": "Requests",
+                        "Value #D": "5xx",
+                        "Value #E": "P95",
+                        "Value #F": "Apdex",
+                        "Value #G": "Last backup"
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "sortBy",
+                  "spec": {
+                    "options": {
+                      "sort": [
+                        {
+                          "field": "Application"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "table",
+            "version": "",
+            "spec": {
+              "options": {
+                "cellHeight": "sm",
+                "showHeader": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "custom": {
+                    "cellOptions": {
+                      "type": "auto"
+                    },
+                    "minWidth": 70
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Application"
+                    },
+                    "properties": [
+                      {
+                        "id": "links",
+                        "value": [
+                          {
+                            "title": "Application dashboard",
+                            "url": "/d/ts1997-application/application?var-server=${__data.fields.server}&var-application=${__value.raw}&${__url_time_range}"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 180
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Server"
+                    },
+                    "properties": [
+                      {
+                        "id": "links",
+                        "value": [
+                          {
+                            "title": "Server dashboard",
+                            "url": "/d/ts1997-server/server?var-server=${__value.raw}&${__url_time_range}"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 110
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Availability"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "percentunit"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 2
+                      },
+                      {
+                        "id": "noValue",
+                        "value": "–"
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "color-text"
+                        }
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "thresholds"
+                        }
+                      },
+                      {
+                        "id": "thresholds",
+                        "value": {
+                          "mode": "absolute",
+                          "steps": [
+                            {
+                              "value": null,
+                              "color": "red"
+                            },
+                            {
+                              "value": 0.99,
+                              "color": "orange"
+                            },
+                            {
+                              "value": 0.999,
+                              "color": "green"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Requests"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "reqps"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 2
+                      },
+                      {
+                        "id": "noValue",
+                        "value": "–"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "5xx"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "percentunit"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 2
+                      },
+                      {
+                        "id": "noValue",
+                        "value": "–"
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "color-text"
+                        }
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "thresholds"
+                        }
+                      },
+                      {
+                        "id": "thresholds",
+                        "value": {
+                          "mode": "absolute",
+                          "steps": [
+                            {
+                              "value": null,
+                              "color": "green"
+                            },
+                            {
+                              "value": 0.01,
+                              "color": "orange"
+                            },
+                            {
+                              "value": 0.05,
+                              "color": "red"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "P95"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "s"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 2
+                      },
+                      {
+                        "id": "noValue",
+                        "value": "–"
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "color-text"
+                        }
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "thresholds"
+                        }
+                      },
+                      {
+                        "id": "thresholds",
+                        "value": {
+                          "mode": "absolute",
+                          "steps": [
+                            {
+                              "value": null,
+                              "color": "green"
+                            },
+                            {
+                              "value": 1,
+                              "color": "orange"
+                            },
+                            {
+                              "value": 2,
+                              "color": "red"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Apdex"
+                    },
+                    "properties": [
+                      {
+                        "id": "decimals",
+                        "value": 2
+                      },
+                      {
+                        "id": "noValue",
+                        "value": "–"
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "color-text"
+                        }
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "thresholds"
+                        }
+                      },
+                      {
+                        "id": "thresholds",
+                        "value": {
+                          "mode": "absolute",
+                          "steps": [
+                            {
+                              "value": null,
+                              "color": "red"
+                            },
+                            {
+                              "value": 0.7,
+                              "color": "orange"
+                            },
+                            {
+                              "value": 0.85,
+                              "color": "green"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Last backup"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "dtdurations"
+                      },
+                      {
+                        "id": "noValue",
+                        "value": "–"
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "color-text"
+                        }
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "thresholds"
+                        }
+                      },
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "type": "value",
+                            "options": {
+                              "-1": {
+                                "text": "Never",
+                                "color": "red",
+                                "index": 0
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "thresholds",
+                        "value": {
+                          "mode": "absolute",
+                          "steps": [
+                            {
+                              "value": null,
+                              "color": "green"
+                            },
+                            {
+                              "value": 93600,
+                              "color": "orange"
+                            },
+                            {
+                              "value": 180000,
+                              "color": "red"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Environment"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 100
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Framework"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 100
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "layout": {
+      "kind": "RowsLayout",
+      "spec": {
+        "rows": [
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
+              "title": "",
+              "collapse": false,
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 0,
+                        "width": 4,
+                        "height": 3,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-1"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 4,
+                        "y": 0,
+                        "width": 5,
+                        "height": 3,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-2"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 9,
+                        "y": 0,
+                        "width": 5,
+                        "height": 3,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-5"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 14,
+                        "y": 0,
+                        "width": 5,
+                        "height": 3,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-3"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 19,
+                        "y": 0,
+                        "width": 5,
+                        "height": 3,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-4"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "hideHeader": true
+            }
           },
           {
-            "matcher": {
-              "id": "byName",
-              "options": "Applications"
-            },
-            "properties": [
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "pill"
-                }
-              },
-              {
-                "id": "custom.wrapText",
-                "value": true
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#3d424d"
+            "kind": "RowsLayoutRow",
+            "spec": {
+              "title": "Needs attention",
+              "collapse": false,
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 0,
+                        "width": 24,
+                        "height": 10,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-20"
+                        }
+                      }
+                    }
+                  ]
                 }
               }
-            ]
+            }
+          },
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
+              "title": "$server",
+              "collapse": false,
+              "repeat": {
+                "mode": "variable",
+                "value": "server"
+              },
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 0,
+                        "width": 3,
+                        "height": 5,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-11"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 3,
+                        "y": 0,
+                        "width": 3,
+                        "height": 5,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-12"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 6,
+                        "y": 0,
+                        "width": 8,
+                        "height": 5,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-13"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 14,
+                        "y": 0,
+                        "width": 10,
+                        "height": 5,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-14"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
+              "title": "Applications",
+              "collapse": false,
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 0,
+                        "width": 24,
+                        "height": 14,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-30"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
           }
         ]
       }
-    }
-  ]
+    },
+    "links": [
+      {
+        "title": "Application",
+        "type": "link",
+        "icon": "dashboard",
+        "tooltip": "",
+        "url": "/d/ts1997-application/application",
+        "tags": [],
+        "asDropdown": false,
+        "targetBlank": false,
+        "includeVars": false,
+        "keepTime": true
+      },
+      {
+        "title": "Server",
+        "type": "link",
+        "icon": "dashboard",
+        "tooltip": "",
+        "url": "/d/ts1997-server/server",
+        "tags": [],
+        "asDropdown": false,
+        "targetBlank": false,
+        "includeVars": false,
+        "keepTime": true
+      }
+    ],
+    "liveNow": false,
+    "preload": false,
+    "tags": ["ts1997"],
+    "timeSettings": {
+      "timezone": "browser",
+      "from": "now-24h",
+      "to": "now",
+      "autoRefresh": "1m",
+      "autoRefreshIntervals": [
+        "5s",
+        "10s",
+        "30s",
+        "1m",
+        "5m",
+        "15m",
+        "30m",
+        "1h",
+        "2h",
+        "1d"
+      ],
+      "hideTimepicker": false,
+      "fiscalYearStartMonth": 0
+    },
+    "title": "Overview",
+    "variables": [
+      {
+        "kind": "DatasourceVariable",
+        "spec": {
+          "name": "datasource",
+          "pluginId": "prometheus",
+          "refresh": "never",
+          "regex": "",
+          "current": {
+            "text": "",
+            "value": ""
+          },
+          "options": [],
+          "multi": false,
+          "includeAll": false,
+          "label": "Data source",
+          "hide": "hideVariable",
+          "skipUrlSync": false,
+          "allowCustomValue": true
+        }
+      },
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "name": "server",
+          "current": {
+            "text": ["All"],
+            "value": ["$__all"]
+          },
+          "label": "Server",
+          "hide": "dontHide",
+          "refresh": "onTimeRangeChanged",
+          "skipUrlSync": false,
+          "query": {
+            "kind": "DataQuery",
+            "group": "prometheus",
+            "version": "v0",
+            "datasource": {
+              "name": "${datasource}"
+            },
+            "spec": {
+              "query": "label_values(up{job=\"node\"}, server)",
+              "refId": "server"
+            }
+          },
+          "regex": "",
+          "sort": "alphabeticalAsc",
+          "definition": "label_values(up{job=\"node\"}, server)",
+          "options": [],
+          "multi": true,
+          "includeAll": true,
+          "allValue": ".*",
+          "allowCustomValue": true
+        }
+      },
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "name": "environment",
+          "current": {
+            "text": ["All"],
+            "value": ["$__all"]
+          },
+          "label": "Environment",
+          "hide": "dontHide",
+          "refresh": "onTimeRangeChanged",
+          "skipUrlSync": false,
+          "query": {
+            "kind": "DataQuery",
+            "group": "prometheus",
+            "version": "v0",
+            "datasource": {
+              "name": "${datasource}"
+            },
+            "spec": {
+              "query": "label_values(ts1997_application_info, environment)",
+              "refId": "environment"
+            }
+          },
+          "regex": "",
+          "sort": "alphabeticalAsc",
+          "definition": "label_values(ts1997_application_info, environment)",
+          "options": [],
+          "multi": true,
+          "includeAll": true,
+          "allValue": ".*",
+          "allowCustomValue": true
+        }
+      }
+    ]
+  }
 }

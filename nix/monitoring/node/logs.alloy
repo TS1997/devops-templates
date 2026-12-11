@@ -124,6 +124,12 @@ loki.source.journal "journal" {
 }
 
 loki.process "journal" {
+	// Routine output: idle scheduler runs, queue worker restarts, SSR start-up lines, Redis snapshots.
+	stage.drop {
+		expression          = "No scheduled commands are ready to run|Worker STOPPED|i18next is made possible by|Starting SSR server on port|Inertia SSR server started|changes in [0-9]+ seconds\\. Saving|Background saving|Fork CoW for RDB|DB saved on disk|BGSAVE done"
+		drop_counter_reason = "routine"
+	}
+
 	stage.template {
 		source   = "application"
 		template = "{{ Replace .Value `\\x2d` `-` -1 }}"

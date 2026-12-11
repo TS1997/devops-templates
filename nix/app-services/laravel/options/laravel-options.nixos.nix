@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  name,
   pkgs,
   ...
 }:
@@ -55,6 +56,12 @@
     backup.paths = lib.mkDefault [ "${config.sharedDir}/storage/app" ];
 
     webRoot = lib.mkDefault "${config.currentDir}/public";
+
+    # Derived from the site name so it stays stable when other sites are added.
+    inertiaSsr.port = lib.mkDefault (
+      20000
+      + lib.mod (lib.fromHexString (builtins.substring 0 7 (builtins.hashString "sha256" name))) 10000
+    );
 
     log.level = lib.mkDefault (
       if config.appEnv == "production" then

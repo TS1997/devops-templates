@@ -6,6 +6,11 @@
     url = "github:oddlama/agenix-rekey";
     inputs.nixpkgs.follows = "nixpkgs";
   };
+  # Third-party agent skills installed by lib.mkSkillScripts.
+  inputs.hashicorp-agent-skills = {
+    url = "github:hashicorp/agent-skills";
+    flake = false;
+  };
 
   outputs =
     {
@@ -13,9 +18,10 @@
       nixpkgs,
       flake-utils,
       agenix-rekey,
+      hashicorp-agent-skills,
     }:
     {
-      lib = import ./nix/lib/nixos.nix;
+      lib = import ./nix/lib/nixos.nix { inherit hashicorp-agent-skills; };
 
       apps = import ./nix/apps/apps.nix { inherit nixpkgs self flake-utils; };
 

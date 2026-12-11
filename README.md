@@ -204,3 +204,18 @@ plan -> infra-check --plan -> (approval) apply -> infra-check -> deploy
 ```
 
 So any change, including changed node data of existing servers, goes in one commit and one CI run. Only a new server takes two rounds: its OpenTofu change first, then `infra-sync` and its NixOS host once CI has applied it.
+
+### Agent skills in a deploy repo
+
+Deploy repos get their agent skills from here, pinned by the deploy repo's `flake.lock`, so `nix flake update devops-templates` installs and updates them. `nix/lib/agent-skills.nix` lists the available skills and the default set: `deploy-repo` (`skills/deploy-repo/`: workflows, safety rules, and when to look in devops-templates or app repos) plus third-party skills from pinned flake inputs (HashiCorp's `terraform-style-guide` and `terraform-test` from `hashicorp-agent-skills`).
+
+```nix
+workflows = devops-templates.lib.mkSkillScripts { inherit pkgs lib; } {
+  # Defaults:
+  # skills = [ "deploy-repo" "terraform-style-guide" "terraform-test" ];
+  # targetDir = ".agents/skills";
+};
+# -> packages: install-skills
+```
+
+Run `install-skills` in the dev shell's `shellHook`. It copies the skills into `targetDir`, replaces outdated copies, removes skills that were dropped from the list, and writes `targetDir/.gitignore` for exactly the skills it manages, so the deploy repo needs no gitignore entries and can still commit its own skills next to them. To add a skill for all deploy repos, add it to `agent-skills.nix` (a third-party one as a `flake = false` input); to update the third-party ones, run `nix flake update hashicorp-agent-skills` here. Repo-specific facts belong in the deploy repo's README: `## Host <name>` sections for host-specific rules and a `## Sites` table (site, host, domain key, app repo), which `deploy-repo` tells agents to read first.

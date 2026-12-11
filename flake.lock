@@ -139,6 +139,22 @@
         "type": "github"
       }
     },
+    "hashicorp-agent-skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793755596,
+        "narHash": "sha256-xypoVCxhxgQdoUcy7HyD27r80JZsMqJOfrKhDizT+/k=",
+        "owner": "hashicorp",
+        "repo": "agent-skills",
+        "rev": "5e30fa5c867ba6777c37e4206babfd08049c396f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hashicorp",
+        "repo": "agent-skills",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "inputs": {
         "nixpkgs-src": "nixpkgs-src"
@@ -202,6 +218,7 @@
       "inputs": {
         "agenix-rekey": "agenix-rekey",
         "flake-utils": "flake-utils",
+        "hashicorp-agent-skills": "hashicorp-agent-skills",
         "nixpkgs": "nixpkgs"
       }
     },

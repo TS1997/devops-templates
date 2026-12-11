@@ -1,11 +1,31 @@
 {
   config,
   lib,
+  pkgs,
   util,
   ...
 }:
 let
   cfg = config.services.ts1997.nginx;
+
+  # Basic auth is off when the realm evaluates to "off"; usable as default in other `map`s too.
+  basicAuthRealm = "$ts1997_basic_auth_realm";
+
+  basicAuthConfig =
+    name: siteCfg:
+    let
+      userFile =
+        if siteCfg.basicAuthFile != null then
+          siteCfg.basicAuthFile
+        else
+          pkgs.writeText "${name}.htpasswd" (
+            lib.concatMapAttrsStringSep "\n" (user: password: "${user}:{PLAIN}${password}") siteCfg.basicAuth
+          );
+    in
+    lib.optionalString (siteCfg.basicAuthFile != null || siteCfg.basicAuth != { }) ''
+      auth_basic ${basicAuthRealm};
+      auth_basic_user_file ${userFile};
+    '';
 in
 {
   options.services.ts1997.nginx = lib.mkOption {
@@ -20,6 +40,19 @@ in
   };
 
   config = lib.mkIf (cfg.enable) {
+    warnings = lib.optionals (cfg.basicAuthBypass != [ ]) (
+      lib.concatLists (
+        lib.mapAttrsToList (
+          name: _:
+          let
+            vhost = config.services.nginx.virtualHosts.${name};
+          in
+          lib.optional (vhost.basicAuth != { } || vhost.basicAuthFile != null)
+            "services.nginx.virtualHosts.${name} sets basic auth itself, so services.ts1997.nginx.basicAuthBypass doesn't apply to it; set the site's basicAuth or basicAuthFile instead."
+        ) cfg.virtualHosts
+      )
+    );
+
     users = {
       users = lib.mkMerge (
         lib.mapAttrsToList (name: siteCfg: {
@@ -62,6 +95,13 @@ in
       logError = "stderr";
       package = cfg.fullPackage;
 
+      appendHttpConfig = ''
+        geo ${basicAuthRealm} {
+          default "secured";
+          ${lib.concatMapStrings (address: "${address} off;\n") cfg.basicAuthBypass}
+        }
+      '';
+
       virtualHosts = lib.mkMerge [
         (lib.mapAttrs (name: siteCfg: {
           enableACME = true;
@@ -73,8 +113,7 @@ in
               siteCfg.serverName;
           serverAliases = siteCfg.serverAliases;
           root = siteCfg.root;
-          basicAuthFile = siteCfg.basicAuthFile;
-          extraConfig = siteCfg.extraConfig;
+          extraConfig = basicAuthConfig name siteCfg + siteCfg.extraConfig;
           locations = (siteCfg.locations) // {
             "~ /\\.(?!well-known).*" = {
               extraConfig = "deny all;";

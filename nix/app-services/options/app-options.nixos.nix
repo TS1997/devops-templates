@@ -100,6 +100,15 @@
       description = "Path to an htpasswd file to enable HTTP basic authentication for the site.";
     };
 
+    basicAuth = lib.mkOption {
+      type = lib.types.attrsOf lib.types.str;
+      default = { };
+      example = {
+        user = "password";
+      };
+      description = "Basic auth users and passwords (stored in the Nix store); ignored when `basicAuthFile` is set.";
+    };
+
     database = lib.mkOption {
       # Use lib.types.submodule here instead of util.submodule to avoid circular dependency
       type = lib.types.submodule {

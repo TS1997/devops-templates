@@ -83,6 +83,9 @@ in
         }
       ];
 
+      # Probes from the monitoring server get past basic auth and see the real status code.
+      services.ts1997.nginx.basicAuthBypass = cfg.allowFrom;
+
       services.prometheus.exporters.node = {
         enable = true;
         enabledCollectors = [

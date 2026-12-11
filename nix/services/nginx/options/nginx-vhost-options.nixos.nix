@@ -23,6 +23,15 @@
       example = "/path/to/htpasswd";
       description = "Path to an htpasswd file for HTTP basic authentication on this virtual host.";
     };
+
+    basicAuth = lib.mkOption {
+      type = lib.types.attrsOf lib.types.str;
+      default = { };
+      example = {
+        user = "password";
+      };
+      description = "Basic auth users and passwords (stored in the Nix store); ignored when `basicAuthFile` is set.";
+    };
   };
 
   config = {

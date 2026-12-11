@@ -21,9 +21,9 @@
         401
       ];
       description = ''
-        Status codes that count as up. Empty means any 2xx, or 401 for sites whose nginx
-        virtual host has `basicAuth`/`basicAuthFile`. Redirects are followed.
-        Set e.g. `[ 401 ]` for other basic auth setups or `[ 302 403 ]` behind Cloudflare Access.
+        Status codes that count as up. Empty means any 2xx. Redirects are followed.
+        Basic auth on ts1997 sites is skipped for the monitoring server (`node.allowFrom`), so it
+        doesn't need a 401 here; set e.g. `[ 302 403 ]` for sites behind Cloudflare Access.
       '';
     };
   };

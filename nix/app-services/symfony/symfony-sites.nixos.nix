@@ -89,6 +89,7 @@ in
         root = siteCfg.webRoot;
         forceWWW = siteCfg.forceWWW;
         basicAuthFile = siteCfg.basicAuthFile;
+        basicAuth = siteCfg.basicAuth;
         user = siteCfg.user;
         locations = mkLocations name siteCfg;
       }) sites;

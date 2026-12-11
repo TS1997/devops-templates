@@ -47,6 +47,7 @@ in
         root = siteCfg.currentDir;
         forceWWW = siteCfg.forceWWW;
         basicAuthFile = siteCfg.basicAuthFile;
+        basicAuth = siteCfg.basicAuth;
         user = siteCfg.user;
         locations = {
           "/" = {

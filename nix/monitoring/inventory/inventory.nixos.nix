@@ -22,18 +22,9 @@ let
     else
       site.domain;
 
-  # Sites behind nginx basic auth are up when they answer 401.
-  hasBasicAuth =
-    name:
-    let
-      vhost = config.services.nginx.virtualHosts.${name} or null;
-    in
-    vhost != null && (vhost.basicAuth != { } || vhost.basicAuthFile != null);
-
-  probe = host: http: basicAuth: {
+  probe = host: http: {
     url = lib.optionalString (host != "" && http.enable) "https://${host}${http.path}";
-    validStatusCodes =
-      if http.validStatusCodes != [ ] then http.validStatusCodes else lib.optional basicAuth 401;
+    inherit (http) validStatusCodes;
   };
 
   # The application's own services run in its slice (util.appSlice); shared services are matched
@@ -99,7 +90,7 @@ let
               inherit name database;
               inherit (site) domain;
             };
-            probe = probe (siteHost site) site.monitoring.http (hasBasicAuth name);
+            probe = probe (siteHost site) site.monitoring.http;
             directory = site.workingDir;
           }
         )
@@ -131,7 +122,7 @@ let
         inherit (app) name domain;
         inherit database;
       };
-      probe = probe app.domain app.http false;
+      probe = probe app.domain app.http;
     }
   ) cfg.extraApplications;
 in

@@ -1,0 +1,128 @@
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  cfg = config.services.ts1997.monitoring.node;
+  enabled = cfg.enable && cfg.logs.enable;
+  port = 12345;
+  threshold = cfg.logs.slowQueryThreshold;
+  mysqlSlowLog = "${config.services.mysql.dataDir}/slow.log";
+  apps = cfg.applications;
+
+  # The log files Alloy reads, with their labels (logs.alloy parses them by component/source).
+  targets =
+    lib.concatMap (
+      app:
+      lib.mapAttrsToList (path: component: {
+        __path__ = path;
+        application = app.name;
+        inherit component;
+        source = "file";
+      }) app.logFiles
+    ) apps
+    ++ lib.optionals config.services.nginx.enable [
+      {
+        __path__ = "/var/log/nginx/access.log";
+        component = "nginx";
+        source = "access";
+      }
+      {
+        __path__ = "/var/log/nginx/error.log";
+        component = "nginx";
+        source = "error";
+      }
+    ]
+    ++ lib.optional (config.services.mysql.enable && threshold != null) {
+      __path__ = mysqlSlowLog;
+      component = "mysql";
+      source = "slow";
+    };
+
+  domainApps = lib.filter (app: app.domain != "") apps;
+  vhostEntries =
+    f:
+    lib.concatMap (app: [
+      (lib.nameValuePair app.domain (f app))
+      (lib.nameValuePair "www.${app.domain}" (f app))
+    ]) domainApps;
+
+  lookups = {
+    inherit (cfg.logs) url;
+    vhosts = lib.listToAttrs (vhostEntries (app: app.name));
+    apdex = lib.listToAttrs (vhostEntries (app: app.apdex.threshold));
+    databases = lib.listToAttrs (
+      map (app: lib.nameValuePair app.database app.name) (lib.filter (app: app.database != "") apps)
+    );
+    environments = lib.listToAttrs (map (app: lib.nameValuePair app.name app.environment) apps);
+  };
+
+  alloyConfig = pkgs.runCommand "ts1997.alloy" { nativeBuildInputs = [ pkgs.grafana-alloy ]; } ''
+    alloy fmt ${./logs.alloy} > $out
+  '';
+in
+{
+  config = lib.mkMerge [
+    (lib.mkIf enabled {
+      services.alloy = {
+        enable = true;
+        extraFlags = [
+          "--server.http.listen-addr=0.0.0.0:${toString port}"
+          "--disable-reporting"
+        ];
+      };
+
+      # Alloy re-reads the JSON files when they change.
+      environment.etc = {
+        "alloy/ts1997.alloy".source = alloyConfig;
+        "alloy/ts1997-targets.json".text = builtins.toJSON targets;
+        "alloy/ts1997-lookups.json".text = builtins.toJSON lookups;
+      };
+
+      systemd.services.alloy.serviceConfig = {
+        LoadCredential = [ "loki-password:${cfg.logs.passwordFile}" ];
+        # Application, nginx, PHP-FPM and MySQL logs belong to different users.
+        AmbientCapabilities = [ "CAP_DAC_READ_SEARCH" ];
+        CapabilityBoundingSet = [ "CAP_DAC_READ_SEARCH" ];
+      };
+
+      services.mysql.settings.mysqld = lib.mkIf (threshold != null) {
+        slow_query_log = lib.mkDefault 1;
+        long_query_time = lib.mkDefault threshold;
+        slow_query_log_file = lib.mkDefault mysqlSlowLog;
+      };
+
+      services.logrotate.settings.mysql-slow-log =
+        lib.mkIf (config.services.mysql.enable && threshold != null)
+          {
+            files = mysqlSlowLog;
+            frequency = "weekly";
+            rotate = 4;
+            copytruncate = true;
+            missingok = true;
+            compress = true;
+          };
+
+      services.postgresql.settings = lib.mkIf (threshold != null) {
+        log_min_duration_statement = lib.mkDefault (builtins.floor (threshold * 1000));
+        # The database name maps slow statements to the application.
+        log_line_prefix = lib.mkDefault "[%p] db=%d ";
+      };
+    })
+
+    {
+      services.ts1997.monitoring.node.scrapeJobs.alloy = lib.mkIf enabled {
+        inherit port;
+        metricRelabelConfigs = [
+          {
+            source_labels = [ "__name__" ];
+            regex = "loki_write_.+|loki_process_dropped_lines_total|loki_source_file_.+|loki_source_journal_.+|alloy_build_info|alloy_component_controller_running_components";
+            action = "keep";
+          }
+        ];
+      };
+    }
+  ];
+}

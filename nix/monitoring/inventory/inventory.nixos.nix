@@ -38,6 +38,17 @@ let
   );
   databaseNames = service: lib.optionals service.enable (map (db: db.name) service.databases);
 
+  # PHP errors (and WordPress' debug.log) go to the pool's error log (services/phpfpm).
+  phpErrorLog =
+    name:
+    lib.optionalAttrs (ts1997.phpfpm.enable && ts1997.phpfpm.pools ? ${name}) {
+      "/var/log/php-fpm/${name}-error.log" = "phpfpm";
+    };
+
+  frameworkLogs = {
+    laravel = site: { "${site.sharedDir}/storage/logs/*.log" = "laravel"; };
+  };
+
   unitsBySlice = lib.groupBy (unit: unit.slice) (
     lib.filter (unit: lib.isString unit.slice) (
       lib.mapAttrsToList (name: service: {
@@ -102,6 +113,7 @@ let
             probe = probe (siteHost site) site.monitoring.http;
             apdex = { inherit (site.monitoring.apdex) threshold; };
             directory = site.workingDir;
+            logFiles = phpErrorLog name // (frameworkLogs.${framework} or (_: { })) site;
           }
         )
         (lib.filterAttrs (_: site: site.enable && site.monitoring.enable) config.services.ts1997.${option})
@@ -135,6 +147,7 @@ let
       units = ownUnits app.name;
       probe = probe app.domain app.http;
       apdex = { inherit (app.apdex) threshold; };
+      logFiles = phpErrorLog app.name;
     }
   ) cfg.extraApplications;
 in

@@ -5,6 +5,7 @@
     ./blackbox.nixos.nix
     ./grafana.nixos.nix
     ./alertmanager.nixos.nix
+    ./loki.nixos.nix
   ];
 
   options.services.ts1997.monitoring.server = lib.mkOption {

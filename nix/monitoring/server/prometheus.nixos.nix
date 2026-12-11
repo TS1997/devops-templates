@@ -93,7 +93,10 @@ let
       grafana = config.services.grafana.settings.server.http_port;
       blackbox-exporter = config.services.prometheus.exporters.blackbox.port;
     }
-    ++ [ (metaScrapeConfig "alertmanager" config.services.prometheus.alertmanager.port) ];
+    ++ [ (metaScrapeConfig "alertmanager" config.services.prometheus.alertmanager.port) ]
+    ++ lib.optional cfg.logs.enable (
+      metaScrapeConfig "loki" config.services.loki.configuration.server.http_listen_port
+    );
 
   rulesFile = name: groups: (pkgs.formats.yaml { }).generate "${name}.yml" { inherit groups; };
 in

@@ -45,5 +45,20 @@
         description = "File with the Grafana secret key, readable by the grafana user.";
       };
     };
+
+    logs = {
+      enable = lib.mkEnableOption "Loki, receiving logs from the hosts' Alloy agents at https://<domain>/loki/api/v1/push";
+
+      retention = lib.mkOption {
+        type = lib.types.str;
+        default = "14d";
+        description = "How long Loki keeps logs.";
+      };
+
+      passwordFile = lib.mkOption {
+        type = lib.types.str;
+        description = "File with the password the hosts push logs with (user `alloy`); the same file as the hosts' `node.logs.passwordFile`.";
+      };
+    };
   };
 }

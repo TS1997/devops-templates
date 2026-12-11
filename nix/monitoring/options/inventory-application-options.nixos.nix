@@ -65,5 +65,11 @@
       default = null;
       description = "Directory measured by the disk usage collector (only known on the host itself).";
     };
+
+    logFiles = lib.mkOption {
+      type = lib.types.attrsOf lib.types.str;
+      default = { };
+      description = "Log files (globs) of the application mapped to their component, shipped by Alloy (only known on the host itself).";
+    };
   };
 }

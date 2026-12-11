@@ -68,6 +68,7 @@ in
     ./collectors/backups.nixos.nix
     ./collectors/disk-usage.nixos.nix
     ./collectors/laravel-queues.nixos.nix
+    ./logs.nixos.nix
   ];
 
   options.services.ts1997.monitoring.node = lib.mkOption {
@@ -89,7 +90,13 @@ in
           if cfg.enable then
             {
               exporters = cfg.scrapeJobs;
-              applications = map (app: removeAttrs app [ "directory" ]) cfg.applications;
+              applications = map (
+                app:
+                removeAttrs app [
+                  "directory"
+                  "logFiles"
+                ]
+              ) cfg.applications;
             }
           else
             {

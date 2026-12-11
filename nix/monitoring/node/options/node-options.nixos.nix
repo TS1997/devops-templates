@@ -20,6 +20,27 @@
       description = "Applications that aren't defined app services, added to the application inventory.";
     };
 
+    logs = {
+      enable = lib.mkEnableOption "shipping logs to the monitoring server with Grafana Alloy";
+
+      url = lib.mkOption {
+        type = lib.types.str;
+        example = "https://monitoring.example.com/loki/api/v1/push";
+        description = "Loki push URL on the monitoring server.";
+      };
+
+      passwordFile = lib.mkOption {
+        type = lib.types.str;
+        description = "File with the push password (user `alloy`), the same as the server's `logs.passwordFile`.";
+      };
+
+      slowQueryThreshold = lib.mkOption {
+        type = lib.types.nullOr lib.types.number;
+        default = 2;
+        description = "Log MySQL and PostgreSQL queries slower than this many seconds; null leaves the database settings alone.";
+      };
+    };
+
     textfileDirectory = lib.mkOption {
       type = lib.types.str;
       default = "/var/lib/ts1997-monitoring/textfile";

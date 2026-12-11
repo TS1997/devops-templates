@@ -703,7 +703,7 @@
                 "defaults": {
                   "custom": {
                     "drawStyle": "line",
-                    "lineWidth": 1,
+                    "lineWidth": 0,
                     "fillOpacity": 30,
                     "showPoints": "never",
                     "pointSize": 5,
@@ -2113,7 +2113,7 @@
                 "defaults": {
                   "custom": {
                     "drawStyle": "line",
-                    "lineWidth": 1,
+                    "lineWidth": 0,
                     "fillOpacity": 40,
                     "showPoints": "never",
                     "pointSize": 5,
@@ -2132,6 +2132,10 @@
                       "options": "Server total"
                     },
                     "properties": [
+                      {
+                        "id": "custom.lineWidth",
+                        "value": 1
+                      },
                       {
                         "id": "custom.stacking",
                         "value": {
@@ -2157,6 +2161,10 @@
                       "options": "vCPUs"
                     },
                     "properties": [
+                      {
+                        "id": "custom.lineWidth",
+                        "value": 1
+                      },
                       {
                         "id": "custom.stacking",
                         "value": {
@@ -2282,7 +2290,7 @@
                 "defaults": {
                   "custom": {
                     "drawStyle": "line",
-                    "lineWidth": 1,
+                    "lineWidth": 0,
                     "fillOpacity": 40,
                     "showPoints": "never",
                     "pointSize": 5,
@@ -2300,6 +2308,10 @@
                       "options": "Server used"
                     },
                     "properties": [
+                      {
+                        "id": "custom.lineWidth",
+                        "value": 1
+                      },
                       {
                         "id": "custom.stacking",
                         "value": {
@@ -2325,6 +2337,10 @@
                       "options": "Total"
                     },
                     "properties": [
+                      {
+                        "id": "custom.lineWidth",
+                        "value": 1
+                      },
                       {
                         "id": "custom.stacking",
                         "value": {
@@ -4274,7 +4290,7 @@
                   "custom": {
                     "drawStyle": "bars",
                     "fillOpacity": 80,
-                    "lineWidth": 1,
+                    "lineWidth": 0,
                     "showPoints": "never",
                     "stacking": {
                       "mode": "normal"
@@ -4472,6 +4488,18 @@
                       "options": "Dropped"
                     },
                     "properties": [
+                      {
+                        "id": "custom.drawStyle",
+                        "value": "bars"
+                      },
+                      {
+                        "id": "custom.lineWidth",
+                        "value": 0
+                      },
+                      {
+                        "id": "custom.fillOpacity",
+                        "value": 80
+                      },
                       {
                         "id": "color",
                         "value": {
@@ -4914,7 +4942,7 @@
                 "defaults": {
                   "custom": {
                     "drawStyle": "line",
-                    "lineWidth": 1,
+                    "lineWidth": 0,
                     "fillOpacity": 40,
                     "showPoints": "never",
                     "pointSize": 5,
@@ -4986,7 +5014,7 @@
                 "defaults": {
                   "custom": {
                     "drawStyle": "line",
-                    "lineWidth": 1,
+                    "lineWidth": 0,
                     "fillOpacity": 40,
                     "showPoints": "never",
                     "pointSize": 5,

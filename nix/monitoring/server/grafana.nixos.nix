@@ -37,6 +37,7 @@ in
           cookie_secure = true;
         };
         dashboards.default_home_dashboard_path = "${dashboards}/overview.json";
+        plugins.plugin_admin_enabled = false;
         analytics = {
           reporting_enabled = false;
           check_for_updates = false;
@@ -52,11 +53,13 @@ in
             type = "prometheus";
             url = "http://127.0.0.1:${toString config.services.prometheus.port}";
             isDefault = true;
+            editable = false;
           }
         ];
         dashboards.settings.providers = [
           {
             name = "default";
+            allowUiUpdates = false;
             options.path = dashboards;
           }
         ];

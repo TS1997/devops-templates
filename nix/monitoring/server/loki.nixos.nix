@@ -99,6 +99,7 @@ in
         type = "loki";
         uid = "loki";
         url = "http://127.0.0.1:${toString port}";
+        editable = false;
         jsonData.maxLines = 1000;
       }
     ];

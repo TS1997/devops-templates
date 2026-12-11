@@ -34,6 +34,12 @@
       description = "Components (services) the application uses, detected from the host configuration.";
     };
 
+    units = lib.mkOption {
+      type = lib.types.attrsOf lib.types.str;
+      default = { };
+      description = "systemd services in the application's slice, mapped to their component.";
+    };
+
     probe = {
       url = lib.mkOption {
         type = lib.types.str;

@@ -2397,11 +2397,11 @@
         "keepTime": true
       },
       {
-        "title": "Capacity",
+        "title": "Server",
         "type": "link",
         "icon": "dashboard",
         "tooltip": "",
-        "url": "/d/ts1997-capacity/capacity?var-server=${server}",
+        "url": "/d/ts1997-server/server?var-server=${server}",
         "tags": [],
         "asDropdown": false,
         "targetBlank": false,

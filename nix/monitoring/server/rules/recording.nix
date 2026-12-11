@@ -1,18 +1,23 @@
-# Per-application series for the application and capacity dashboards (and later alerts).
+# Per-application series for the application and server dashboards (and later alerts).
+# container_* series without `name` are the slice totals; with `name` they are one of its services.
 {
   name = "applications";
   rules = [
     {
       record = "application:cpu_usage_cores:rate5m";
-      expr = "sum by (server, application) (rate(container_cpu_usage_seconds_total[5m]))";
+      expr = ''sum by (server, application) (rate(container_cpu_usage_seconds_total{name=""}[5m]))'';
     }
     {
       record = "application:memory_working_set_bytes:sum";
-      expr = "sum by (server, application) (container_memory_working_set_bytes)";
+      expr = ''sum by (server, application) (container_memory_working_set_bytes{name=""})'';
     }
     {
       record = "application:disk_io_bytes:rate5m";
-      expr = "sum by (server, application) (rate(container_blkio_device_usage_total[5m]))";
+      expr = ''sum by (server, application) (rate(container_blkio_device_usage_total{name=""}[5m]))'';
+    }
+    {
+      record = "application:processes:sum";
+      expr = ''sum by (server, application) (container_processes{name!=""})'';
     }
     {
       record = "application:http_requests:rate5m";

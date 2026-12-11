@@ -20,17 +20,10 @@
       "keepTime": true
     },
     {
-      "title": "Capacity",
+      "title": "Server",
       "type": "link",
       "icon": "dashboard",
-      "url": "/d/ts1997-capacity/capacity",
-      "keepTime": false
-    },
-    {
-      "title": "Node Exporter Full",
-      "type": "link",
-      "icon": "dashboard",
-      "url": "/d/rYdddlPWk/node-exporter-full",
+      "url": "/d/ts1997-server/server",
       "keepTime": true
     }
   ],
@@ -310,7 +303,7 @@
       "links": [
         {
           "title": "Server details",
-          "url": "/d/rYdddlPWk/node-exporter-full?var-job=node&var-nodename=${server}&var-node=${server}&${__url_time_range}"
+          "url": "/d/ts1997-server/server?var-server=${server}&${__url_time_range}"
         }
       ],
       "targets": [
@@ -365,7 +358,7 @@
           "links": [
             {
               "title": "Server details",
-              "url": "/d/rYdddlPWk/node-exporter-full?var-job=node&var-nodename=${server}&var-node=${server}&${__url_time_range}"
+              "url": "/d/ts1997-server/server?var-server=${server}&${__url_time_range}"
             }
           ]
         },

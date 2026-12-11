@@ -29,6 +29,18 @@ let
         ts1997_application_component_info{application="${escapeLabel app.name}",component="${component}"} 1
       '') app.components
     ) cfg.applications
+    + ''
+      # HELP ts1997_application_unit_info systemd services in each application's slice; `name` as in node_systemd_*.
+      # TYPE ts1997_application_unit_info gauge
+    ''
+    + lib.concatMapStrings (
+      app:
+      lib.concatStrings (
+        lib.mapAttrsToList (unit: component: ''
+          ts1997_application_unit_info{application="${escapeLabel app.name}",component="${component}",name="${unit}"} 1
+        '') app.units
+      )
+    ) cfg.applications
   );
 
   ports = lib.unique (lib.mapAttrsToList (_: job: job.port) cfg.scrapeJobs);

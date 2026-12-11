@@ -55,6 +55,14 @@ let
     in
     if match == null then unit else lib.head match;
 
+  ownUnits =
+    name:
+    lib.listToAttrs (
+      map (unit: lib.nameValuePair "${unit.name}.service" (unitComponent name unit.name)) (
+        unitsBySlice.${util.appSlice name} or [ ]
+      )
+    );
+
   detectComponents =
     {
       name,
@@ -67,7 +75,7 @@ let
         mysql = database != "" && lib.elem database (databaseNames ts1997.mysql);
         postgres = database != "" && lib.elem database (databaseNames ts1997.pgsql);
       };
-      own = map (unit: unitComponent name unit.name) (unitsBySlice.${util.appSlice name} or [ ]);
+      own = lib.attrValues (ownUnits name);
     in
     lib.sort (a: b: a < b) (
       lib.unique (lib.attrNames (lib.filterAttrs (_: present: present) shared) ++ own)
@@ -90,6 +98,7 @@ let
               inherit name database;
               inherit (site) domain;
             };
+            units = ownUnits name;
             probe = probe (siteHost site) site.monitoring.http;
             directory = site.workingDir;
           }
@@ -122,6 +131,7 @@ let
         inherit (app) name domain;
         inherit database;
       };
+      units = ownUnits app.name;
       probe = probe app.domain app.http;
     }
   ) cfg.extraApplications;

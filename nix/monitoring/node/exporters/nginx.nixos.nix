@@ -39,18 +39,27 @@ in
             metrics_override.prefix = "nginx_vhost";
             format = logFormat;
             source.files = [ "/var/log/nginx/access.log" ];
-            histogram_buckets = [
-              0.025
-              0.05
-              0.1
-              0.25
-              0.5
-              1
-              2.5
-              5
-              10
-              30
-            ];
+            # Plus the Apdex limits in use, so they can be read from the histogram.
+            histogram_buckets = lib.sort lib.lessThan (
+              lib.unique (
+                [
+                  0.025
+                  0.05
+                  0.1
+                  0.25
+                  0.5
+                  1.0
+                  2.5
+                  5.0
+                  10.0
+                  30.0
+                ]
+                ++ lib.concatMap (app: [
+                  (app.apdex.threshold * 1.0)
+                  (app.apdex.threshold * 4.0)
+                ]) cfg.applications
+              )
+            );
             relabel_configs = [
               {
                 target_label = "application";

@@ -40,6 +40,12 @@
       description = "systemd services in the application's slice, mapped to their component.";
     };
 
+    apdex.threshold = lib.mkOption {
+      type = lib.types.number;
+      default = 4;
+      description = "Apdex target in seconds; the tolerated limit is 4x.";
+    };
+
     probe = {
       url = lib.mkOption {
         type = lib.types.str;

@@ -35,5 +35,11 @@
       default = { };
       description = "HTTPS availability check of the application.";
     };
+
+    apdex = lib.mkOption {
+      type = lib.types.submodule { imports = [ ../../options/apdex-options.nixos.nix ]; };
+      default = { };
+      description = "Apdex score of the application's requests.";
+    };
   };
 }

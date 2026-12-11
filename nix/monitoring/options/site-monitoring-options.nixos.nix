@@ -21,6 +21,12 @@
           default = { };
           description = "HTTPS availability check of the site.";
         };
+
+        apdex = lib.mkOption {
+          type = lib.types.submodule { imports = [ ./apdex-options.nixos.nix ]; };
+          default = { };
+          description = "Apdex score of the site's requests.";
+        };
       };
     };
     default = { };

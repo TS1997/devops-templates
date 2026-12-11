@@ -112,6 +112,914 @@
           }
         }
       },
+      "panel-2": {
+        "kind": "Panel",
+        "spec": {
+          "id": 2,
+          "title": "Availability",
+          "description": "Share of successful checks in the selected time range.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "100 * avg(avg_over_time(probe_success{server=\"$server\", application=\"$application\"}[$__range]))",
+                        "instant": true
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "reduceOptions": {
+                  "calcs": ["lastNotNull"]
+                },
+                "textMode": "value"
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "percent",
+                  "decimals": 2,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "red"
+                      },
+                      {
+                        "value": 99,
+                        "color": "orange"
+                      },
+                      {
+                        "value": 99.9,
+                        "color": "green"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-4": {
+        "kind": "Panel",
+        "spec": {
+          "id": 4,
+          "title": "HTTP status",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "max(probe_http_status_code{server=\"$server\", application=\"$application\"})",
+                        "instant": true
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "none",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "reduceOptions": {
+                  "calcs": ["lastNotNull"]
+                },
+                "textMode": "value"
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "decimals": 0,
+                  "mappings": [
+                    {
+                      "type": "value",
+                      "options": {
+                        "0": {
+                          "text": "No response",
+                          "index": 0
+                        }
+                      }
+                    }
+                  ]
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-5": {
+        "kind": "Panel",
+        "spec": {
+          "id": 5,
+          "title": "Certificate expires in",
+          "description": "Shown only when the served certificate expires within 21 days: ACME renews 30 days before expiry, so renewal has been failing for over a week (see failed acme-* units on the Server dashboard).",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "(min(probe_ssl_earliest_cert_expiry{server=\"$server\", application=\"$application\"}) - time()) < 21 * 86400",
+                        "instant": true
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "reduceOptions": {
+                  "calcs": ["lastNotNull"]
+                },
+                "textMode": "value"
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "dtdurations",
+                  "decimals": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "red"
+                      },
+                      {
+                        "value": 604800,
+                        "color": "orange"
+                      },
+                      {
+                        "value": 1814400,
+                        "color": "green"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-6": {
+        "kind": "Panel",
+        "spec": {
+          "id": 6,
+          "title": "Last backup",
+          "description": "Time since the last successful restic backup. Orange after 26 hours, red after 2 days.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "time() - max(ts1997_backup_last_success_timestamp_seconds{server=\"$server\", application=\"$application\"})",
+                        "instant": true
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "reduceOptions": {
+                  "calcs": ["lastNotNull"]
+                },
+                "textMode": "value"
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "s",
+                  "decimals": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "green"
+                      },
+                      {
+                        "value": 93600,
+                        "color": "orange"
+                      },
+                      {
+                        "value": 172800,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "noValue": "No backups"
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-7": {
+        "kind": "Panel",
+        "spec": {
+          "id": 7,
+          "title": "Backup size",
+          "description": "Size of the files in the latest snapshot, and how much new data it added.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "max(ts1997_backup_last_snapshot_size_bytes{server=\"$server\", application=\"$application\"})",
+                        "instant": true,
+                        "legendFormat": "Total"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "max(ts1997_backup_last_snapshot_added_bytes{server=\"$server\", application=\"$application\"})",
+                        "instant": true,
+                        "legendFormat": "Added"
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "none",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "horizontal",
+                "reduceOptions": {
+                  "calcs": ["lastNotNull"]
+                },
+                "text": {
+                  "titleSize": 12,
+                  "valueSize": 16
+                },
+                "textMode": "value_and_name"
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "bytes",
+                  "decimals": 1,
+                  "noValue": "No backups"
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-10": {
+        "kind": "Panel",
+        "spec": {
+          "id": 10,
+          "title": "Application",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "max by (framework, environment) (ts1997_application_info{server=\"$server\", application=\"$application\"})",
+                        "legendFormat": "{{framework}} · {{environment}}",
+                        "instant": true,
+                        "range": false
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "none",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "textMode": "name",
+                "reduceOptions": {
+                  "calcs": ["lastNotNull"]
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "text"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-11": {
+        "kind": "Panel",
+        "spec": {
+          "id": 11,
+          "title": "Requests",
+          "description": "Average over the selected time range.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "sum(rate(nginx_vhost_http_response_count_total{server=\"$server\", application=\"$application\"}[$__range]))",
+                        "instant": true,
+                        "range": false
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "none",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "textMode": "value",
+                "reduceOptions": {
+                  "calcs": ["lastNotNull"]
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "text"
+                  },
+                  "unit": "reqps",
+                  "decimals": 2
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-12": {
+        "kind": "Panel",
+        "spec": {
+          "id": 12,
+          "title": "4xx",
+          "description": "Client errors over the selected time range (bots and missing pages included).",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "(sum(rate(nginx_vhost_http_response_count_total{server=\"$server\", application=\"$application\", status=~\"4..\"}[$__range])) or vector(0)) / sum(rate(nginx_vhost_http_response_count_total{server=\"$server\", application=\"$application\"}[$__range]))",
+                        "instant": true,
+                        "range": false
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "none",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "textMode": "value",
+                "reduceOptions": {
+                  "calcs": ["lastNotNull"]
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "text"
+                  },
+                  "unit": "percentunit",
+                  "decimals": 1
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-13": {
+        "kind": "Panel",
+        "spec": {
+          "id": 13,
+          "title": "5xx",
+          "description": "Server errors over the selected time range.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "(sum(rate(nginx_vhost_http_response_count_total{server=\"$server\", application=\"$application\", status=~\"5..\"}[$__range])) or vector(0)) / sum(rate(nginx_vhost_http_response_count_total{server=\"$server\", application=\"$application\"}[$__range]))",
+                        "instant": true,
+                        "range": false
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "textMode": "value",
+                "reduceOptions": {
+                  "calcs": ["lastNotNull"]
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "thresholds",
+                    "fixedColor": "text"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "green"
+                      },
+                      {
+                        "value": 0.01,
+                        "color": "orange"
+                      },
+                      {
+                        "value": 0.05,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "unit": "percentunit",
+                  "decimals": 2
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-14": {
+        "kind": "Panel",
+        "spec": {
+          "id": 14,
+          "title": "P95",
+          "description": "95 % of requests over the selected time range were faster than this (nginx request time).",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "histogram_quantile(0.95, sum by (le) (rate(nginx_vhost_http_response_time_seconds_hist_bucket{server=\"$server\", application=\"$application\"}[$__range])))",
+                        "instant": true,
+                        "range": false
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "textMode": "value",
+                "reduceOptions": {
+                  "calcs": ["lastNotNull"]
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "thresholds",
+                    "fixedColor": "text"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "green"
+                      },
+                      {
+                        "value": 1,
+                        "color": "orange"
+                      },
+                      {
+                        "value": 2,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "unit": "s"
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-15": {
+        "kind": "Panel",
+        "spec": {
+          "id": 15,
+          "title": "Apdex",
+          "description": "Share of requests that felt fast: satisfied (up to the target) count fully, tolerated (up to 4x) half, slower ones and 5xx not at all. Target: the site's monitoring.apdex.threshold (default 4 s, like Pingdom; nginx request time, not full page load). 0.94+ excellent, 0.85+ good, 0.7+ fair, below poor.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "(sum(rate(nginx_vhost_http_response_time_seconds_hist_bucket{server=\"$server\", application=\"$application\", status!~\"5..\"}[$__range]) and on (le) label_replace(ts1997_application_apdex_info{server=\"$server\", application=\"$application\"}, \"le\", \"$1\", \"satisfied\", \"(.+)\")) + sum(rate(nginx_vhost_http_response_time_seconds_hist_bucket{server=\"$server\", application=\"$application\", status!~\"5..\"}[$__range]) and on (le) label_replace(ts1997_application_apdex_info{server=\"$server\", application=\"$application\"}, \"le\", \"$1\", \"tolerated\", \"(.+)\"))) / 2 / sum(rate(nginx_vhost_http_response_count_total{server=\"$server\", application=\"$application\"}[$__range]))",
+                        "instant": true,
+                        "range": false
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "textMode": "value",
+                "reduceOptions": {
+                  "calcs": ["lastNotNull"]
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "thresholds",
+                    "fixedColor": "text"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "red"
+                      },
+                      {
+                        "value": 0.7,
+                        "color": "orange"
+                      },
+                      {
+                        "value": 0.85,
+                        "color": "green"
+                      }
+                    ]
+                  },
+                  "decimals": 2
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-16": {
+        "kind": "Panel",
+        "spec": {
+          "id": 16,
+          "title": "Firing alerts",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "count(ALERTS{server=\"$server\", application=\"$application\", alertstate=\"firing\"})",
+                        "instant": true,
+                        "range": false
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "colorMode": "background",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "textMode": "value",
+                "reduceOptions": {
+                  "calcs": ["lastNotNull"]
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "thresholds",
+                    "fixedColor": "text"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "orange"
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
       "panel-101": {
         "kind": "Panel",
         "spec": {
@@ -245,6 +1153,128 @@
         "kind": "Panel",
         "spec": {
           "id": 102,
+          "title": "Error rate",
+          "description": "Share of requests answered with 4xx (client errors, incl. bots) and 5xx (server errors).",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "(sum(rate(nginx_vhost_http_response_count_total{server=\"$server\", application=\"$application\", status=~\"4..\"}[$__rate_interval])) or vector(0)) / sum(rate(nginx_vhost_http_response_count_total{server=\"$server\", application=\"$application\"}[$__rate_interval]))",
+                        "legendFormat": "4xx"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "(sum(rate(nginx_vhost_http_response_count_total{server=\"$server\", application=\"$application\", status=~\"5..\"}[$__rate_interval])) or vector(0)) / sum(rate(nginx_vhost_http_response_count_total{server=\"$server\", application=\"$application\"}[$__rate_interval]))",
+                        "legendFormat": "5xx"
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "",
+            "spec": {
+              "options": {
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "desc"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "custom": {
+                    "drawStyle": "line",
+                    "lineWidth": 1,
+                    "fillOpacity": 0,
+                    "showPoints": "never",
+                    "pointSize": 5,
+                    "stacking": {
+                      "mode": "none"
+                    }
+                  },
+                  "unit": "percentunit",
+                  "min": 0
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "4xx"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "fixed",
+                          "fixedColor": "orange"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "5xx"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "fixed",
+                          "fixedColor": "red"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-103": {
+        "kind": "Panel",
+        "spec": {
+          "id": 103,
           "title": "Response time",
           "description": "Time nginx spent on requests, including PHP.",
           "links": [],
@@ -344,12 +1374,12 @@
           }
         }
       },
-      "panel-2": {
+      "panel-104": {
         "kind": "Panel",
         "spec": {
-          "id": 2,
-          "title": "Availability",
-          "description": "Share of successful checks in the selected time range.",
+          "id": 104,
+          "title": "Apdex",
+          "description": "Share of requests that felt fast: satisfied (up to the target) count fully, tolerated (up to 4x) half, slower ones and 5xx not at all. Target: the site's monitoring.apdex.threshold (default 4 s, like Pingdom; nginx request time, not full page load). 0.94+ excellent, 0.85+ good, 0.7+ fair, below poor.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -366,8 +1396,8 @@
                         "name": "${datasource}"
                       },
                       "spec": {
-                        "expr": "100 * avg(avg_over_time(probe_success{server=\"$server\", application=\"$application\"}[$__range]))",
-                        "instant": true
+                        "expr": "application:apdex:ratio_rate5m{server=\"$server\", application=\"$application\"}",
+                        "legendFormat": "Apdex"
                       }
                     },
                     "refId": "A",
@@ -381,22 +1411,121 @@
           },
           "vizConfig": {
             "kind": "VizConfig",
-            "group": "stat",
+            "group": "timeseries",
             "version": "",
             "spec": {
               "options": {
-                "colorMode": "value",
-                "graphMode": "none",
-                "justifyMode": "center",
-                "reduceOptions": {
-                  "calcs": ["lastNotNull"]
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
                 },
-                "textMode": "value"
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "desc"
+                }
               },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "percent",
-                  "decimals": 2,
+                  "custom": {
+                    "drawStyle": "line",
+                    "lineWidth": 1,
+                    "fillOpacity": 10,
+                    "showPoints": "never",
+                    "pointSize": 5,
+                    "stacking": {
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "dashed"
+                    }
+                  },
+                  "max": 1,
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "transparent"
+                      },
+                      {
+                        "value": 0.7,
+                        "color": "orange"
+                      },
+                      {
+                        "value": 0.85,
+                        "color": "green"
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-105": {
+        "kind": "Panel",
+        "spec": {
+          "id": 105,
+          "title": "Availability",
+          "description": "External HTTPS check from the monitoring server, every minute.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "max(probe_success{server=\"$server\", application=\"$application\"})",
+                        "legendFormat": "HTTPS check"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "state-timeline",
+            "version": "",
+            "spec": {
+              "options": {
+                "showValue": "never",
+                "mergeValues": true,
+                "rowHeight": 0.8,
+                "alignValue": "center",
+                "legend": {
+                  "showLegend": false,
+                  "displayMode": "list",
+                  "placement": "bottom"
+                },
+                "tooltip": {
+                  "mode": "single",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "thresholds"
+                  },
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
@@ -405,18 +1534,100 @@
                         "color": "red"
                       },
                       {
-                        "value": 99,
-                        "color": "orange"
-                      },
-                      {
-                        "value": 99.9,
+                        "value": 1,
                         "color": "green"
                       }
                     ]
                   },
-                  "color": {
-                    "mode": "thresholds"
+                  "mappings": [
+                    {
+                      "type": "value",
+                      "options": {
+                        "0": {
+                          "text": "Down",
+                          "color": "red",
+                          "index": 0
+                        },
+                        "1": {
+                          "text": "Up",
+                          "color": "green",
+                          "index": 1
+                        }
+                      }
+                    }
+                  ]
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-106": {
+        "kind": "Panel",
+        "spec": {
+          "id": 106,
+          "title": "Check duration",
+          "description": "Time the HTTPS check took, including DNS, TLS and redirects.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "max(probe_duration_seconds{server=\"$server\", application=\"$application\"})",
+                        "legendFormat": "Duration"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
                   }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "",
+            "spec": {
+              "options": {
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "desc"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "custom": {
+                    "drawStyle": "line",
+                    "lineWidth": 1,
+                    "fillOpacity": 10,
+                    "showPoints": "never",
+                    "pointSize": 5,
+                    "stacking": {
+                      "mode": "none"
+                    }
+                  },
+                  "unit": "s",
+                  "min": 0
                 },
                 "overrides": []
               }
@@ -615,12 +1826,12 @@
           }
         }
       },
-      "panel-3": {
+      "panel-301": {
         "kind": "Panel",
         "spec": {
-          "id": 3,
-          "title": "Check duration",
-          "description": "Total time of the HTTPS check, including DNS, TLS and redirects.",
+          "id": 301,
+          "title": "CPU",
+          "description": "By component, stacked (all queue workers count as one component).",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -637,74 +1848,14 @@
                         "name": "${datasource}"
                       },
                       "spec": {
-                        "expr": "max(probe_duration_seconds{server=\"$server\", application=\"$application\"})"
+                        "expr": "sum by (component) (rate(container_cpu_usage_seconds_total{server=\"$server\", application=\"$application\", name!=\"\"}[$__rate_interval]) * on (server, name) group_left (component) ts1997_application_unit_info{server=\"$server\", application=\"$application\"})",
+                        "legendFormat": "{{component}}"
                       }
                     },
                     "refId": "A",
                     "hidden": false
                   }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "stat",
-            "version": "",
-            "spec": {
-              "options": {
-                "colorMode": "value",
-                "graphMode": "area",
-                "justifyMode": "center",
-                "reduceOptions": {
-                  "calcs": ["lastNotNull"]
                 },
-                "textMode": "value"
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "s",
-                  "decimals": 2,
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": null,
-                        "color": "green"
-                      },
-                      {
-                        "value": 2,
-                        "color": "orange"
-                      },
-                      {
-                        "value": 5,
-                        "color": "red"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "thresholds"
-                  }
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-301": {
-        "kind": "Panel",
-        "spec": {
-          "id": 301,
-          "title": "CPU",
-          "description": "All processes of the application: PHP-FPM, queue workers, scheduler, Redis and backups.",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
                 {
                   "kind": "PanelQuery",
                   "spec": {
@@ -717,10 +1868,10 @@
                       },
                       "spec": {
                         "expr": "application:cpu_usage_cores:rate5m{server=\"$server\", application=\"$application\"}",
-                        "legendFormat": "CPU cores"
+                        "legendFormat": "Total"
                       }
                     },
-                    "refId": "A",
+                    "refId": "B",
                     "hidden": false
                   }
                 }
@@ -737,24 +1888,56 @@
               "options": {
                 "legend": {
                   "displayMode": "list",
-                  "placement": "bottom"
+                  "placement": "bottom",
+                  "showLegend": true
                 },
                 "tooltip": {
-                  "mode": "single",
-                  "sort": "none"
+                  "mode": "multi",
+                  "sort": "desc"
                 }
               },
               "fieldConfig": {
                 "defaults": {
-                  "decimals": 2,
-                  "min": 0,
                   "custom": {
                     "drawStyle": "line",
-                    "fillOpacity": 20,
-                    "lineWidth": 1
-                  }
+                    "lineWidth": 1,
+                    "fillOpacity": 40,
+                    "showPoints": "never",
+                    "pointSize": 5,
+                    "stacking": {
+                      "mode": "normal"
+                    }
+                  },
+                  "unit": "suffix: cores",
+                  "min": 0
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Total"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.stacking",
+                        "value": {
+                          "mode": "none"
+                        }
+                      },
+                      {
+                        "id": "custom.fillOpacity",
+                        "value": 0
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "fixed",
+                          "fixedColor": "text"
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             }
           }
@@ -765,7 +1948,7 @@
         "spec": {
           "id": 302,
           "title": "Memory",
-          "description": "Working set of all processes of the application.",
+          "description": "Working set by component, stacked.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -782,8 +1965,125 @@
                         "name": "${datasource}"
                       },
                       "spec": {
+                        "expr": "sum by (component) (container_memory_working_set_bytes{server=\"$server\", application=\"$application\", name!=\"\"} * on (server, name) group_left (component) ts1997_application_unit_info{server=\"$server\", application=\"$application\"})",
+                        "legendFormat": "{{component}}"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
                         "expr": "application:memory_working_set_bytes:sum{server=\"$server\", application=\"$application\"}",
-                        "legendFormat": "Memory"
+                        "legendFormat": "Total"
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "",
+            "spec": {
+              "options": {
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "desc"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "custom": {
+                    "drawStyle": "line",
+                    "lineWidth": 1,
+                    "fillOpacity": 40,
+                    "showPoints": "never",
+                    "pointSize": 5,
+                    "stacking": {
+                      "mode": "normal"
+                    }
+                  },
+                  "unit": "bytes",
+                  "min": 0
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Total"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.stacking",
+                        "value": {
+                          "mode": "none"
+                        }
+                      },
+                      {
+                        "id": "custom.fillOpacity",
+                        "value": 0
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "fixed",
+                          "fixedColor": "text"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-303": {
+        "kind": "Panel",
+        "spec": {
+          "id": 303,
+          "title": "Disk I/O",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "sum by (operation) (rate(container_blkio_device_usage_total{server=\"$server\", application=\"$application\", name=\"\"}[$__rate_interval]))",
+                        "legendFormat": "{{operation}}"
                       }
                     },
                     "refId": "A",
@@ -803,33 +2103,52 @@
               "options": {
                 "legend": {
                   "displayMode": "list",
-                  "placement": "bottom"
+                  "placement": "bottom",
+                  "showLegend": true
                 },
                 "tooltip": {
-                  "mode": "single",
-                  "sort": "none"
+                  "mode": "multi",
+                  "sort": "desc"
                 }
               },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "bytes",
-                  "min": 0,
                   "custom": {
                     "drawStyle": "line",
-                    "fillOpacity": 20,
-                    "lineWidth": 1
-                  }
+                    "lineWidth": 1,
+                    "fillOpacity": 10,
+                    "showPoints": "never",
+                    "pointSize": 5,
+                    "stacking": {
+                      "mode": "none"
+                    }
+                  },
+                  "unit": "Bps",
+                  "min": 0
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Write"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.transform",
+                        "value": "negative-Y"
+                      }
+                    ]
+                  }
+                ]
               }
             }
           }
         }
       },
-      "panel-303": {
+      "panel-304": {
         "kind": "Panel",
         "spec": {
-          "id": 303,
+          "id": 304,
           "title": "Storage",
           "description": "Files: the application directory, measured every 6 hours. Database: tables and indexes.",
           "links": [],
@@ -1074,76 +2393,6 @@
                     ]
                   }
                 ]
-              }
-            }
-          }
-        }
-      },
-      "panel-4": {
-        "kind": "Panel",
-        "spec": {
-          "id": 4,
-          "title": "HTTP status",
-          "description": "",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "${datasource}"
-                      },
-                      "spec": {
-                        "expr": "max(probe_http_status_code{server=\"$server\", application=\"$application\"})",
-                        "instant": true
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "stat",
-            "version": "",
-            "spec": {
-              "options": {
-                "colorMode": "none",
-                "graphMode": "none",
-                "justifyMode": "center",
-                "reduceOptions": {
-                  "calcs": ["lastNotNull"]
-                },
-                "textMode": "value"
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "decimals": 0,
-                  "mappings": [
-                    {
-                      "type": "value",
-                      "options": {
-                        "0": {
-                          "text": "No response",
-                          "index": 0
-                        }
-                      }
-                    }
-                  ]
-                },
-                "overrides": []
               }
             }
           }
@@ -1394,92 +2643,12 @@
           }
         }
       },
-      "panel-5": {
-        "kind": "Panel",
-        "spec": {
-          "id": 5,
-          "title": "Certificate expires in",
-          "description": "",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "${datasource}"
-                      },
-                      "spec": {
-                        "expr": "min(probe_ssl_earliest_cert_expiry{server=\"$server\", application=\"$application\"}) - time()",
-                        "instant": true
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "stat",
-            "version": "",
-            "spec": {
-              "options": {
-                "colorMode": "value",
-                "graphMode": "none",
-                "justifyMode": "center",
-                "reduceOptions": {
-                  "calcs": ["lastNotNull"]
-                },
-                "textMode": "value"
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "s",
-                  "decimals": 0,
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": null,
-                        "color": "red"
-                      },
-                      {
-                        "value": 604800,
-                        "color": "orange"
-                      },
-                      {
-                        "value": 1814400,
-                        "color": "green"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "thresholds"
-                  }
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
       "panel-501": {
         "kind": "Panel",
         "spec": {
           "id": 501,
           "title": "Services",
-          "description": "systemd units of the application. Oneshot services (scheduler, backups) are inactive between runs.",
+          "description": "systemd units in the application's slice. Oneshot services (scheduler, backups) are inactive between runs; restarts are over the selected time range.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1496,9 +2665,10 @@
                         "name": "${datasource}"
                       },
                       "spec": {
-                        "expr": "max by (name, state) (node_systemd_unit_state{server=\"$server\", name=~\"((phpfpm|redis|restic-backups|laravel-inertia-ssr|laravel-scheduler|gunicorn)-${application:regex}|laravel-queue-worker-${application:regex}-[0-9]+)\\\\.(service|timer)\"} == 1)",
-                        "format": "table",
-                        "instant": true
+                        "expr": "max by (name, state) (node_systemd_unit_state{server=\"$server\"} == 1) and on (name) (ts1997_application_unit_info{server=\"$server\", application=\"$application\"} or label_replace(ts1997_application_unit_info{server=\"$server\", application=\"$application\"}, \"name\", \"$1.timer\", \"name\", \"(.+)\\\\.service\"))",
+                        "instant": true,
+                        "range": false,
+                        "format": "table"
                       }
                     },
                     "refId": "A",
@@ -1516,12 +2686,97 @@
                         "name": "${datasource}"
                       },
                       "spec": {
-                        "expr": "max by (name) (node_systemd_service_restart_total{server=\"$server\", name=~\"((phpfpm|redis|restic-backups|laravel-inertia-ssr|laravel-scheduler|gunicorn)-${application:regex}|laravel-queue-worker-${application:regex}-[0-9]+)\\\\.service\"})",
-                        "format": "table",
-                        "instant": true
+                        "expr": "max by (name, component) ((ts1997_application_unit_info{server=\"$server\", application=\"$application\"} or label_replace(ts1997_application_unit_info{server=\"$server\", application=\"$application\"}, \"name\", \"$1.timer\", \"name\", \"(.+)\\\\.service\")))",
+                        "instant": true,
+                        "range": false,
+                        "format": "table"
                       }
                     },
                     "refId": "B",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "max by (name) (time() - (node_systemd_unit_start_time_seconds{server=\"$server\"} > 0)) and on (name) (ts1997_application_unit_info{server=\"$server\", application=\"$application\"} or label_replace(ts1997_application_unit_info{server=\"$server\", application=\"$application\"}, \"name\", \"$1.timer\", \"name\", \"(.+)\\\\.service\"))",
+                        "instant": true,
+                        "range": false,
+                        "format": "table"
+                      }
+                    },
+                    "refId": "C",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "max by (name) (rate(container_cpu_usage_seconds_total{server=\"$server\", application=\"$application\", name!=\"\"}[5m]))",
+                        "instant": true,
+                        "range": false,
+                        "format": "table"
+                      }
+                    },
+                    "refId": "D",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "max by (name) (container_memory_working_set_bytes{server=\"$server\", application=\"$application\", name!=\"\"})",
+                        "instant": true,
+                        "range": false,
+                        "format": "table"
+                      }
+                    },
+                    "refId": "E",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "max by (name) (increase(node_systemd_service_restart_total{server=\"$server\"}[$__range])) and on (name) (ts1997_application_unit_info{server=\"$server\", application=\"$application\"} or label_replace(ts1997_application_unit_info{server=\"$server\", application=\"$application\"}, \"name\", \"$1.timer\", \"name\", \"(.+)\\\\.service\"))",
+                        "instant": true,
+                        "range": false,
+                        "format": "table"
+                      }
+                    },
+                    "refId": "F",
                     "hidden": false
                   }
                 }
@@ -1541,18 +2796,46 @@
                     "options": {
                       "excludeByName": {
                         "Time": true,
-                        "Value #A": true
+                        "Value #A": true,
+                        "Value #B": true
                       },
                       "indexByName": {
-                        "Value #B": 2,
-                        "name": 0,
-                        "state": 1
+                        "component": 0,
+                        "name": 1,
+                        "state": 2,
+                        "Value #C": 3,
+                        "Value #D": 4,
+                        "Value #E": 5,
+                        "Value #F": 6
                       },
                       "renameByName": {
-                        "Value #B": "Restarts",
+                        "component": "Component",
                         "name": "Unit",
-                        "state": "State"
+                        "state": "State",
+                        "Value #C": "Running for",
+                        "Value #D": "CPU",
+                        "Value #E": "Memory",
+                        "Value #F": "Restarts"
                       }
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "filterByValue",
+                  "spec": {
+                    "options": {
+                      "filters": [
+                        {
+                          "fieldName": "State",
+                          "config": {
+                            "id": "isNull",
+                            "options": {}
+                          }
+                        }
+                      ],
+                      "type": "exclude",
+                      "match": "any"
                     }
                   }
                 },
@@ -1611,31 +2894,83 @@
                         "id": "mappings",
                         "value": [
                           {
+                            "type": "value",
                             "options": {
-                              "activating": {
-                                "color": "blue",
-                                "index": 1
-                              },
                               "active": {
                                 "color": "green",
                                 "index": 0
+                              },
+                              "activating": {
+                                "color": "blue",
+                                "index": 1
                               },
                               "deactivating": {
                                 "color": "blue",
                                 "index": 2
                               },
-                              "failed": {
-                                "color": "red",
-                                "index": 4
-                              },
                               "inactive": {
                                 "color": "text",
                                 "index": 3
+                              },
+                              "failed": {
+                                "color": "red",
+                                "index": 4
                               }
-                            },
-                            "type": "value"
+                            }
                           }
                         ]
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Running for"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "dtdurations"
+                      },
+                      {
+                        "id": "noValue",
+                        "value": "–"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "CPU"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "suffix: cores"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 3
+                      },
+                      {
+                        "id": "noValue",
+                        "value": "–"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Memory"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "bytes"
+                      },
+                      {
+                        "id": "noValue",
+                        "value": "–"
                       }
                     ]
                   },
@@ -1646,188 +2981,44 @@
                     },
                     "properties": [
                       {
-                        "id": "custom.width",
-                        "value": 120
-                      },
-                      {
                         "id": "decimals",
                         "value": 0
                       },
                       {
                         "id": "noValue",
                         "value": "–"
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "color-text"
+                        }
+                      },
+                      {
+                        "id": "thresholds",
+                        "value": {
+                          "mode": "absolute",
+                          "steps": [
+                            {
+                              "value": null,
+                              "color": "text"
+                            },
+                            {
+                              "value": 1,
+                              "color": "orange"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "thresholds"
+                        }
                       }
                     ]
                   }
                 ]
-              }
-            }
-          }
-        }
-      },
-      "panel-6": {
-        "kind": "Panel",
-        "spec": {
-          "id": 6,
-          "title": "Last backup",
-          "description": "Time since the last successful restic backup. Orange after 26 hours, red after 2 days.",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "${datasource}"
-                      },
-                      "spec": {
-                        "expr": "time() - max(ts1997_backup_last_success_timestamp_seconds{server=\"$server\", application=\"$application\"})",
-                        "instant": true
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "stat",
-            "version": "",
-            "spec": {
-              "options": {
-                "colorMode": "value",
-                "graphMode": "none",
-                "justifyMode": "center",
-                "reduceOptions": {
-                  "calcs": ["lastNotNull"]
-                },
-                "textMode": "value"
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "s",
-                  "decimals": 0,
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": null,
-                        "color": "green"
-                      },
-                      {
-                        "value": 93600,
-                        "color": "orange"
-                      },
-                      {
-                        "value": 172800,
-                        "color": "red"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "thresholds"
-                  },
-                  "noValue": "No backups"
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-7": {
-        "kind": "Panel",
-        "spec": {
-          "id": 7,
-          "title": "Backup size",
-          "description": "Size of the files in the latest snapshot, and how much new data it added.",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "${datasource}"
-                      },
-                      "spec": {
-                        "expr": "max(ts1997_backup_last_snapshot_size_bytes{server=\"$server\", application=\"$application\"})",
-                        "instant": true,
-                        "legendFormat": "Total"
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "${datasource}"
-                      },
-                      "spec": {
-                        "expr": "max(ts1997_backup_last_snapshot_added_bytes{server=\"$server\", application=\"$application\"})",
-                        "instant": true,
-                        "legendFormat": "Added"
-                      }
-                    },
-                    "refId": "B",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "stat",
-            "version": "",
-            "spec": {
-              "options": {
-                "colorMode": "none",
-                "graphMode": "none",
-                "justifyMode": "auto",
-                "orientation": "horizontal",
-                "reduceOptions": {
-                  "calcs": ["lastNotNull"]
-                },
-                "text": {
-                  "titleSize": 12,
-                  "valueSize": 16
-                },
-                "textMode": "value_and_name"
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "bytes",
-                  "decimals": 1,
-                  "noValue": "No backups"
-                },
-                "overrides": []
               }
             }
           }
@@ -1852,6 +3043,30 @@
                   "rowHeightMode": "custom",
                   "rowHeight": 120,
                   "items": [
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-10"
+                        },
+                        "conditionalRendering": {
+                          "kind": "ConditionalRenderingGroup",
+                          "spec": {
+                            "visibility": "show",
+                            "condition": "and",
+                            "items": [
+                              {
+                                "kind": "ConditionalRenderingData",
+                                "spec": {
+                                  "value": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
                     {
                       "kind": "AutoGridLayoutItem",
                       "spec": {
@@ -1905,30 +3120,6 @@
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-3"
-                        },
-                        "conditionalRendering": {
-                          "kind": "ConditionalRenderingGroup",
-                          "spec": {
-                            "visibility": "show",
-                            "condition": "and",
-                            "items": [
-                              {
-                                "kind": "ConditionalRenderingData",
-                                "spec": {
-                                  "value": true
-                                }
-                              }
-                            ]
-                          }
-                        }
-                      }
-                    },
-                    {
-                      "kind": "AutoGridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
                           "name": "panel-4"
                         },
                         "conditionalRendering": {
@@ -1953,7 +3144,151 @@
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
+                          "name": "panel-11"
+                        },
+                        "conditionalRendering": {
+                          "kind": "ConditionalRenderingGroup",
+                          "spec": {
+                            "visibility": "show",
+                            "condition": "and",
+                            "items": [
+                              {
+                                "kind": "ConditionalRenderingData",
+                                "spec": {
+                                  "value": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-12"
+                        },
+                        "conditionalRendering": {
+                          "kind": "ConditionalRenderingGroup",
+                          "spec": {
+                            "visibility": "show",
+                            "condition": "and",
+                            "items": [
+                              {
+                                "kind": "ConditionalRenderingData",
+                                "spec": {
+                                  "value": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-13"
+                        },
+                        "conditionalRendering": {
+                          "kind": "ConditionalRenderingGroup",
+                          "spec": {
+                            "visibility": "show",
+                            "condition": "and",
+                            "items": [
+                              {
+                                "kind": "ConditionalRenderingData",
+                                "spec": {
+                                  "value": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-14"
+                        },
+                        "conditionalRendering": {
+                          "kind": "ConditionalRenderingGroup",
+                          "spec": {
+                            "visibility": "show",
+                            "condition": "and",
+                            "items": [
+                              {
+                                "kind": "ConditionalRenderingData",
+                                "spec": {
+                                  "value": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-15"
+                        },
+                        "conditionalRendering": {
+                          "kind": "ConditionalRenderingGroup",
+                          "spec": {
+                            "visibility": "show",
+                            "condition": "and",
+                            "items": [
+                              {
+                                "kind": "ConditionalRenderingData",
+                                "spec": {
+                                  "value": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
                           "name": "panel-5"
+                        },
+                        "conditionalRendering": {
+                          "kind": "ConditionalRenderingGroup",
+                          "spec": {
+                            "visibility": "show",
+                            "condition": "and",
+                            "items": [
+                              {
+                                "kind": "ConditionalRenderingData",
+                                "spec": {
+                                  "value": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-16"
                         },
                         "conditionalRendering": {
                           "kind": "ConditionalRenderingGroup",
@@ -2028,7 +3363,7 @@
           {
             "kind": "RowsLayoutRow",
             "spec": {
-              "title": "Traffic",
+              "title": "HTTP",
               "collapse": false,
               "layout": {
                 "kind": "GridLayout",
@@ -2059,6 +3394,58 @@
                           "name": "panel-102"
                         }
                       }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 8,
+                        "width": 12,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-103"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 12,
+                        "y": 8,
+                        "width": 12,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-104"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 16,
+                        "width": 12,
+                        "height": 5,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-105"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 12,
+                        "y": 16,
+                        "width": 12,
+                        "height": 5,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-106"
+                        }
+                      }
                     }
                   ]
                 }
@@ -2072,7 +3459,7 @@
                     {
                       "kind": "ConditionalRenderingVariable",
                       "spec": {
-                        "variable": "has_http",
+                        "variable": "has_nginx",
                         "operator": "matches",
                         "value": ".+"
                       }
@@ -2153,7 +3540,7 @@
                       "spec": {
                         "x": 0,
                         "y": 0,
-                        "width": 8,
+                        "width": 6,
                         "height": 8,
                         "element": {
                           "kind": "ElementReference",
@@ -2164,9 +3551,9 @@
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 8,
+                        "x": 6,
                         "y": 0,
-                        "width": 8,
+                        "width": 6,
                         "height": 8,
                         "element": {
                           "kind": "ElementReference",
@@ -2177,13 +3564,26 @@
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 16,
+                        "x": 12,
                         "y": 0,
-                        "width": 8,
+                        "width": 6,
                         "height": 8,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-303"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 18,
+                        "y": 0,
+                        "width": 6,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-304"
                         }
                       }
                     }
@@ -2199,7 +3599,7 @@
                     {
                       "kind": "ConditionalRenderingVariable",
                       "spec": {
-                        "variable": "has_resources",
+                        "variable": "has_own",
                         "operator": "matches",
                         "value": ".+"
                       }
@@ -2351,7 +3751,7 @@
                         "x": 0,
                         "y": 0,
                         "width": 24,
-                        "height": 8,
+                        "height": 9,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-501"
@@ -2370,7 +3770,7 @@
                     {
                       "kind": "ConditionalRenderingVariable",
                       "spec": {
-                        "variable": "has_services",
+                        "variable": "has_own",
                         "operator": "matches",
                         "value": ".+"
                       }
@@ -2555,12 +3955,13 @@
       {
         "kind": "QueryVariable",
         "spec": {
-          "name": "has_http",
+          "name": "has_nginx",
           "current": {
             "text": "",
             "value": ""
           },
           "hide": "hideVariable",
+          "label": "Has nginx",
           "refresh": "onTimeRangeChanged",
           "skipUrlSync": true,
           "query": {
@@ -2571,17 +3972,17 @@
               "name": "${datasource}"
             },
             "spec": {
-              "query": "label_values(nginx_vhost_http_response_count_total{server=\"$server\", application=\"$application\"}, application)",
-              "refId": "has_http"
+              "query": "label_values(ts1997_application_component_info{server=\"$server\", application=\"$application\", component=~\"nginx\"}, component)",
+              "refId": "has_nginx"
             }
           },
           "regex": "",
           "sort": "disabled",
-          "definition": "label_values(nginx_vhost_http_response_count_total{server=\"$server\", application=\"$application\"}, application)",
+          "definition": "label_values(ts1997_application_component_info{server=\"$server\", application=\"$application\", component=~\"nginx\"}, component)",
           "options": [],
           "multi": false,
           "includeAll": false,
-          "allowCustomValue": false
+          "allowCustomValue": true
         }
       },
       {
@@ -2593,6 +3994,7 @@
             "value": ""
           },
           "hide": "hideVariable",
+          "label": "Has PHP-FPM",
           "refresh": "onTimeRangeChanged",
           "skipUrlSync": true,
           "query": {
@@ -2603,49 +4005,17 @@
               "name": "${datasource}"
             },
             "spec": {
-              "query": "label_values(phpfpm_active_processes{server=\"$server\", application=\"$application\"}, application)",
+              "query": "label_values(ts1997_application_component_info{server=\"$server\", application=\"$application\", component=~\"phpfpm\"}, component)",
               "refId": "has_phpfpm"
             }
           },
           "regex": "",
           "sort": "disabled",
-          "definition": "label_values(phpfpm_active_processes{server=\"$server\", application=\"$application\"}, application)",
+          "definition": "label_values(ts1997_application_component_info{server=\"$server\", application=\"$application\", component=~\"phpfpm\"}, component)",
           "options": [],
           "multi": false,
           "includeAll": false,
-          "allowCustomValue": false
-        }
-      },
-      {
-        "kind": "QueryVariable",
-        "spec": {
-          "name": "has_resources",
-          "current": {
-            "text": "",
-            "value": ""
-          },
-          "hide": "hideVariable",
-          "refresh": "onTimeRangeChanged",
-          "skipUrlSync": true,
-          "query": {
-            "kind": "DataQuery",
-            "group": "prometheus",
-            "version": "v0",
-            "datasource": {
-              "name": "${datasource}"
-            },
-            "spec": {
-              "query": "label_values({__name__=~\"application:cpu_usage_cores:rate5m|ts1997_application_disk_bytes\", server=\"$server\", application=\"$application\"}, application)",
-              "refId": "has_resources"
-            }
-          },
-          "regex": "",
-          "sort": "disabled",
-          "definition": "label_values({__name__=~\"application:cpu_usage_cores:rate5m|ts1997_application_disk_bytes\", server=\"$server\", application=\"$application\"}, application)",
-          "options": [],
-          "multi": false,
-          "includeAll": false,
-          "allowCustomValue": false
+          "allowCustomValue": true
         }
       },
       {
@@ -2657,6 +4027,7 @@
             "value": ""
           },
           "hide": "hideVariable",
+          "label": "Has PostgreSQL",
           "refresh": "onTimeRangeChanged",
           "skipUrlSync": true,
           "query": {
@@ -2667,17 +4038,17 @@
               "name": "${datasource}"
             },
             "spec": {
-              "query": "label_values(pg_stat_database_xact_commit{server=\"$server\", datname=\"$database\"}, datname)",
+              "query": "label_values(ts1997_application_component_info{server=\"$server\", application=\"$application\", component=~\"postgres\"}, component)",
               "refId": "has_postgres"
             }
           },
           "regex": "",
           "sort": "disabled",
-          "definition": "label_values(pg_stat_database_xact_commit{server=\"$server\", datname=\"$database\"}, datname)",
+          "definition": "label_values(ts1997_application_component_info{server=\"$server\", application=\"$application\", component=~\"postgres\"}, component)",
           "options": [],
           "multi": false,
           "includeAll": false,
-          "allowCustomValue": false
+          "allowCustomValue": true
         }
       },
       {
@@ -2689,6 +4060,7 @@
             "value": ""
           },
           "hide": "hideVariable",
+          "label": "Has Redis",
           "refresh": "onTimeRangeChanged",
           "skipUrlSync": true,
           "query": {
@@ -2699,28 +4071,29 @@
               "name": "${datasource}"
             },
             "spec": {
-              "query": "label_values(redis_up{server=\"$server\", application=\"$application\"}, application)",
+              "query": "label_values(ts1997_application_component_info{server=\"$server\", application=\"$application\", component=~\"redis\"}, component)",
               "refId": "has_redis"
             }
           },
           "regex": "",
           "sort": "disabled",
-          "definition": "label_values(redis_up{server=\"$server\", application=\"$application\"}, application)",
+          "definition": "label_values(ts1997_application_component_info{server=\"$server\", application=\"$application\", component=~\"redis\"}, component)",
           "options": [],
           "multi": false,
           "includeAll": false,
-          "allowCustomValue": false
+          "allowCustomValue": true
         }
       },
       {
         "kind": "QueryVariable",
         "spec": {
-          "name": "has_services",
+          "name": "has_own",
           "current": {
             "text": "",
             "value": ""
           },
           "hide": "hideVariable",
+          "label": "Has own services",
           "refresh": "onTimeRangeChanged",
           "skipUrlSync": true,
           "query": {
@@ -2731,17 +4104,17 @@
               "name": "${datasource}"
             },
             "spec": {
-              "query": "label_values(node_systemd_unit_state{server=\"$server\", name=~\"((phpfpm|redis|restic-backups|laravel-inertia-ssr|laravel-scheduler|gunicorn)-${application:regex}|laravel-queue-worker-${application:regex}-[0-9]+)\\\\.(service|timer)\"}, name)",
-              "refId": "has_services"
+              "query": "label_values(ts1997_application_component_info{server=\"$server\", application=\"$application\", component!~\"nginx|mysql|postgres\"}, component)",
+              "refId": "has_own"
             }
           },
           "regex": "",
           "sort": "disabled",
-          "definition": "label_values(node_systemd_unit_state{server=\"$server\", name=~\"((phpfpm|redis|restic-backups|laravel-inertia-ssr|laravel-scheduler|gunicorn)-${application:regex}|laravel-queue-worker-${application:regex}-[0-9]+)\\\\.(service|timer)\"}, name)",
+          "definition": "label_values(ts1997_application_component_info{server=\"$server\", application=\"$application\", component!~\"nginx|mysql|postgres\"}, component)",
           "options": [],
           "multi": false,
           "includeAll": false,
-          "allowCustomValue": false
+          "allowCustomValue": true
         }
       }
     ]

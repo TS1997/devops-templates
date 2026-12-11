@@ -100,6 +100,7 @@ let
             };
             units = ownUnits name;
             probe = probe (siteHost site) site.monitoring.http;
+            apdex = { inherit (site.monitoring.apdex) threshold; };
             directory = site.workingDir;
           }
         )
@@ -133,6 +134,7 @@ let
       };
       units = ownUnits app.name;
       probe = probe app.domain app.http;
+      apdex = { inherit (app.apdex) threshold; };
     }
   ) cfg.extraApplications;
 in

@@ -11,6 +11,9 @@ let
 
   escapeLabel = lib.replaceStrings [ "\\" "\"" "\n" ] [ "\\\\" "\\\"" "\\n" ];
 
+  # Histogram `le` values as Prometheus stores them (4 -> "4.0", 0.5 -> "0.5").
+  leLabel = seconds: builtins.toJSON (seconds * 1.0);
+
   applicationsMetrics = pkgs.writeText "ts1997-applications.prom" (
     ''
       # HELP ts1997_application_info Applications running on this host.
@@ -41,6 +44,15 @@ let
         '') app.units
       )
     ) cfg.applications
+    + ''
+      # HELP ts1997_application_apdex_info Apdex target and tolerated limit per application, as histogram `le` values.
+      # TYPE ts1997_application_apdex_info gauge
+    ''
+    + lib.concatMapStrings (app: ''
+      ts1997_application_apdex_info{application="${escapeLabel app.name}",satisfied="${leLabel app.apdex.threshold}",tolerated="${
+        leLabel (4 * app.apdex.threshold)
+      }"} 1
+    '') cfg.applications
   );
 
   ports = lib.unique (lib.mapAttrsToList (_: job: job.port) cfg.scrapeJobs);

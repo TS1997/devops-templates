@@ -31,6 +31,17 @@
       record = "application:http_response_time_seconds:p95_5m";
       expr = "histogram_quantile(0.95, sum by (server, application, le) (rate(nginx_vhost_http_response_time_seconds_hist_bucket[5m])))";
     }
+    # (satisfied + tolerated / 2) / all requests; 5xx never count as satisfied or tolerated.
+    {
+      record = "application:apdex:ratio_rate5m";
+      expr =
+        let
+          within =
+            limit:
+            ''sum by (server, application) (rate(nginx_vhost_http_response_time_seconds_hist_bucket{status!~"5.."}[5m]) and on (server, application, le) label_replace(ts1997_application_apdex_info, "le", "$1", "${limit}", "(.+)"))'';
+        in
+        "(${within "satisfied"} + ${within "tolerated"}) / 2 / (sum by (server, application) (rate(nginx_vhost_http_response_count_total[5m])) > 0)";
+    }
     {
       record = "server:cpu_usage_cores:rate5m";
       expr = ''sum by (server) (rate(node_cpu_seconds_total{mode!~"idle|iowait|steal"}[5m]))'';

@@ -67,6 +67,7 @@ in
     ./exporters/cadvisor.nixos.nix
     ./collectors/backups.nixos.nix
     ./collectors/disk-usage.nixos.nix
+    ./collectors/laravel-queues.nixos.nix
   ];
 
   options.services.ts1997.monitoring.node = lib.mkOption {

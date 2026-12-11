@@ -1,0 +1,33 @@
+{
+  "skills": {
+    "wp-performance": {
+      "commit": "2410a9f553542c213f1605db8e02e70acae8e43a",
+      "computedHash": "86a5cd8d634b60870eaacccf3cada1537caf00c3fa5ff015f06b47423baea755",
+      "skillPath": "skills/wp-performance/SKILL.md",
+      "source": "WordPress/agent-skills",
+      "sourceType": "github"
+    },
+    "wp-phpstan": {
+      "commit": "2410a9f553542c213f1605db8e02e70acae8e43a",
+      "computedHash": "67cc775b1b54f0bd882443909810b59fbc51a44ab757acf3b143aed7b3ca43f1",
+      "skillPath": "skills/wp-phpstan/SKILL.md",
+      "source": "WordPress/agent-skills",
+      "sourceType": "github"
+    },
+    "wp-plugin-development": {
+      "commit": "2410a9f553542c213f1605db8e02e70acae8e43a",
+      "computedHash": "dbfe220976e2eec5dc90aef6163a873e2cea000bbe007de44d1f7949a4cf4ee6",
+      "skillPath": "skills/wp-plugin-development/SKILL.md",
+      "source": "WordPress/agent-skills",
+      "sourceType": "github"
+    },
+    "wp-wpcli-and-ops": {
+      "commit": "2410a9f553542c213f1605db8e02e70acae8e43a",
+      "computedHash": "86e51372f1454a5c90d33bb51a49b27eccd98c26ce7f09be8fe4df6e049292f3",
+      "skillPath": "skills/wp-wpcli-and-ops/SKILL.md",
+      "source": "WordPress/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

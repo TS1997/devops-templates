@@ -25,6 +25,22 @@
         "type": "github"
       }
     },
+    "awesome-copilot": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796967077,
+        "narHash": "sha256-RlTGLGbc/FrSN3xtGUtyqyHIG13U+2d4sSlYe6GU1fs=",
+        "owner": "github",
+        "repo": "awesome-copilot",
+        "rev": "661f6a79af554bc8dde726805b757a35b3a6224a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "github",
+        "repo": "awesome-copilot",
+        "type": "github"
+      }
+    },
     "devshell": {
       "inputs": {
         "nixpkgs": [
@@ -217,6 +233,7 @@
     "root": {
       "inputs": {
         "agenix-rekey": "agenix-rekey",
+        "awesome-copilot": "awesome-copilot",
         "flake-utils": "flake-utils",
         "hashicorp-agent-skills": "hashicorp-agent-skills",
         "nixpkgs": "nixpkgs"

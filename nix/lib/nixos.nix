@@ -1,7 +1,7 @@
-{ hashicorp-agent-skills }:
+{ hashicorp-agent-skills, awesome-copilot }:
 let
   mkSkillScripts = import ./mkSkillScripts.nixos.nix {
-    agentSkills = import ./agent-skills.nix { inherit hashicorp-agent-skills; };
+    agentSkills = import ./agent-skills.nix { inherit hashicorp-agent-skills awesome-copilot; };
   };
 in
 {

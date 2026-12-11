@@ -11,6 +11,10 @@
     url = "github:hashicorp/agent-skills";
     flake = false;
   };
+  inputs.awesome-copilot = {
+    url = "github:github/awesome-copilot";
+    flake = false;
+  };
 
   outputs =
     {
@@ -19,9 +23,10 @@
       flake-utils,
       agenix-rekey,
       hashicorp-agent-skills,
+      awesome-copilot,
     }:
     {
-      lib = import ./nix/lib/nixos.nix { inherit hashicorp-agent-skills; };
+      lib = import ./nix/lib/nixos.nix { inherit hashicorp-agent-skills awesome-copilot; };
 
       apps = import ./nix/apps/apps.nix { inherit nixpkgs self flake-utils; };
 

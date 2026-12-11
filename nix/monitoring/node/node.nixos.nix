@@ -19,6 +19,16 @@ let
     + lib.concatMapStrings (app: ''
       ts1997_application_info{application="${escapeLabel app.name}",framework="${escapeLabel app.framework}",environment="${escapeLabel app.environment}",domain="${escapeLabel app.domain}",database="${escapeLabel app.database}"} 1
     '') cfg.applications
+    + ''
+      # HELP ts1997_application_component_info Components (services) each application uses.
+      # TYPE ts1997_application_component_info gauge
+    ''
+    + lib.concatMapStrings (
+      app:
+      lib.concatMapStrings (component: ''
+        ts1997_application_component_info{application="${escapeLabel app.name}",component="${component}"} 1
+      '') app.components
+    ) cfg.applications
   );
 
   ports = lib.unique (lib.mapAttrsToList (_: job: job.port) cfg.scrapeJobs);

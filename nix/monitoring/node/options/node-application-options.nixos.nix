@@ -27,7 +27,7 @@
     database = lib.mkOption {
       type = lib.types.str;
       default = "";
-      description = "Name of the application's MySQL or PostgreSQL database, if any.";
+      description = "Name of the application's MySQL or PostgreSQL database; empty uses a ts1997 database named after the application, if there is one.";
     };
 
     http = lib.mkOption {

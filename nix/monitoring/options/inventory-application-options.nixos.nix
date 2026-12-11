@@ -28,6 +28,12 @@
       description = "Name of the application's MySQL or PostgreSQL database, if any.";
     };
 
+    components = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      description = "Components (services) the application uses, detected from the host configuration.";
+    };
+
     probe = {
       url = lib.mkOption {
         type = lib.types.str;

@@ -30,6 +30,12 @@
       # Use lib.types.submodule here instead of util.submodule to avoid circular dependency
       type = lib.types.submodule {
         options = {
+          frameJournalErrors = lib.mkOption {
+            type = lib.types.bool;
+            default = true;
+            description = "Emit each formatted Node Inertia SSR failure as one JSON stderr record before journald splits physical lines.";
+          };
+
           command = lib.mkOption {
             type = lib.types.str;
             default = "php artisan inertia:start-ssr";

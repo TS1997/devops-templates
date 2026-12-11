@@ -1,0 +1,150 @@
+local.file "targets" {
+	filename = "/etc/alloy/ts1997-targets.json"
+}
+
+local.file_match "files" {
+	path_targets = encoding.from_json(local.file.targets.content)
+}
+
+loki.source.file "files" {
+	targets       = local.file_match.files.targets
+	tail_from_end = true
+	forward_to    = [loki.process.files.receiver]
+}
+
+loki.process "files" {
+	stage.match {
+		selector = `{log_format="laravel_auto",filename=~".*/laravel(-[0-9]{4}-[0-9]{2}-[0-9]{2})?\\.log"}`
+
+		stage.static_labels {
+			values = {log_format = "monolog"}
+		}
+	}
+
+	stage.match {
+		selector = `{source="file"}`
+
+		stage.template {
+			source   = "log_format"
+			template = "{{ $formats := fromJson `" + encoding.to_json(encoding.from_json(local.file.lookups.content).fileFormats) + "` }}{{ or (index $formats .filename) .Value }}"
+		}
+
+		stage.labels {
+			values = {log_format = ""}
+		}
+	}
+
+	stage.match {
+		selector = "{log_format=\"docker\"}"
+
+		stage.docker { }
+	}
+
+	stage.match {
+		selector = "{log_format=\"monolog\"}"
+
+		stage.multiline {
+			firstline     = `^(\[\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}|\{)`
+			max_wait_time = "1s"
+			max_lines     = 512
+		}
+
+		stage.regex {
+			expression = `^\[(?P<logged_at>[^\]]+)\] \S+\.(?P<level>[A-Z]+):`
+		}
+	}
+
+	// Per-pool PHP errors and explicitly enrolled PHP-format files.
+	stage.match {
+		selector = "{log_format=\"php\"}"
+
+		stage.multiline {
+			firstline     = `^(\[\d{1,2}-[A-Za-z]{3}-\d{4} |\{)`
+			max_wait_time = "1s"
+			max_lines     = 512
+		}
+
+		stage.regex {
+			expression = `(?i)^\[(?P<logged_at>[^\]]+)\] (?:PHP )?\[?(?P<level>Fatal error|Parse error|Warning|Notice|Deprecated|Info|Error|Critical)\]?(?::| )`
+		}
+	}
+
+	// Drop only parsed fast successes; failed or unrecognized access lines stay visible.
+	stage.match {
+		selector = "{source=\"access\"}"
+
+		stage.regex {
+			expression = `^\S+ - \S+ \[[^\]]+\] "[^"]*" (?P<status>[1-5]\d\d) \d+ "[^"]*" "[^"]*" "(?P<vhost>[^"]*)" (?P<request_time>\d+(?:\.\d+)?)$`
+		}
+
+		stage.template {
+			source   = "keep"
+			template = "{{ $l := fromJson `" + local.file.lookups.content + "` }}{{ $t := or (index $l.apdex (or .vhost ``)) 4 }}{{ if and .status .request_time (ge (atoi .status) 100) (lt (atoi .status) 400) (lt (float64 .request_time) (float64 $t)) }}drop{{ end }}"
+		}
+
+		stage.drop {
+			source              = "keep"
+			expression          = "^drop$"
+			drop_counter_reason = "fast_successful_request"
+		}
+
+		stage.template {
+			source   = "level"
+			template = "{{ if .status }}{{ $s := atoi .status }}{{ if ge $s 500 }}error{{ else if ge $s 400 }}warn{{ else }}info{{ end }}{{ end }}"
+		}
+	}
+
+	stage.match {
+		selector = "{component=\"nginx\", source=\"error\"}"
+
+		stage.regex {
+			expression = "^\\S+ \\S+ \\[(?P<level>\\w+)\\]"
+		}
+
+		stage.regex {
+			expression = ", server: (?P<vhost>[^,]+)"
+		}
+	}
+
+	// MariaDB writes "# Time:" only when the second changes; entries start at "# User@Host:".
+	stage.match {
+		selector = "{source=\"slow\"}"
+
+		stage.drop {
+			expression          = "^# Time: [0-9]{6} +[0-9]{1,2}:[0-9]{2}:[0-9]{2}$"
+			drop_counter_reason = "mariadb_clock_header"
+		}
+
+		stage.multiline {
+			firstline     = "^# User@Host:"
+			max_wait_time = "3s"
+		}
+
+		stage.regex {
+			expression = "Schema: (?P<database>[^ \\n]+)"
+		}
+
+		stage.regex {
+			expression = "Query_time: (?P<query_time>[\\d.]+)"
+		}
+
+		stage.template {
+			source   = "level"
+			template = "warn"
+		}
+	}
+
+	stage.structured_metadata {
+		values = {filename = "", logged_at = "", status = "", request_time = "", query_time = "", stream = ""}
+	}
+
+	stage.label_drop {
+		values = ["filename", "stream"]
+	}
+
+	// Pass extracted routing fields as temporary labels to the shared processor.
+	stage.labels {
+		values = {vhost = "", database = "", level = ""}
+	}
+	forward_to = [loki.process.applications.receiver]
+}

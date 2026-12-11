@@ -1,4 +1,13 @@
 { lib, util, ... }:
+let
+  logFormat = lib.types.enum [
+    "plain"
+    "json"
+    "monolog"
+    "php"
+    "docker"
+  ];
+in
 {
   options = {
     enable = lib.mkEnableOption "Host metrics (node exporter) for the central monitoring server";
@@ -38,6 +47,36 @@
         type = lib.types.nullOr lib.types.number;
         default = 2;
         description = "Log MySQL and PostgreSQL queries slower than this many seconds; null leaves the database settings alone.";
+      };
+
+      keepRoutineInfo = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [ ];
+        description = "Application names exempt from the built-in routine INFO filters.";
+      };
+
+      fileFormats = lib.mkOption {
+        type = lib.types.attrsOf logFormat;
+        default = { };
+        description = "Override the format of an already collected application file by its exact absolute filename, without adding a second reader.";
+      };
+
+      extraFiles = lib.mkOption {
+        type = lib.types.listOf (
+          lib.types.submodule {
+            options = {
+              path = lib.mkOption { type = lib.types.str; };
+              application = lib.mkOption { type = lib.types.str; };
+              component = lib.mkOption { type = lib.types.str; };
+              format = lib.mkOption {
+                type = logFormat;
+                default = "plain";
+              };
+            };
+          }
+        );
+        default = [ ];
+        description = "Additional non-overlapping file targets. Use monolog or php only for dedicated timestamp-prefixed writers; docker is the JSON-file driver envelope.";
       };
     };
 

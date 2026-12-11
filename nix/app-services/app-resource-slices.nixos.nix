@@ -16,7 +16,9 @@ in
       name: _: lib.nameValuePair "phpfpm-${name}" (inSlice name)
     ) config.services.phpfpm.pools)
     (lib.mapAttrs' (name: _: lib.nameValuePair "redis-${name}" (inSlice name)) (
-      lib.optionalAttrs ts1997.redis.enable (lib.filterAttrs (_: s: s.enable) ts1997.redis.servers)
+      lib.optionalAttrs ts1997.redis.enable (
+        lib.filterAttrs (name: server: name != "" && server.enable) ts1997.redis.servers
+      )
     ))
     (lib.mapAttrs' (
       name: _: lib.nameValuePair "restic-backups-${name}" (inSlice name)

@@ -12,7 +12,7 @@ let
   mysqlSlowLog = "${config.services.mysql.dataDir}/slow.log";
   apps = cfg.applications;
 
-  # The log files Alloy reads, with their labels (logs.alloy parses them by component/source).
+  # The log files Alloy reads, with their labels for source-specific parsing.
   targets =
     lib.concatMap (
       app:
@@ -20,9 +20,22 @@ let
         __path__ = path;
         application = app.name;
         inherit component;
+        log_format =
+          if component == "laravel" then
+            "laravel_auto"
+          else if component == "phpfpm" then
+            "php"
+          else
+            "plain";
         source = "file";
       }) app.logFiles
     ) apps
+    ++ map (file: {
+      __path__ = file.path;
+      inherit (file) application component;
+      log_format = file.format;
+      source = "file";
+    }) cfg.logs.extraFiles
     ++ lib.optionals config.services.nginx.enable [
       {
         __path__ = "/var/log/nginx/access.log";
@@ -50,7 +63,12 @@ let
     ]) domainApps;
 
   lookups = {
-    inherit (cfg.logs) url;
+    inherit (cfg.logs) url fileFormats;
+    routinePolicies = lib.listToAttrs (
+      map (app: lib.nameValuePair app.name app.framework) (
+        lib.filter (app: !(lib.elem app.name cfg.logs.keepRoutineInfo)) apps
+      )
+    );
     vhosts = lib.listToAttrs (vhostEntries (app: app.name));
     apdex = lib.listToAttrs (vhostEntries (app: app.apdex.threshold));
     databases = lib.listToAttrs (
@@ -59,9 +77,15 @@ let
     environments = lib.listToAttrs (map (app: lib.nameValuePair app.name app.environment) apps);
   };
 
-  alloyConfig = pkgs.runCommand "ts1997.alloy" { nativeBuildInputs = [ pkgs.grafana-alloy ]; } ''
-    alloy fmt ${./logs.alloy} > $out
-  '';
+  alloyConfig =
+    pkgs.runCommand "ts1997-alloy" { nativeBuildInputs = [ config.services.alloy.package ]; }
+      ''
+        mkdir -p "$out"
+        for source in ${./alloy}/*.alloy; do
+          alloy fmt "$source" > "$out/$(basename "$source")"
+        done
+        alloy validate "$out"
+      '';
 in
 {
   config = lib.mkMerge [
@@ -76,7 +100,9 @@ in
 
       # Alloy re-reads the JSON files when they change.
       environment.etc = {
-        "alloy/ts1997.alloy".source = alloyConfig;
+        "alloy/ts1997-journal.alloy".source = "${alloyConfig}/journal.alloy";
+        "alloy/ts1997-files.alloy".source = "${alloyConfig}/files.alloy";
+        "alloy/ts1997-pipeline.alloy".source = "${alloyConfig}/pipeline.alloy";
         "alloy/ts1997-targets.json".text = builtins.toJSON targets;
         "alloy/ts1997-lookups.json".text = builtins.toJSON lookups;
       };

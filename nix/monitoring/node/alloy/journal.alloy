@@ -1,0 +1,130 @@
+loki.relabel "journal" {
+	forward_to = []
+
+	rule {
+		source_labels = ["__journal__systemd_unit"]
+		target_label  = "unit"
+	}
+
+	rule {
+		source_labels = ["__journal__transport"]
+		regex         = "kernel"
+		target_label  = "unit"
+		replacement   = "kernel"
+	}
+
+	rule {
+		source_labels = ["unit"]
+		regex         = "(.+?)(\\.service)?"
+		target_label  = "component"
+	}
+
+	// One value per SSH session or systemd-run would grow the label without bound.
+	rule {
+		source_labels = ["unit"]
+		regex         = "session-.+\\.scope|user@.+"
+		target_label  = "component"
+		replacement   = "session"
+	}
+
+	rule {
+		source_labels = ["unit"]
+		regex         = "run-.+"
+		target_label  = "component"
+		replacement   = "transient"
+	}
+
+	// Units in an application's slice (util.appSlice; "-" is escaped as \x2d).
+	rule {
+		source_labels = ["__journal__systemd_slice"]
+		regex         = "ts1997-(.+)\\.slice"
+		target_label  = "application"
+	}
+
+	rule {
+		source_labels = ["__journal_priority"]
+		regex         = "[0-2]"
+		target_label  = "level"
+		replacement   = "critical"
+	}
+
+	rule {
+		source_labels = ["__journal_priority"]
+		regex         = "3"
+		target_label  = "level"
+		replacement   = "error"
+	}
+
+	rule {
+		source_labels = ["__journal_priority"]
+		regex         = "4"
+		target_label  = "level"
+		replacement   = "warn"
+	}
+
+	rule {
+		source_labels = ["__journal_priority"]
+		regex         = "[5-6]"
+		target_label  = "level"
+		replacement   = "info"
+	}
+
+	rule {
+		source_labels = ["__journal_priority"]
+		regex         = "7"
+		target_label  = "level"
+		replacement   = "debug"
+	}
+
+	rule {
+		source_labels = ["__journal_container_name"]
+		target_label  = "container"
+	}
+}
+
+loki.source.journal "journal" {
+	max_age       = "12h"
+	relabel_rules = loki.relabel.journal.rules
+	labels        = {source = "journal"}
+	forward_to    = [loki.process.journal.receiver]
+}
+
+loki.process "journal" {
+	stage.template {
+		source   = "application"
+		template = "{{ Replace .Value `\\x2d` `-` -1 }}"
+	}
+
+	// laravel-queue-worker-<application>-2.service -> laravel-queue-worker
+	stage.template {
+		source   = "component"
+		template = "{{ if .application }}{{ regexReplaceAll (printf `-%s(-[0-9]+)?\\.service$` .application) .unit `` }}{{ else }}{{ .Value }}{{ end }}"
+	}
+
+	// Slow statements: log_line_prefix includes the database (logs.nixos.nix).
+	stage.match {
+		selector = "{component=\"postgresql\"}"
+
+		stage.regex {
+			expression = "db=(?P<database>[^ ]+)"
+		}
+	}
+
+	stage.labels {
+		values = {application = "", component = "", database = ""}
+	}
+
+	stage.template {
+		source   = "transport_level"
+		template = `{{ or .level "" }}`
+	}
+
+	stage.structured_metadata {
+		values = {unit = "", container = "", transport_level = ""}
+	}
+
+	stage.label_drop {
+		values = ["unit", "container", "job"]
+	}
+	forward_to = [loki.process.applications.receiver]
+}

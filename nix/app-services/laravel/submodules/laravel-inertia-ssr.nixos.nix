@@ -34,6 +34,12 @@ let
   ssrPort = 13714;
 
   listenAddress = siteCfg: "${siteCfg.inertiaSsr.host}:${toString siteCfg.inertiaSsr.port}";
+  startCommand =
+    siteCfg:
+    lib.optionalString siteCfg.inertiaSsr.frameJournalErrors ''
+      export NODE_OPTIONS="--require=${../scripts/inertia-ssr-log.cjs} ''${NODE_OPTIONS:-}"
+    ''
+    + siteCfg.inertiaSsr.command;
   duplicateAddresses = lib.filterAttrs (_: names: lib.length names > 1) (
     lib.groupBy' (names: name: names ++ [ name ]) [ ] (name: listenAddress ssrSites.${name}) (
       lib.attrNames ssrSites
@@ -83,6 +89,7 @@ in
           wantedBy = [ "multi-user.target" ];
 
           path = mkPackages siteCfg;
+          script = startCommand siteCfg;
 
           unitConfig.ConditionPathExists = [
             "${siteCfg.currentDir}/artisan"
@@ -99,8 +106,6 @@ in
             Restart = "always";
             RestartSec = 10;
             PrivateNetwork = true;
-
-            ExecStart = "${pkgs.bash}/bin/bash -c ${lib.escapeShellArg siteCfg.inertiaSsr.command}";
           };
         }
       ) ssrSites;

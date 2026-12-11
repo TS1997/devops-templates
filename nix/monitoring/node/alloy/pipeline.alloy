@@ -1,0 +1,135 @@
+local.file "lookups" {
+	filename = "/etc/alloy/ts1997-lookups.json"
+}
+
+loki.process "applications" {
+	stage.regex {
+		expression = `^\[\d{4}-\d{2}-\d{2}[ T][^\]]+\] [^[:space:]]+\.(?P<text_level>[A-Z]+):`
+	}
+
+	stage.match {
+		selector = `{source=~"journal|file"} |~ "^[[:space:]]*\\{"`
+
+		stage.json {
+			expressions = {
+				json_level      = "level_name || severity || level",
+				json_time       = "timestamp || datetime || time",
+				ssr_message     = "event == 'inertia.ssr.error' && level == 'error' && type(message) == 'string' && length(keys(@)) == `3` && message || `null`",
+				routine_message = "length(keys(@)) == `2` && type(message) == 'string' && contains(['INFO', 'info'], level_name || severity || level) && message || `null`",
+			}
+		}
+	}
+
+	stage.match {
+		selector = `{source="journal",component="laravel-inertia-ssr"}`
+
+		stage.template {
+			source   = "ssr_body"
+			template = `{{ or .ssr_message .Entry }}`
+		}
+
+		stage.output {
+			source = "ssr_body"
+		}
+	}
+
+	stage.template {
+		source   = "level"
+		template = `{{- $base := lower (toString (or .Value "")) -}}
+{{- $app := lower (toString (or .json_level .text_level "")) -}}
+{{- $aliases := dict "fatal error" "critical" "parse error" "critical" "fatal" "critical" "emergency" "critical" "emerg" "critical" "alert" "critical" "crit" "critical" "err" "error" "warning" "warn" "notice" "info" "deprecated" "info" -}}
+{{- $base = or (get $aliases $base) $base -}}{{- $app = or (get $aliases $app) $app -}}
+{{- if or (eq $base "critical") (eq $app "critical") -}}critical
+{{- else if or (eq $base "error") (eq $app "error") -}}error
+{{- else if or (eq $base "warn") (eq $app "warn") -}}warn
+{{- else if eq $app "debug" "info" -}}{{ $app }}
+{{- else -}}{{ $base }}{{- end -}}`
+	}
+
+	// nginx lines by server name, slow queries by database.
+	stage.template {
+		source   = "application"
+		template = "{{ $l := fromJson `" + local.file.lookups.content + "` }}{{ with or .application (index $l.vhosts (or .vhost ``)) (index $l.databases (or .database ``)) }}{{ . }}{{ end }}"
+	}
+
+	stage.template {
+		source   = "environment"
+		template = "{{ $l := fromJson `" + local.file.lookups.content + "` }}{{ with index $l.environments (or .application ``) }}{{ . }}{{ end }}"
+	}
+
+	stage.labels {
+		values = {application = "", environment = "", level = ""}
+	}
+
+	stage.template {
+		source   = "routine_policy"
+		template = "{{ $l := fromJson `" + local.file.lookups.content + "` }}{{ with index $l.routinePolicies (or .application ``) }}{{ . }}{{ end }}"
+	}
+
+	stage.labels {
+		values = {routine_policy = ""}
+	}
+
+	stage.match {
+		selector = `{routine_policy="laravel",component="laravel",log_format="monolog",level="info"}`
+
+		stage.regex {
+			expression = `^\[[^\]\n]+\] [^[:space:]]+\.INFO: (?P<routine_message>[^\n]+)$`
+		}
+	}
+
+	stage.match {
+		selector = `{routine_policy="laravel",component=~"laravel|laravel-scheduler",level="info"}`
+
+		stage.drop {
+			source              = "routine_message"
+			expression          = `^(Scheduled command finished successfully\.|Running scheduled command: [a-zA-Z0-9_-]+(:[a-zA-Z0-9_-]+)+)$`
+			drop_counter_reason = "laravel_scheduler_info"
+		}
+	}
+
+	stage.match {
+		selector            = `{routine_policy="laravel",source="journal",component="laravel-scheduler",level="info"} |~ "^ *(INFO +)?No scheduled commands are ready to run[.]? *$"`
+		action              = "drop"
+		drop_counter_reason = "laravel_scheduler_idle"
+	}
+
+	stage.match {
+		selector = `{routine_policy="wordpress",log_format="php",level="info"}`
+
+		stage.regex {
+			expression = `^\[[^\]\n]+\] (?:INFO:|\[INFO\]) (?P<routine_message>[^\n]+)$`
+		}
+	}
+
+	stage.match {
+		selector = `{routine_policy="wordpress",component=~"phpfpm|wordpress",level="info"}`
+
+		stage.drop {
+			source              = "routine_message"
+			expression          = `^Automatic updates (starting\.\.\.|complete\.)$`
+			drop_counter_reason = "wordpress_update_info"
+		}
+	}
+
+	stage.structured_metadata {
+		values = {level = "", json_time = ""}
+	}
+
+	stage.label_drop {
+		values = ["vhost", "database", "level", "log_format", "routine_policy"]
+	}
+	forward_to = [loki.write.monitoring.receiver]
+}
+
+loki.write "monitoring" {
+	endpoint {
+		url = encoding.from_json(local.file.lookups.content).url
+
+		basic_auth {
+			username      = "alloy"
+			password_file = sys.env("CREDENTIALS_DIRECTORY") + "/loki-password"
+		}
+	}
+	external_labels = {server = constants.hostname}
+}

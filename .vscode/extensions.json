@@ -1,0 +1,26 @@
+{
+  "recommendations": [
+    "jnoortheen.nix-ide",
+    "mkhl.direnv",
+    "grafana.grafana-alloy",
+    "redhat.vscode-yaml",
+    "github.vscode-github-actions",
+    "timonwong.shellcheck",
+    "editorconfig.editorconfig",
+    "mikestead.dotenv",
+    "github.copilot-chat",
+    "bmewburn.vscode-intelephense-client",
+    "xdebug.php-debug",
+    "pestphp.pest-vscode",
+    "open-southeners.laravel-pint",
+    "onecentlin.laravel-blade",
+    "shufo.vscode-blade-formatter",
+    "amiralizadeh9480.laravel-extra-intellisense",
+    "johnbillion.vscode-wordpress-hooks",
+    "adrianwilczynski.alpine-js-intellisense",
+    "sperovita.alpinejs-syntax-highlight",
+    "bradlc.vscode-tailwindcss",
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode"
+  ]
+}

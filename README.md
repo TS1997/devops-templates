@@ -185,7 +185,7 @@ infraScripts = devops-templates.lib.mkInfraScripts { inherit pkgs lib; } {
   # output = "nix";
   # file = "infrastructure.nix";
 };
-# -> packages: infra-sync, infra-check, ssh-host
+# -> packages: infra-sync, infra-check, ssh-host, install-skills (see below)
 ```
 
 Both run `tofu` in `tofuDir`, which must be initialized (`cd opentofu && tofu init`). The backend and provider credentials come from the environment (the dev shell or CI exports them, see `mkTokenScripts`). Run OpenTofu itself directly in `tofuDir`.
@@ -209,13 +209,22 @@ So any change, including changed node data of existing servers, goes in one comm
 
 Deploy repos get their agent skills from here, pinned by the deploy repo's `flake.lock`, so `nix flake update devops-templates` installs and updates them. `nix/lib/agent-skills.nix` lists the available skills and the default set: `deploy-repo` (`skills/deploy-repo/`: workflows, safety rules, and when to look in devops-templates or app repos) plus third-party skills from pinned flake inputs (HashiCorp's `terraform-style-guide` and `terraform-test` from `hashicorp-agent-skills`).
 
+`mkInfraScripts` already includes `install-skills` with the default skills, so a deploy repo only has to run it in its dev shell's `shellHook`:
+
 ```nix
-workflows = devops-templates.lib.mkSkillScripts { inherit pkgs lib; } {
+shellHook = ''
+  install-skills || echo "install-skills failed" >&2
+'';
+```
+
+For another set of skills or another directory, use `mkSkillScripts` directly (its `install-skills` overrides the one from `mkInfraScripts` when merged after it):
+
+```nix
+devops-templates.lib.mkSkillScripts { inherit pkgs lib; } {
   # Defaults:
   # skills = [ "deploy-repo" "terraform-style-guide" "terraform-test" ];
   # targetDir = ".agents/skills";
 };
-# -> packages: install-skills
 ```
 
-Run `install-skills` in the dev shell's `shellHook`. It copies the skills into `targetDir`, replaces outdated copies, removes skills that were dropped from the list, and writes `targetDir/.gitignore` for exactly the skills it manages, so the deploy repo needs no gitignore entries and can still commit its own skills next to them. To add a skill for all deploy repos, add it to `agent-skills.nix` (a third-party one as a `flake = false` input); to update the third-party ones, run `nix flake update hashicorp-agent-skills` here. Repo-specific facts belong in the deploy repo's README: `## Host <name>` sections for host-specific rules and a `## Sites` table (site, host, domain key, app repo), which `deploy-repo` tells agents to read first.
+`install-skills` copies the skills into `targetDir`, replaces outdated copies, removes skills that were dropped from the list, and writes `targetDir/.gitignore` for exactly the skills it manages, so the deploy repo needs no gitignore entries and can still commit its own skills next to them. To add a skill for all deploy repos, add it to `agent-skills.nix` (a third-party one as a `flake = false` input); to update the third-party ones, run `nix flake update hashicorp-agent-skills` here. Repo-specific facts belong in the deploy repo's README: `## Host <name>` sections for host-specific rules and a `## Sites` table (site, host, domain key, app repo), which `deploy-repo` tells agents to read first.

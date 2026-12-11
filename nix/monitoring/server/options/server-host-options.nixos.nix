@@ -19,7 +19,11 @@
     };
 
     applications = lib.mkOption {
-      type = lib.types.listOf lib.types.attrs;
+      type = lib.types.listOf (
+        util.submodule {
+          imports = [ ../../options/inventory-application-options.nixos.nix ];
+        }
+      );
       default = [ ];
       description = "Applications running on the host, see `services.ts1997.monitoring.node.export`.";
     };

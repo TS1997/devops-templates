@@ -53,7 +53,11 @@
     };
 
     applications = lib.mkOption {
-      type = lib.types.listOf lib.types.attrs;
+      type = lib.types.listOf (
+        util.submodule {
+          imports = [ ../../options/inventory-application-options.nixos.nix ];
+        }
+      );
       readOnly = true;
       internal = true;
       description = "All monitored applications on this host (sites and extra applications), read by the exporter modules.";

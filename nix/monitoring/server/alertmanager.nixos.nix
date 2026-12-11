@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  pkgs,
   util,
   ...
 }:
@@ -9,15 +8,9 @@ let
   server = config.services.ts1997.monitoring.server;
   cfg = config.services.ts1997.monitoring.alerting;
   alertmanagerPort = toString config.services.prometheus.alertmanager.port;
-  hostName = config.networking.hostName;
 
   # Alertmanager runs as a DynamicUser, so secrets come in via LoadCredential.
   credential = name: "/run/credentials/alertmanager.service/${name}";
-
-  alertRules.groups = [
-    (import ./rules/node.nix)
-    (import ./rules/meta.nix)
-  ];
 in
 {
   options.services.ts1997.monitoring.alerting = lib.mkOption {
@@ -25,30 +18,13 @@ in
       imports = [ ./options/alerting-options.nixos.nix ];
     };
     default = { };
-    description = "Alert rules and Alertmanager notifications of the monitoring server.";
+    description = "Alertmanager notifications of the monitoring server.";
   };
 
   config = lib.mkIf server.enable {
     services.prometheus = {
-      ruleFiles = [ ((pkgs.formats.yaml { }).generate "alerts.yml" alertRules) ];
-
       alertmanagers = [
         { static_configs = [ { targets = [ "127.0.0.1:${alertmanagerPort}" ]; } ]; }
-      ];
-
-      scrapeConfigs = [
-        {
-          job_name = "alertmanager";
-          static_configs = [
-            {
-              targets = [ "127.0.0.1:${alertmanagerPort}" ];
-              labels = {
-                instance = hostName;
-                server = hostName;
-              };
-            }
-          ];
-        }
       ];
 
       alertmanager = {

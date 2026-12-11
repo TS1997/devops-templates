@@ -42,15 +42,8 @@ in
             worker:
             lib.nameValuePair "laravel-queue-worker-${name}-${toString (worker + 1)}" {
               description = "Laravel Queue Worker ${toString (worker + 1)} for ${siteCfg.appName}";
-              after = [
-                "network.target"
-                "phpfpm-${name}.service"
-              ]
-              ++ lib.optionals (siteCfg.queue.connection == "redis") [ "redis.service" ];
-              wants = [
-                "phpfpm-${name}.service"
-              ]
-              ++ lib.optionals (siteCfg.queue.connection == "redis") [ "redis.service" ];
+              after = [ "network.target" ] ++ import ./site-dependencies.nix { inherit lib name siteCfg; };
+              wants = import ./site-dependencies.nix { inherit lib name siteCfg; };
               wantedBy = [ "multi-user.target" ];
 
               path = mkPackages siteCfg;

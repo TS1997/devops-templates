@@ -78,11 +78,8 @@ in
         name: siteCfg:
         lib.nameValuePair "laravel-inertia-ssr-${name}" {
           description = "Laravel Inertia SSR server for ${siteCfg.appName}";
-          after = [
-            "network.target"
-            "phpfpm-${name}.service"
-          ];
-          wants = [ "phpfpm-${name}.service" ];
+          after = [ "network.target" ] ++ import ./site-dependencies.nix { inherit lib name siteCfg; };
+          wants = import ./site-dependencies.nix { inherit lib name siteCfg; };
           wantedBy = [ "multi-user.target" ];
 
           path = mkPackages siteCfg;

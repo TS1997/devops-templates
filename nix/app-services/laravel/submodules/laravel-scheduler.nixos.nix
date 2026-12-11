@@ -38,11 +38,8 @@ in
       name: siteCfg:
       lib.nameValuePair "laravel-scheduler-${name}" {
         description = "Laravel Scheduler for ${siteCfg.appName}";
-        after = [
-          "network.target"
-          "phpfpm-${name}.service"
-        ];
-        wants = [ "phpfpm-${name}.service" ];
+        after = [ "network.target" ] ++ import ./site-dependencies.nix { inherit lib name siteCfg; };
+        wants = import ./site-dependencies.nix { inherit lib name siteCfg; };
         wantedBy = [ "multi-user.target" ];
 
         path = mkPackages siteCfg;

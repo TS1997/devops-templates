@@ -1337,7 +1337,7 @@
         "spec": {
           "id": 31,
           "title": "Application resource use",
-          "description": "Measured application slices only. CPU is in cores, not percent of host; memory is the working set. Shared database processes are not attributed.",
+          "description": "Measured application slices only. CPU usage is relative to one vCPU (100%); memory is the working set. Shared database processes are not attributed.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1407,7 +1407,7 @@
                       "renameByName": {
                         "application": "Application",
                         "server": "Server",
-                        "Value #A": "CPU cores",
+                        "Value #A": "CPU usage",
                         "Value #B": "Memory"
                       },
                       "indexByName": {
@@ -1490,12 +1490,16 @@
                   {
                     "matcher": {
                       "id": "byName",
-                      "options": "CPU cores"
+                      "options": "CPU usage"
                     },
                     "properties": [
                       {
+                        "id": "unit",
+                        "value": "percentunit"
+                      },
+                      {
                         "id": "decimals",
-                        "value": 3
+                        "value": 2
                       }
                     ]
                   },

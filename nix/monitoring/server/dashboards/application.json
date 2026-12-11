@@ -1388,7 +1388,7 @@
         "spec": {
           "id": 301,
           "title": "CPU",
-          "description": "By component, stacked (all queue workers count as one component).",
+          "description": "CPU usage relative to one vCPU (100%), stacked by component. All queue workers count as one component.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1465,7 +1465,8 @@
                       "mode": "normal"
                     }
                   },
-                  "unit": "suffix: cores",
+                  "unit": "percentunit",
+                  "decimals": 2,
                   "min": 0
                 },
                 "overrides": [
@@ -2823,7 +2824,7 @@
         "spec": {
           "id": 501,
           "title": "Services",
-          "description": "systemd units in the application's slice. Oneshot services (scheduler, backups) are inactive between runs; restarts are over the selected time range.",
+          "description": "systemd units in the application's slice. CPU usage is relative to one vCPU (100%). Oneshot services (scheduler, backups) are inactive between runs; restarts are over the selected time range.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3121,11 +3122,11 @@
                     "properties": [
                       {
                         "id": "unit",
-                        "value": "suffix: cores"
+                        "value": "percentunit"
                       },
                       {
                         "id": "decimals",
-                        "value": 3
+                        "value": 2
                       },
                       {
                         "id": "noValue",
@@ -5701,7 +5702,7 @@
         "spec": {
           "id": 310,
           "title": "CPU against recent usage",
-          "description": "Application slice versus its median observation in the preceding 24 hours, excluding the most recent 15 minutes. Uses available history; no attribution is not zero usage.",
+          "description": "Application CPU usage relative to one vCPU (100%), compared with its prior 24-hour median excluding the most recent 15 minutes. Uses available history; no attribution is not zero usage.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -5780,7 +5781,8 @@
                     "lineWidth": 2,
                     "fillOpacity": 0
                   },
-                  "unit": "suffix: cores",
+                  "unit": "percentunit",
+                  "decimals": 2,
                   "min": 0
                 },
                 "overrides": [

@@ -1628,7 +1628,7 @@
         "spec": {
           "id": 201,
           "title": "Applications on this server",
-          "description": "Resources of each application's systemd slice (PHP-FPM, Redis, workers, backups, ...). Shared services (nginx, MySQL, PostgreSQL) are not included. Restarts are over the selected time range.",
+          "description": "Resources of each application's systemd slice. CPU usage is relative to one vCPU (100%). Shared services (nginx, MySQL, PostgreSQL) are not included. Restarts are over the selected time range.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1862,7 +1862,7 @@
                     "properties": [
                       {
                         "id": "unit",
-                        "value": "suffix: cores"
+                        "value": "percentunit"
                       },
                       {
                         "id": "decimals",
@@ -2025,7 +2025,7 @@
         "spec": {
           "id": 202,
           "title": "CPU by application",
-          "description": "Stacked per application; the gap to the server total is shared services and the system.",
+          "description": "CPU usage relative to one vCPU (100%), stacked by application. The gap to the server total is shared services and the system.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2121,7 +2121,8 @@
                       "mode": "normal"
                     }
                   },
-                  "unit": "suffix: cores",
+                  "unit": "percentunit",
+                  "decimals": 2,
                   "min": 0
                 },
                 "overrides": [
@@ -3302,7 +3303,7 @@
         "spec": {
           "id": 410,
           "title": "Daily mean CPU by application",
-          "description": " Daily samples use available history. The 90-day override applies to relative dashboard ranges.",
+          "description": "Daily mean CPU usage relative to one vCPU (100%). Daily samples use available history. The 90-day override applies to relative dashboard ranges.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3364,7 +3365,8 @@
                       "mode": "none"
                     }
                   },
-                  "unit": "suffix: cores",
+                  "unit": "percentunit",
+                  "decimals": 2,
                   "min": 0
                 },
                 "overrides": []

@@ -13,6 +13,27 @@ let
   apps = cfg.applications;
   nginxErrorLog = lib.head (lib.splitString " " config.services.nginx.logError);
 
+  # Not log sources. /var/lib/mysql stays visible for the slow query log.
+  sites = lib.concatMap (option: lib.attrValues (config.services.ts1997.${option} or { })) [
+    "laravelSites"
+    "wordpressSites"
+    "symfonySites"
+  ];
+  envFiles = map (site: "${site.sharedDir}/.env") (
+    lib.filter (site: site.enable && site ? sharedDir) sites
+  );
+  secretPaths = [
+    "/run/agenix"
+    "/run/agenix.d"
+    "/root"
+    "/etc/ssh"
+    "/etc/shadow"
+    "/var/lib/acme"
+    "/var/backup"
+    "/var/lib/postgresql"
+  ]
+  ++ envFiles;
+
   # laravel-2026-12-12.log: created with content between file syncs, so read from its start.
   datedFiles = glob: "${dirOf glob}/*-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].log";
   hasDatedFiles = path: lib.hasSuffix "/*.log" path;
@@ -125,6 +146,8 @@ in
         # Application, nginx, PHP-FPM and MySQL logs belong to different users.
         AmbientCapabilities = [ "CAP_DAC_READ_SEARCH" ];
         CapabilityBoundingSet = [ "CAP_DAC_READ_SEARCH" ];
+        # The capability reads everything else too; hide what holds secrets.
+        InaccessiblePaths = map (path: "-${path}") secretPaths;
       };
 
       services.mysql.settings.mysqld = lib.mkIf (threshold != null) {

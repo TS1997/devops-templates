@@ -51,7 +51,7 @@ in
           Slice = util.appSlice name;
           User = siteCfg.user;
           WorkingDirectory = siteCfg.currentDir;
-          ExecStart = "${siteCfg.phpPool.fullPackage}/bin/php artisan schedule:run";
+          ExecStart = "${siteCfg.phpPool.fullPackage}/bin/php artisan schedule:run${lib.optionalString siteCfg.scheduler.quietWhenIdle " --whisper"}";
         };
       }
     ) schedulerSites;

@@ -71,7 +71,7 @@ loki.process "files" {
 
 	// Drop only parsed fast successes; failed or unrecognized access lines stay visible.
 	stage.match {
-		selector = "{source=\"access\"}"
+		selector = `{component="nginx",source="access"}`
 
 		stage.regex {
 			expression = `^\S+ - \S+ \[[^\]]+\] "[^"]*" (?P<status>[1-5]\d\d) \d+ "[^"]*" "[^"]*" "(?P<vhost>[^"]*)" (?P<request_time>\d+(?:\.\d+)?)$`
@@ -108,7 +108,7 @@ loki.process "files" {
 
 	// MariaDB writes "# Time:" only when the second changes; entries start at "# User@Host:".
 	stage.match {
-		selector = "{source=\"slow\"}"
+		selector = `{component="mysql",source="slow"}`
 
 		stage.drop {
 			expression          = "^# Time: [0-9]{6} +[0-9]{1,2}:[0-9]{2}:[0-9]{2}$"

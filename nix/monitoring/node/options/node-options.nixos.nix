@@ -49,12 +49,6 @@ in
         description = "Log MySQL and PostgreSQL queries slower than this many seconds; null leaves the database settings alone.";
       };
 
-      keepRoutineInfo = lib.mkOption {
-        type = lib.types.listOf lib.types.str;
-        default = [ ];
-        description = "Application names exempt from the built-in routine INFO filters.";
-      };
-
       fileFormats = lib.mkOption {
         type = lib.types.attrsOf logFormat;
         default = { };

@@ -43,7 +43,21 @@ loki.relabel "journal" {
 
 	rule {
 		source_labels = ["__journal_priority"]
-		regex         = "[0-2]"
+		regex         = "0"
+		target_label  = "level"
+		replacement   = "emergency"
+	}
+
+	rule {
+		source_labels = ["__journal_priority"]
+		regex         = "1"
+		target_label  = "level"
+		replacement   = "alert"
+	}
+
+	rule {
+		source_labels = ["__journal_priority"]
+		regex         = "2"
 		target_label  = "level"
 		replacement   = "critical"
 	}
@@ -64,7 +78,14 @@ loki.relabel "journal" {
 
 	rule {
 		source_labels = ["__journal_priority"]
-		regex         = "[5-6]"
+		regex         = "5"
+		target_label  = "level"
+		replacement   = "notice"
+	}
+
+	rule {
+		source_labels = ["__journal_priority"]
+		regex         = "6"
 		target_label  = "level"
 		replacement   = "info"
 	}

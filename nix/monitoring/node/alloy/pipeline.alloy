@@ -12,10 +12,9 @@ loki.process "applications" {
 
 		stage.json {
 			expressions = {
-				json_level      = "level_name || severity || level",
-				json_time       = "timestamp || datetime || time",
-				ssr_message     = "event == 'inertia.ssr.error' && level == 'error' && type(message) == 'string' && length(keys(@)) == `3` && message || `null`",
-				routine_message = "length(keys(@)) == `2` && type(message) == 'string' && contains(['INFO', 'info'], level_name || severity || level) && message || `null`",
+				json_level  = "level_name || severity || level",
+				json_time   = "timestamp || datetime || time",
+				ssr_message = "event == 'inertia.ssr.error' && level == 'error' && type(message) == 'string' && length(keys(@)) == `3` && message || `null`",
 			}
 		}
 	}
@@ -34,16 +33,19 @@ loki.process "applications" {
 	}
 
 	stage.template {
-		source   = "level"
-		template = `{{- $base := lower (toString (or .Value "")) -}}
+		source   = "severity"
+		template = `{{- $base := lower (toString (or .level "")) -}}
 {{- $app := lower (toString (or .json_level .text_level "")) -}}
-{{- $aliases := dict "fatal error" "critical" "parse error" "critical" "fatal" "critical" "emergency" "critical" "emerg" "critical" "alert" "critical" "crit" "critical" "err" "error" "warning" "warn" "notice" "info" "deprecated" "info" -}}
+{{- $aliases := dict "fatal error" "critical" "parse error" "critical" "fatal" "critical" "emerg" "emergency" "crit" "critical" "err" "error" "warn" "warning" "deprecated" "notice" -}}
 {{- $base = or (get $aliases $base) $base -}}{{- $app = or (get $aliases $app) $app -}}
-{{- if or (eq $base "critical") (eq $app "critical") -}}critical
-{{- else if or (eq $base "error") (eq $app "error") -}}error
-{{- else if or (eq $base "warn") (eq $app "warn") -}}warn
-{{- else if eq $app "debug" "info" -}}{{ $app }}
-{{- else -}}{{ $base }}{{- end -}}`
+{{- $rank := dict "debug" 1 "info" 2 "notice" 3 "warning" 4 "error" 5 "critical" 6 "alert" 7 "emergency" 8 -}}
+{{- if and (hasKey $rank $app) (or (lt (int (get $rank $base)) 4) (ge (int (get $rank $app)) (int (get $rank $base)))) -}}{{ $app }}
+{{- else if hasKey $rank $base -}}{{ $base }}{{- else -}}unknown{{- end -}}`
+	}
+
+	stage.template {
+		source   = "level"
+		template = `{{ or (get (dict "emergency" "critical" "alert" "critical" "warning" "warn" "notice" "info") .severity) .severity }}`
 	}
 
 	// nginx lines by server name, slow queries by database.
@@ -61,63 +63,12 @@ loki.process "applications" {
 		values = {application = "", environment = "", level = ""}
 	}
 
-	stage.template {
-		source   = "routine_policy"
-		template = "{{ $l := fromJson `" + local.file.lookups.content + "` }}{{ with index $l.routinePolicies (or .application ``) }}{{ . }}{{ end }}"
-	}
-
-	stage.labels {
-		values = {routine_policy = ""}
-	}
-
-	stage.match {
-		selector = `{routine_policy="laravel",component="laravel",log_format="monolog",level="info"}`
-
-		stage.regex {
-			expression = `^\[[^\]\n]+\] [^[:space:]]+\.INFO: (?P<routine_message>[^\n]+)$`
-		}
-	}
-
-	stage.match {
-		selector = `{routine_policy="laravel",component=~"laravel|laravel-scheduler",level="info"}`
-
-		stage.drop {
-			source              = "routine_message"
-			expression          = `^(Scheduled command finished successfully\.|Running scheduled command: [a-zA-Z0-9_-]+(:[a-zA-Z0-9_-]+)+)$`
-			drop_counter_reason = "laravel_scheduler_info"
-		}
-	}
-
-	stage.match {
-		selector            = `{routine_policy="laravel",source="journal",component="laravel-scheduler",level="info"} |~ "^ *(INFO +)?No scheduled commands are ready to run[.]? *$"`
-		action              = "drop"
-		drop_counter_reason = "laravel_scheduler_idle"
-	}
-
-	stage.match {
-		selector = `{routine_policy="wordpress",log_format="php",level="info"}`
-
-		stage.regex {
-			expression = `^\[[^\]\n]+\] (?:INFO:|\[INFO\]) (?P<routine_message>[^\n]+)$`
-		}
-	}
-
-	stage.match {
-		selector = `{routine_policy="wordpress",component=~"phpfpm|wordpress",level="info"}`
-
-		stage.drop {
-			source              = "routine_message"
-			expression          = `^Automatic updates (starting\.\.\.|complete\.)$`
-			drop_counter_reason = "wordpress_update_info"
-		}
-	}
-
 	stage.structured_metadata {
-		values = {level = "", json_time = ""}
+		values = {level = "", severity = "", json_time = ""}
 	}
 
 	stage.label_drop {
-		values = ["vhost", "database", "level", "log_format", "routine_policy"]
+		values = ["vhost", "database", "level", "log_format"]
 	}
 	forward_to = [loki.write.monitoring.receiver]
 }

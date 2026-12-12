@@ -43,7 +43,6 @@ in
 
   LOG_CHANNEL = siteCfg.log.channel;
   LOG_STACK = "single";
-  LOG_DEPRECATIONS_CHANNEL = null;
   LOG_LEVEL = siteCfg.log.level;
 
   # Laravel requires PostgreSQL socket as db_host rather than db_socket compared to MySQL

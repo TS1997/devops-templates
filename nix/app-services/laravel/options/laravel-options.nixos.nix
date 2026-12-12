@@ -7,6 +7,16 @@
 }:
 {
   options = {
+    scheduler.quietWhenIdle = lib.mkOption {
+      type = lib.types.bool;
+      default = builtins.elem config.appEnv [
+        "staging"
+        "production"
+      ];
+      defaultText = lib.literalExpression ''builtins.elem config.appEnv [ "staging" "production" ]'';
+      description = "Use schedule:run --whisper to omit only the idle notice. Disable for Laravel releases without --whisper.";
+    };
+
     scheduler.packages = lib.mkOption {
       type = lib.types.listOf lib.types.package;
       default = [ ];
@@ -69,13 +79,5 @@
       + lib.mod (lib.fromHexString (builtins.substring 0 7 (builtins.hashString "sha256" name))) 10000
     );
 
-    log.level = lib.mkDefault (
-      if config.appEnv == "production" then
-        "error"
-      else if config.appEnv == "staging" then
-        "warning"
-      else
-        "debug"
-    );
   };
 }

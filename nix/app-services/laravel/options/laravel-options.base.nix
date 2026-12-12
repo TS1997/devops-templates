@@ -116,6 +116,17 @@
   };
 
   config = {
+    log.level = lib.mkDefault (
+      if
+        builtins.elem config.appEnv [
+          "production"
+          "staging"
+        ]
+      then
+        "warning"
+      else
+        "debug"
+    );
     inertiaSsr.enable = lib.mkDefault true;
     scheduler.enable = lib.mkDefault true;
     queue.enable = lib.mkDefault true;

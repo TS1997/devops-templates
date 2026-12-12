@@ -64,11 +64,6 @@ let
 
   lookups = {
     inherit (cfg.logs) url fileFormats;
-    routinePolicies = lib.listToAttrs (
-      map (app: lib.nameValuePair app.name app.framework) (
-        lib.filter (app: !(lib.elem app.name cfg.logs.keepRoutineInfo)) apps
-      )
-    );
     vhosts = lib.listToAttrs (vhostEntries (app: app.name));
     apdex = lib.listToAttrs (vhostEntries (app: app.apdex.threshold));
     databases = lib.listToAttrs (

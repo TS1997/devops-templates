@@ -1,0 +1,37 @@
+{{/* Notification text shared by Slack and Discord. @domain@ is Grafana's domain, substituted at build time. */}}
+
+{{ define "ts1997.link" -}}
+{{ if and .server .application -}}
+https://@domain@/d/ts1997-application/application?var-server={{ .server | urlquery }}&var-application={{ .application | urlquery }}
+{{- else if .server -}}
+https://@domain@/d/ts1997-server/server?var-server={{ .server | urlquery }}
+{{- else -}}
+https://@domain@/d/ts1997-overview/fleet-overview
+{{- end }}
+{{- end }}
+
+{{ define "ts1997.title" -}}
+[{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}]
+{{- if .CommonLabels.severity }} {{ .CommonLabels.severity }}{{ end }}
+{{- if .CommonLabels.alertname }} {{ .CommonLabels.alertname }}{{ else }} {{ len .Alerts }} alerts{{ end }}
+{{- if .CommonLabels.server }} on {{ .CommonLabels.server }}{{ end }}
+{{- if .CommonLabels.application }} / {{ .CommonLabels.application }}{{ end }}
+{{- end }}
+
+{{ define "ts1997.alert" -}}
+{{ .Status | toUpper }} [{{ or .Labels.severity "no severity" }}] {{ .Labels.alertname }}
+{{- if .Labels.server }} on {{ .Labels.server }}{{ end }}
+{{- if .Labels.application }} / {{ .Labels.application }}{{ end }}
+{{ with .Annotations.summary }}{{ . }}
+{{ end }}{{ template "ts1997.link" .Labels }}
+{{- end }}
+
+{{/* At most 10 alerts, to stay within the providers' message limits. */}}
+{{ define "ts1997.text" -}}
+{{ range $index, $alert := .Alerts }}{{ if lt $index 10 }}{{ if $index }}
+
+{{ end }}{{ template "ts1997.alert" $alert }}{{ end }}{{ end }}
+{{- if gt (len .Alerts) 10 }}
+
+10 of {{ len .Alerts }} alerts shown: https://@domain@/d/ts1997-overview/fleet-overview{{ end }}
+{{- end }}

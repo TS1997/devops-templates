@@ -1,0 +1,38 @@
+# The shared default alert rules, registered once. Deployments override them per field through
+# `services.ts1997.monitoring.alerting.rules`.
+{ config, lib, ... }:
+let
+  monitoring = config.services.ts1997.monitoring;
+
+  context = {
+    anyHostExports =
+      job: lib.any (host: host.exporters ? ${job}) (lib.attrValues monitoring.server.hosts);
+  };
+
+  families = map (file: import file context) [
+    ./node.nix
+    ./meta.nix
+  ];
+
+  # Every leaf a default, so overriding one field or label keeps the others.
+  asDefault =
+    group: rule:
+    lib.mapAttrs (_: lib.mkDefault) (
+      removeAttrs rule [
+        "labels"
+        "annotations"
+      ]
+      // {
+        inherit group;
+      }
+    )
+    // {
+      labels = lib.mapAttrs (_: lib.mkDefault) (rule.labels or { });
+      annotations = lib.mapAttrs (_: lib.mkDefault) (rule.annotations or { });
+    };
+in
+{
+  config.services.ts1997.monitoring.alerting.rules = lib.mkIf (
+    monitoring.server.enable && monitoring.alerting.enable
+  ) (lib.mkMerge (map (family: lib.mapAttrs (_: asDefault family.name) family.rules) families));
+}

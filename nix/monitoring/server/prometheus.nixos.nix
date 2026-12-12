@@ -6,6 +6,7 @@
 }:
 let
   cfg = config.services.ts1997.monitoring.server;
+  alerting = config.services.ts1997.monitoring.alerting;
   hostName = config.networking.hostName;
 
   exporterNames = lib.unique (
@@ -93,15 +94,70 @@ let
       grafana = config.services.grafana.settings.server.http_port;
       blackbox-exporter = config.services.prometheus.exporters.blackbox.port;
     }
-    ++ [ (metaScrapeConfig "alertmanager" config.services.prometheus.alertmanager.port) ]
+    ++ lib.optional alerting.enable (
+      metaScrapeConfig "alertmanager" config.services.prometheus.alertmanager.port
+    )
     ++ lib.optional cfg.logs.enable (
       metaScrapeConfig "loki" config.services.loki.configuration.server.http_listen_port
     );
 
   rulesFile = name: groups: (pkgs.formats.yaml { }).generate "${name}.yml" { inherit groups; };
+
+  enabledRules = lib.filterAttrs (_: rule: rule.enable) alerting.rules;
+
+  renderRule =
+    name: rule:
+    lib.filterAttrs (_: value: value != null && value != { }) {
+      alert = name;
+      inherit (rule)
+        expr
+        for
+        labels
+        annotations
+        ;
+      keep_firing_for = rule.keepFiringFor;
+    };
+
+  # Sorted by group and alert name, so the output doesn't depend on definition order.
+  alertGroups = map (group: {
+    name = group;
+    rules = lib.mapAttrsToList renderRule (lib.filterAttrs (_: rule: rule.group == group) enabledRules);
+  }) (lib.sort lib.lessThan (lib.unique (lib.mapAttrsToList (_: rule: rule.group) enabledRules)));
+
+  severities = [
+    "info"
+    "warning"
+    "critical"
+  ];
+
+  ruleAssertions = lib.concatLists (
+    lib.mapAttrsToList (
+      name: rule:
+      let
+        severity = rule.labels.severity or "";
+      in
+      [
+        {
+          assertion = rule.expr != null && builtins.match "[[:space:]]*" rule.expr == null;
+          message = "services.ts1997.monitoring.alerting.rules.${name} is enabled but has no `expr`; a new rule must be complete.";
+        }
+        {
+          assertion =
+            lib.elem severity severities
+            # Templated per series; covered by promtool rule tests.
+            || lib.hasInfix "{{" severity;
+          message = "services.ts1997.monitoring.alerting.rules.${name}.labels.severity must be one of ${lib.concatStringsSep ", " severities}, not \"${severity}\".";
+        }
+      ]
+    ) enabledRules
+  );
 in
 {
+  imports = [ ./rules/default.nix ];
+
   config = lib.mkIf cfg.enable {
+    assertions = lib.optionals alerting.enable ruleAssertions;
+
     services.prometheus = {
       enable = true;
       listenAddress = "127.0.0.1";
@@ -115,11 +171,8 @@ in
 
       ruleFiles = [
         (rulesFile "recording-rules" [ (import ./rules/recording.nix) ])
-        (rulesFile "alerts" [
-          (import ./rules/node.nix)
-          (import ./rules/meta.nix)
-        ])
-      ];
+      ]
+      ++ lib.optional (alerting.enable && alertGroups != [ ]) (rulesFile "alerts" alertGroups);
     };
   };
 }

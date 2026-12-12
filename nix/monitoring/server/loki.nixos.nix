@@ -67,22 +67,35 @@ in
     };
 
     # The hosts' Alloy agents push through nginx (TLS, basic auth); everything else stays local.
+    # Without the file nginx refuses pushes but keeps serving Grafana.
     systemd.services.ts1997-loki-htpasswd = {
       description = "Password file for Loki pushes";
-      requiredBy = [ "nginx.service" ];
+      wantedBy = [ "nginx.service" ];
       before = [ "nginx.service" ];
       serviceConfig = {
         Type = "oneshot";
-        RemainAfterExit = true;
         RuntimeDirectory = "ts1997-loki";
         RuntimeDirectoryPreserve = true;
         LoadCredential = [ "password:${cfg.logs.passwordFile}" ];
+        UMask = "0077";
       };
+      # nginx reads the file per request, so replacing it takes effect without a reload.
       script = ''
         hash=$(${lib.getExe pkgs.openssl} passwd -6 -stdin < "$CREDENTIALS_DIRECTORY/password")
-        install -m 0640 -g ${config.services.nginx.group} /dev/null ${htpasswd}
-        echo "alloy:$hash" > ${htpasswd}
+        tmp=$(mktemp ${htpasswd}.XXXXXX)
+        echo "alloy:$hash" > "$tmp"
+        chgrp ${config.services.nginx.group} "$tmp"
+        chmod 0640 "$tmp"
+        mv "$tmp" ${htpasswd}
       '';
+    };
+
+    systemd.timers.ts1997-loki-htpasswd = {
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        OnBootSec = "1min";
+        OnUnitActiveSec = "5min";
+      };
     };
 
     services.nginx.virtualHosts.${cfg.domain}.locations."= /loki/api/v1/push" = {

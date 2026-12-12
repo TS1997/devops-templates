@@ -15,6 +15,39 @@ let
 
   hostsWith = exporter: lib.filterAttrs (_: host: host.exporters ? ${exporter}) cfg.hosts;
 
+  # Prometheus has one scrape config per job, so these must be the same on every host.
+  policyConflicts = lib.concatMap (
+    exporter:
+    let
+      hosts = hostsWith exporter;
+      values = field: lib.mapAttrsToList (_: host: host.exporters.${exporter}.${field}) hosts;
+      describe =
+        field:
+        "job ${exporter}: `${field}` differs between ${lib.concatStringsSep ", " (lib.attrNames hosts)}.";
+    in
+    map describe (
+      lib.filter (field: lib.length (lib.unique (values field)) > 1) [
+        "params"
+        "interval"
+        "metricRelabelConfigs"
+      ]
+    )
+  ) exporterNames;
+
+  # Slice names escape "-" as "\x2d" (util.appSlice) and a replacement decodes one; repeat for the longest name.
+  sliceDecoder =
+    let
+      hyphens = lib.concatMap (
+        host: map (app: lib.length (lib.splitString "-" app.name) - 1) host.applications
+      ) (lib.attrValues cfg.hosts);
+    in
+    lib.genList (_: {
+      source_labels = [ "application" ];
+      regex = "(.*)\\\\x2d(.*)";
+      replacement = "$1-$2";
+      target_label = "application";
+    }) (lib.foldl' lib.max 4 hyphens);
+
   # Multi-target exporters get `?target=` from the target address and are scraped on
   # the exporter address, carried in a temporary label.
   multiTargetRelabelConfigs = [
@@ -69,7 +102,8 @@ let
         ) hosts
       );
       relabel_configs = lib.optionals (lib.any (job: job.targets != [ ]) jobs) multiTargetRelabelConfigs;
-      metric_relabel_configs = lib.unique (lib.concatMap (job: job.metricRelabelConfigs) jobs);
+      metric_relabel_configs =
+        first.metricRelabelConfigs ++ lib.optionals (exporter == "cadvisor") sliceDecoder;
     }
     // lib.optionalAttrs (first.params != { }) { inherit (first) params; }
     // lib.optionalAttrs (first.interval != null) { scrape_interval = first.interval; };
@@ -175,14 +209,25 @@ in
   config = lib.mkIf cfg.enable {
     assertions =
       lib.optionals alerting.enable ruleAssertions
+      ++ [
+        {
+          assertion = policyConflicts == [ ];
+          message = "services.ts1997.monitoring.server.hosts: ${lib.concatStringsSep " " policyConflicts}";
+        }
+      ]
       ++ lib.optional (alerting.enable && alerting.requireDelivery) {
         assertion = selfCoverage == null;
         message = "services.ts1997.monitoring.alerting.requireDelivery needs the monitoring server itself monitored: ${toString selfCoverage}";
       };
 
-    warnings = lib.optional (
-      selfCoverage != null && !(alerting.enable && alerting.requireDelivery)
-    ) "services.ts1997.monitoring.server: ${selfCoverage}";
+    warnings =
+      lib.optional (
+        selfCoverage != null && !(alerting.enable && alerting.requireDelivery)
+      ) "services.ts1997.monitoring.server: ${selfCoverage}"
+      ++ lib.mapAttrsToList (
+        name: _:
+        "services.ts1997.monitoring.server.hosts.${name} has no scrape jobs; is its node role enabled?"
+      ) (lib.filterAttrs (_: host: host.exporters == { }) cfg.hosts);
 
     services.prometheus = {
       enable = true;

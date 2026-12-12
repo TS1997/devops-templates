@@ -54,15 +54,6 @@ in
             regex = "/ts1997\\.slice/[^/]+/(.+)";
             target_label = "name";
           }
-        ]
-        # Slice names escape "-" as "\x2d" (util.appSlice); relabeling can only replace one at a time.
-        ++ lib.genList (_: {
-          source_labels = [ "application" ];
-          regex = "(.*)\\\\x2d(.*)";
-          replacement = "$1-$2";
-          target_label = "application";
-        }) 4
-        ++ [
           {
             regex = "id|image";
             action = "labeldrop";

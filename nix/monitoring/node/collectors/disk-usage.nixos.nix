@@ -58,17 +58,24 @@ let
   '';
 
   script = pkgs.writeShellScript "ts1997-disk-usage" ''
-    set -euo pipefail
+    set -uo pipefail
     tmp=$(mktemp -p ${cfg.textfileDirectory} .disk-usage.XXXXXX)
     trap 'rm -f "$tmp"' EXIT
+    status_lines=()
+    complete=1
 
-    # Files can disappear while du runs; report what it could read.
+    # Only complete scans are published; files vanishing mid-scan (deploys) make it partial.
     measure() {
-      local app=$1 dir=$2 inodes
-      [ -d "$dir" ] || return 0
-      inodes=$(du -sx --inodes "$dir" 2>/dev/null | cut -f1 || true)
-      { du -x --block-size=1 --max-depth=6 "$dir" 2>/dev/null || true; } \
-        | awk -v app="$app" -v root="$dir" -v inodes="$inodes" -f ${directories}
+      local app=$1 dir=$2 inodes sizes status=ok
+      if [[ ! -d $dir ]]; then
+        status=missing
+      elif inodes=$(du -sx --inodes "$dir" 2>/dev/null) && sizes=$(du -x --block-size=1 --max-depth=6 "$dir" 2>/dev/null); then
+        awk -v app="$app" -v root="$dir" -v inodes="''${inodes%%$'\t'*}" -f ${directories} <<<"$sizes"
+      else
+        status=partial
+      fi
+      [[ $status == ok ]] || complete=0
+      status_lines+=("ts1997_application_disk_scan_status{application=\"$app\",status=\"$status\"} 1")
     }
 
     {
@@ -81,9 +88,16 @@ let
       ${lib.concatMapStrings (app: ''
         measure ${lib.escapeShellArg app.name} ${lib.escapeShellArg app.directory}
       '') apps}
-      echo "# HELP ts1997_disk_usage_last_success_timestamp_seconds When the application disk usage was last measured."
-      echo "# TYPE ts1997_disk_usage_last_success_timestamp_seconds gauge"
-      echo "ts1997_disk_usage_last_success_timestamp_seconds $(date +%s)"
+      echo "# HELP ts1997_application_disk_scan_status Whether the application directory was scanned completely (ok, partial or missing)."
+      echo "# TYPE ts1997_application_disk_scan_status gauge"
+      printf '%s\n' "''${status_lines[@]}"
+      last_success=$(date +%s)
+      ((complete)) || last_success=$(sed -n 's/^ts1997_disk_usage_last_success_timestamp_seconds //p' ${file} 2>/dev/null)
+      if [[ -n $last_success ]]; then
+        echo "# HELP ts1997_disk_usage_last_success_timestamp_seconds When all application directories were last scanned completely."
+        echo "# TYPE ts1997_disk_usage_last_success_timestamp_seconds gauge"
+        echo "ts1997_disk_usage_last_success_timestamp_seconds $last_success"
+      fi
     } > "$tmp"
     chmod 0644 "$tmp"
     mv "$tmp" ${file}

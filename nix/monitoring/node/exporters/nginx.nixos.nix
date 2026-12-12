@@ -92,32 +92,11 @@ in
         nginx.port = config.services.prometheus.exporters.nginx.port;
         nginxlog = {
           port = nginxlogPort;
-          # The summaries duplicate the histograms.
           metricRelabelConfigs = [
             {
               source_labels = [ "__name__" ];
               regex = "nginx_vhost_http_(response_time_seconds|upstream_.*|request_size_bytes)";
               action = "drop";
-            }
-            # Scanners send arbitrary methods; keep the label bounded.
-            {
-              source_labels = [ "method" ];
-              regex = "GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS";
-              target_label = "__tmp_known_method";
-              replacement = "1";
-            }
-            {
-              source_labels = [
-                "__tmp_known_method"
-                "method"
-              ];
-              regex = ";.+";
-              target_label = "method";
-              replacement = "other";
-            }
-            {
-              regex = "__tmp_known_method";
-              action = "labeldrop";
             }
           ];
         };

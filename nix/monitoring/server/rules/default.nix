@@ -3,15 +3,17 @@
 { config, lib, ... }:
 let
   monitoring = config.services.ts1997.monitoring;
+  hosts = lib.attrValues monitoring.server.hosts;
 
   context = {
-    anyHostExports =
-      job: lib.any (host: host.exporters ? ${job}) (lib.attrValues monitoring.server.hosts);
+    anyHostExports = job: lib.any (host: host.exporters ? ${job}) hosts;
+    anyProbedApplication = lib.any (host: lib.any (app: app.probe.url != "") host.applications) hosts;
   };
 
   families = map (file: import file context) [
     ./node.nix
     ./meta.nix
+    ./probes.nix
   ];
 
   # Every leaf a default, so overriding one field or label keeps the others.

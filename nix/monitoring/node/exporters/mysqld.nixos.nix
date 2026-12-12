@@ -7,7 +7,7 @@
 let
   cfg = config.services.ts1997.monitoring.node;
   enabled = cfg.enable && cfg.exporters.mysqld.enable;
-  inherit (config.services.prometheus.exporters.mysqld) port;
+  inherit (config.services.prometheus.exporters.mysqld) port user;
 
   # mysqld_exporter's default collectors.
   defaultCollectors = [
@@ -27,18 +27,28 @@ in
     }
 
     (lib.mkIf enabled {
-      # Runs as the mysql user, which has socket authentication on both MySQL and MariaDB.
+      # Socket authentication maps the exporter's system user to the database user of the same name.
       services.prometheus.exporters.mysqld = {
         enable = true;
-        runAsLocalSuperUser = true;
         configFile = pkgs.writeText "mysqld-exporter.cnf" ''
           [client]
-          user=${config.services.mysql.user}
+          user=${user}
           socket=/run/mysqld/mysqld.sock
         '';
         extraFlags = [ "--collect.info_schema.tables" ];
       };
 
+      services.mysql.ensureUsers = [
+        {
+          name = user;
+          # REFERENCES makes every table visible to info_schema.tables without granting row reads.
+          ensurePermissions."*.*" =
+            if lib.getName config.services.mysql.package == lib.getName pkgs.mariadb then
+              "PROCESS, SLAVE MONITOR, REFERENCES"
+            else
+              "PROCESS, REPLICATION CLIENT, REFERENCES";
+        }
+      ];
     })
 
     # Table sizes are slow to query on servers with many tables, so they get their own job.

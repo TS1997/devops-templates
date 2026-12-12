@@ -131,8 +131,22 @@ loki.process "journal" {
 		}
 	}
 
+	// nginx logs errors to stderr (logError); attribute them by server name, without query strings.
+	stage.match {
+		selector = "{component=\"nginx\"}"
+
+		stage.regex {
+			expression = ", server: (?P<vhost>[^,]+)"
+		}
+
+		stage.replace {
+			expression = `\?([^\s"]+)`
+			replace    = "redacted"
+		}
+	}
+
 	stage.labels {
-		values = {application = "", component = "", database = ""}
+		values = {application = "", component = "", database = "", vhost = ""}
 	}
 
 	stage.template {

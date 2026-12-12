@@ -1,5 +1,7 @@
+// Polled: a NixOS switch only swaps the /etc/static symlink, which file watches miss.
 local.file "lookups" {
 	filename = "/etc/alloy/ts1997-lookups.json"
+	detector = "poll"
 }
 
 loki.process "applications" {

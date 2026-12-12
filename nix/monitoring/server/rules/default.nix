@@ -8,12 +8,15 @@ let
   context = {
     anyHostExports = job: lib.any (host: host.exporters ? ${job}) hosts;
     anyProbedApplication = lib.any (host: lib.any (app: app.probe.url != "") host.applications) hosts;
+    logsServer = monitoring.server.logs.enable;
   };
 
   families = map (file: import file context) [
     ./node.nix
     ./meta.nix
     ./probes.nix
+    ./logs.nix
+    ./backups.nix
   ];
 
   # Every leaf a default, so overriding one field or label keeps the others.

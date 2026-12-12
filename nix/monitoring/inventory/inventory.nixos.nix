@@ -24,7 +24,7 @@ let
 
   probe = host: http: {
     url = lib.optionalString (host != "" && http.enable) "https://${host}${http.path}";
-    inherit (http) validStatusCodes;
+    inherit (http) validStatusCodes certificateFromHost;
   };
 
   # The application's own services run in its slice (util.appSlice); shared services are matched

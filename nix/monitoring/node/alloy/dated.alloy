@@ -1,0 +1,16 @@
+local.file "dated_targets" {
+	filename = "/etc/alloy/ts1997-dated-targets.json"
+	detector = "poll"
+}
+
+// New dated files are read from their start; ignore_older_than keeps old archives out.
+loki.source.file "dated" {
+	targets       = encoding.from_json(local.file.dated_targets.content)
+	tail_from_end = false
+	forward_to    = [loki.process.files.receiver]
+
+	file_match {
+		enabled           = true
+		ignore_older_than = "24h"
+	}
+}

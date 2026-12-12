@@ -64,6 +64,12 @@ let
         default = cfg.pruneOpts;
         description = "Arguments to `restic forget --prune` run after each backup.";
       };
+
+      maxAgeHours = lib.mkOption {
+        type = lib.types.nullOr lib.types.ints.positive;
+        default = null;
+        description = "Alert when the last successful backup is older than this. Required for monitored jobs that don't run on the default daily schedule (26 hours).";
+      };
     };
   };
 in
@@ -120,6 +126,12 @@ in
         type = lib.types.listOf lib.types.str;
         default = [ "--read-data-subset=5%" ];
         description = "Arguments to `restic check`. The default also downloads and verifies a random 5 % of the data.";
+      };
+
+      maxAgeHours = lib.mkOption {
+        type = lib.types.nullOr lib.types.ints.positive;
+        default = null;
+        description = "Alert when the last successful check is older than this. Required when monitored and `check.timerConfig` isn't the weekly default (8 days).";
       };
     };
 

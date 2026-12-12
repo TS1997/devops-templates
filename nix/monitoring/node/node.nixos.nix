@@ -66,6 +66,7 @@ in
     ./exporters/redis.nixos.nix
     ./exporters/cadvisor.nixos.nix
     ./collectors/backups.nixos.nix
+    ./collectors/certificates.nixos.nix
     ./collectors/disk-usage.nixos.nix
     ./collectors/laravel-queues.nixos.nix
     ./logs.nixos.nix

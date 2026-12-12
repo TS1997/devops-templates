@@ -11,43 +11,59 @@ let
   threshold = cfg.logs.slowQueryThreshold;
   mysqlSlowLog = "${config.services.mysql.dataDir}/slow.log";
   apps = cfg.applications;
+  nginxErrorLog = lib.head (lib.splitString " " config.services.nginx.logError);
+
+  # laravel-2026-12-12.log: created with content between file syncs, so read from its start.
+  datedFiles = glob: "${dirOf glob}/*-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].log";
+  hasDatedFiles = path: lib.hasSuffix "/*.log" path;
+
+  appFileTargets = lib.concatMap (
+    app:
+    lib.mapAttrsToList (path: component: {
+      __path__ = path;
+      application = app.name;
+      inherit component;
+      log_format =
+        if component == "laravel" then
+          "laravel_auto"
+        else if component == "phpfpm" then
+          "php"
+        else
+          "plain";
+      source = "file";
+    }) app.logFiles
+  ) apps;
+
+  datedTargets = map (target: target // { __path__ = datedFiles target.__path__; }) (
+    lib.filter (target: hasDatedFiles target.__path__) appFileTargets
+  );
 
   # The log files Alloy reads, with their labels for source-specific parsing.
   targets =
-    lib.concatMap (
-      app:
-      lib.mapAttrsToList (path: component: {
-        __path__ = path;
-        application = app.name;
-        inherit component;
-        log_format =
-          if component == "laravel" then
-            "laravel_auto"
-          else if component == "phpfpm" then
-            "php"
-          else
-            "plain";
-        source = "file";
-      }) app.logFiles
-    ) apps
+    map (
+      target:
+      target
+      // lib.optionalAttrs (hasDatedFiles target.__path__) {
+        __path_exclude__ = datedFiles target.__path__;
+      }
+    ) appFileTargets
     ++ map (file: {
       __path__ = file.path;
       inherit (file) application component;
       log_format = file.format;
       source = "file";
     }) cfg.logs.extraFiles
-    ++ lib.optionals config.services.nginx.enable [
-      {
-        __path__ = "/var/log/nginx/access.log";
-        component = "nginx";
-        source = "access";
-      }
-      {
-        __path__ = "/var/log/nginx/error.log";
-        component = "nginx";
-        source = "error";
-      }
-    ]
+    ++ lib.optional config.services.nginx.enable {
+      __path__ = "/var/log/nginx/access.log";
+      component = "nginx";
+      source = "access";
+    }
+    # The default (stderr) goes to the journal instead.
+    ++ lib.optional (config.services.nginx.enable && lib.hasPrefix "/" nginxErrorLog) {
+      __path__ = nginxErrorLog;
+      component = "nginx";
+      source = "error";
+    }
     ++ lib.optional (config.services.mysql.enable && threshold != null) {
       __path__ = mysqlSlowLog;
       component = "mysql";
@@ -97,8 +113,10 @@ in
       environment.etc = {
         "alloy/ts1997-journal.alloy".source = "${alloyConfig}/journal.alloy";
         "alloy/ts1997-files.alloy".source = "${alloyConfig}/files.alloy";
+        "alloy/ts1997-dated.alloy".source = "${alloyConfig}/dated.alloy";
         "alloy/ts1997-pipeline.alloy".source = "${alloyConfig}/pipeline.alloy";
         "alloy/ts1997-targets.json".text = builtins.toJSON targets;
+        "alloy/ts1997-dated-targets.json".text = builtins.toJSON datedTargets;
         "alloy/ts1997-lookups.json".text = builtins.toJSON lookups;
       };
 

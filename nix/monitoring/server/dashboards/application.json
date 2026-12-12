@@ -37,7 +37,7 @@
         "spec": {
           "id": 1,
           "title": "HTTPS probe",
-          "description": "Latest external probe. No sample means reachability is unknown.",
+          "description": "Latest HTTPS check result; with several checked URLs, Down if any of them fails. Unknown means no result: the check is disabled or returned nothing.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -54,7 +54,7 @@
                         "name": "${datasource}"
                       },
                       "spec": {
-                        "expr": "max(probe_success{server=\"$server\", application=\"$application\"})",
+                        "expr": "min(probe_success{server=\"$server\", application=\"$application\"})",
                         "instant": true
                       }
                     },
@@ -116,8 +116,8 @@
         "kind": "Panel",
         "spec": {
           "id": 2,
-          "title": "Availability",
-          "description": "Share of successful checks in the selected time range.",
+          "title": "Observed availability",
+          "description": "Success: share of successful HTTPS checks among the results that arrived in the selected range. Coverage: share of the expected results (one per minute per checked URL) that arrived; gaps are unknown, not up. No value: not checked.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -135,10 +135,31 @@
                       },
                       "spec": {
                         "expr": "100 * avg(avg_over_time(probe_success{server=\"$server\", application=\"$application\"}[$__range]))",
-                        "instant": true
+                        "instant": true,
+                        "legendFormat": "Success"
                       }
                     },
                     "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "clamp_max(100 * avg(count_over_time(probe_success{server=\"$server\", application=\"$application\"}[$__range])) / ($__range_s / 60), 100)",
+                        "instant": true,
+                        "legendFormat": "Coverage"
+                      }
+                    },
+                    "refId": "B",
                     "hidden": false
                   }
                 }
@@ -159,12 +180,13 @@
                 "reduceOptions": {
                   "calcs": ["lastNotNull"]
                 },
-                "textMode": "value"
+                "textMode": "value_and_name"
               },
               "fieldConfig": {
                 "defaults": {
                   "unit": "percent",
                   "decimals": 2,
+                  "noValue": "Not checked",
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
@@ -186,7 +208,32 @@
                     "mode": "thresholds"
                   }
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Coverage"
+                    },
+                    "properties": [
+                      {
+                        "id": "thresholds",
+                        "value": {
+                          "mode": "absolute",
+                          "steps": [
+                            {
+                              "value": null,
+                              "color": "orange"
+                            },
+                            {
+                              "value": 95,
+                              "color": "text"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             }
           }
@@ -266,9 +313,15 @@
         "kind": "Panel",
         "spec": {
           "id": 5,
-          "title": "Certificate expires in",
-          "description": "Shown only when the served certificate expires within 21 days: ACME renews 30 days before expiry, so renewal has been failing for over a week (see failed acme-* units on the Server dashboard).",
-          "links": [],
+          "title": "Certificate auto-renews in",
+          "description": "Time until this host's ACME renews the certificate the HTTPS check sees: a third of its lifetime before expiry (half for short-lived certificates, or validMinDays when set). \"Renewal due\" during the 4-day grace for the daily timer's jitter; red \"renewal overdue\" once CertificateRenewalOverdue fires, so look for failed acme-* units on the Server dashboard. A certificate served by a CDN or proxy has no known schedule and shows its expiry instead.",
+          "links": [
+            {
+              "title": "Failed services on this server",
+              "url": "/d/ts1997-server/server?var-server=${server}&${__url_time_range}",
+              "targetBlank": false
+            }
+          ],
           "data": {
             "kind": "QueryGroup",
             "spec": {
@@ -284,11 +337,30 @@
                         "name": "${datasource}"
                       },
                       "spec": {
-                        "expr": "(min(probe_ssl_earliest_cert_expiry{server=\"$server\", application=\"$application\"}) - time()) < 21 * 86400",
+                        "expr": "label_replace(min(application:tls_renewal_due:timestamp_seconds{server=\"$server\", application=\"$application\"}) - time(), \"state\", \"Auto-renews in\", \"\", \"\")",
                         "instant": true
                       }
                     },
                     "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "label_replace((min(probe_ssl_earliest_cert_expiry{server=\"$server\", application=\"$application\"}) - time()) unless on () count(application:tls_renewal_due:timestamp_seconds{server=\"$server\", application=\"$application\"}), \"state\", \"Expires in (renewal not watched)\", \"\", \"\")",
+                        "instant": true
+                      }
+                    },
+                    "refId": "B",
                     "hidden": false
                   }
                 }
@@ -309,26 +381,45 @@
                 "reduceOptions": {
                   "calcs": ["lastNotNull"]
                 },
-                "textMode": "value"
+                "textMode": "value_and_name"
               },
               "fieldConfig": {
                 "defaults": {
+                  "displayName": "${__field.labels.state}",
                   "unit": "dtdurations",
                   "decimals": 0,
+                  "mappings": [
+                    {
+                      "type": "range",
+                      "options": {
+                        "from": -345600,
+                        "to": 0,
+                        "result": {
+                          "text": "renewal due",
+                          "color": "orange",
+                          "index": 0
+                        }
+                      }
+                    },
+                    {
+                      "type": "range",
+                      "options": {
+                        "from": -100000000000,
+                        "to": -345600,
+                        "result": {
+                          "text": "renewal overdue",
+                          "color": "red",
+                          "index": 1
+                        }
+                      }
+                    }
+                  ],
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
                         "value": null,
-                        "color": "red"
-                      },
-                      {
-                        "value": 604800,
-                        "color": "orange"
-                      },
-                      {
-                        "value": 1814400,
-                        "color": "green"
+                        "color": "text"
                       }
                     ]
                   },
@@ -336,7 +427,40 @@
                     "mode": "thresholds"
                   }
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byFrameRefID",
+                      "options": "B"
+                    },
+                    "properties": [
+                      {
+                        "id": "mappings",
+                        "value": []
+                      },
+                      {
+                        "id": "thresholds",
+                        "value": {
+                          "mode": "absolute",
+                          "steps": [
+                            {
+                              "value": null,
+                              "color": "red"
+                            },
+                            {
+                              "value": 604800,
+                              "color": "orange"
+                            },
+                            {
+                              "value": 1814400,
+                              "color": "text"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             }
           }
@@ -1051,7 +1175,7 @@
                         "name": "${datasource}"
                       },
                       "spec": {
-                        "expr": "max(probe_success{server=\"$server\", application=\"$application\"})",
+                        "expr": "min(probe_success{server=\"$server\", application=\"$application\"})",
                         "legendFormat": "HTTPS check"
                       }
                     },
@@ -3635,7 +3759,7 @@
         "spec": {
           "id": 604,
           "title": "Measured",
-          "description": "Time since the disk usage was last measured (every 6 hours).",
+          "description": "Last complete: time since every application directory on the server was last scanned completely (every 6 hours). This app: whether its directory was scanned completely in the latest run; partial or missing figures above are older or absent.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3654,10 +3778,32 @@
                       "spec": {
                         "expr": "time() - max(ts1997_disk_usage_last_success_timestamp_seconds{server=\"$server\"})",
                         "instant": true,
-                        "range": false
+                        "range": false,
+                        "legendFormat": "Last complete"
                       }
                     },
                     "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "max(ts1997_application_disk_scan_status{server=\"$server\", application=\"$application\", status=\"missing\"}) * 2 or max(ts1997_application_disk_scan_status{server=\"$server\", application=\"$application\", status=\"partial\"}) or max(ts1997_application_disk_scan_status{server=\"$server\", application=\"$application\", status=\"ok\"}) * 0",
+                        "instant": true,
+                        "range": false,
+                        "legendFormat": "This app"
+                      }
+                    },
+                    "refId": "B",
                     "hidden": false
                   }
                 }
@@ -3675,7 +3821,7 @@
                 "colorMode": "value",
                 "graphMode": "none",
                 "justifyMode": "center",
-                "textMode": "value",
+                "textMode": "value_and_name",
                 "reduceOptions": {
                   "calcs": ["lastNotNull"]
                 }
@@ -3701,7 +3847,45 @@
                   },
                   "unit": "dtdurations"
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byFrameRefID",
+                      "options": "B"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "none"
+                      },
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "type": "value",
+                            "options": {
+                              "0": {
+                                "text": "Complete",
+                                "color": "text",
+                                "index": 0
+                              },
+                              "1": {
+                                "text": "Partial",
+                                "color": "orange",
+                                "index": 1
+                              },
+                              "2": {
+                                "text": "Missing",
+                                "color": "red",
+                                "index": 2
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               }
             }
           }
@@ -3830,7 +4014,7 @@
         "spec": {
           "id": 702,
           "title": "Pending",
-          "description": "Jobs waiting for a worker.",
+          "description": "Jobs waiting for a worker. Read: whether the latest queue read succeeded; after a failed read the count is not current.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3849,10 +4033,32 @@
                       "spec": {
                         "expr": "sum(ts1997_queue_jobs{server=\"$server\", application=\"$application\", state=\"pending\"})",
                         "instant": true,
-                        "range": false
+                        "range": false,
+                        "legendFormat": "Pending"
                       }
                     },
                     "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "expr": "max(ts1997_queue_collection_status{server=\"$server\", application=\"$application\", status=\"failed\"}) * 2 or max(ts1997_queue_collection_status{server=\"$server\", application=\"$application\", status=\"unsupported\"}) or max(ts1997_queue_collection_status{server=\"$server\", application=\"$application\", status=\"ok\"}) * 0",
+                        "instant": true,
+                        "range": false,
+                        "legendFormat": "Read"
+                      }
+                    },
+                    "refId": "B",
                     "hidden": false
                   }
                 }
@@ -3870,7 +4076,7 @@
                 "colorMode": "value",
                 "graphMode": "none",
                 "justifyMode": "center",
-                "textMode": "value",
+                "textMode": "value_and_name",
                 "reduceOptions": {
                   "calcs": ["lastNotNull"]
                 }
@@ -3900,7 +4106,41 @@
                   },
                   "noValue": "–"
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byFrameRefID",
+                      "options": "B"
+                    },
+                    "properties": [
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "type": "value",
+                            "options": {
+                              "0": {
+                                "text": "OK",
+                                "color": "text",
+                                "index": 0
+                              },
+                              "1": {
+                                "text": "Unsupported",
+                                "color": "text",
+                                "index": 1
+                              },
+                              "2": {
+                                "text": "Failed",
+                                "color": "red",
+                                "index": 2
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               }
             }
           }

@@ -4,6 +4,23 @@ let
   diskUsedPercent = "100 * (1 - node_filesystem_avail_bytes{${realFilesystems}} / node_filesystem_size_bytes{${realFilesystems}})";
   # The rules on node_exporter series.
   nodeExporter = anyHostExports "node";
+  # acme-* fail first when a renewal does; then the template's collectors and the daemons sites need.
+  failedUnits = builtins.concatStringsSep "|" [
+    "acme-.+"
+    "ts1997-.+"
+    "restic-(backups|check)-.+"
+    "nginx"
+    "phpfpm-.+"
+    "mysql"
+    "postgresql(-setup)?"
+    "redis-.+"
+    "laravel-.+"
+    "alloy"
+    "prometheus.*"
+    "alertmanager"
+    "grafana"
+    "loki"
+  ];
 in
 {
   name = "node";
@@ -55,6 +72,17 @@ in
       for = "30m";
       labels.severity = "warning";
       annotations.summary = "{{ $labels.mountpoint }} on {{ $labels.server }} is predicted to be full within 24 hours.";
+    };
+    UnitFailed = {
+      enable = nodeExporter;
+      # Services worth acting on; backups the hosts expect are reported by the backup rules instead.
+      expr = ''
+        node_systemd_unit_state{state="failed", name=~"(${failedUnits})\\.service"} == 1
+        unless on (server, name) label_replace(ts1997_backup_expected_max_age_seconds{kind="run"}, "name", "restic-backups-$1.service", "backup", "(.+)")
+        unless on (server, name) label_replace(ts1997_backup_expected_max_age_seconds{kind="check"}, "name", "restic-check-$1.service", "backup", "(.+)")'';
+      for = "5m";
+      labels.severity = "warning";
+      annotations.summary = "{{ $labels.name }} on {{ $labels.server }} has failed; see journalctl -u {{ $labels.name }}.";
     };
   };
 }

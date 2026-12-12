@@ -1,5 +1,7 @@
+// Polled: a NixOS switch only swaps the /etc/static symlink, which file watches miss.
 local.file "targets" {
 	filename = "/etc/alloy/ts1997-targets.json"
+	detector = "poll"
 }
 
 local.file_match "files" {
@@ -88,6 +90,22 @@ loki.process "files" {
 			drop_counter_reason = "fast_successful_request"
 		}
 
+		// Query strings and referrers can carry tokens.
+		stage.replace {
+			expression = `\?([^\s"]+)`
+			replace    = "redacted"
+		}
+
+		// An unrecognized line may hold anything; ship only that it happened.
+		stage.template {
+			source   = "safe_line"
+			template = "{{ if .status }}{{ .Entry }}{{ else }}nginx access line in an unexpected format{{ end }}"
+		}
+
+		stage.output {
+			source = "safe_line"
+		}
+
 		stage.template {
 			source   = "level"
 			template = "{{ if .status }}{{ $s := atoi .status }}{{ if ge $s 500 }}error{{ else if ge $s 400 }}warn{{ else }}info{{ end }}{{ end }}"
@@ -103,6 +121,11 @@ loki.process "files" {
 
 		stage.regex {
 			expression = ", server: (?P<vhost>[^,]+)"
+		}
+
+		stage.replace {
+			expression = `\?([^\s"]+)`
+			replace    = "redacted"
 		}
 	}
 

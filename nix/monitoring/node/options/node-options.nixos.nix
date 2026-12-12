@@ -15,8 +15,21 @@ in
     allowFrom = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ ];
+      example = [
+        "203.0.113.10"
+        "2001:db8::10"
+      ];
+      description = "IPv4 or IPv6 addresses allowed to reach the exporter and Alloy ports, usually the monitoring server.";
+    };
+
+    probeFrom = lib.mkOption {
+      type = lib.types.nullOr (lib.types.listOf lib.types.str);
+      default = [ ];
       example = [ "203.0.113.10" ];
-      description = "IPv4 addresses allowed to scrape the exporters, usually the monitoring server.";
+      description = ''
+        Addresses whose requests skip basic auth on this host's sites, so the monitoring server's HTTP
+        checks see the real status code. Independent of `allowFrom`.
+      '';
     };
 
     extraApplications = lib.mkOption {

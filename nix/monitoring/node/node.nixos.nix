@@ -116,7 +116,7 @@ in
       ];
 
       # Probes from the monitoring server get past basic auth and see the real status code.
-      services.ts1997.nginx.basicAuthBypass = cfg.allowFrom;
+      services.ts1997.nginx.basicAuthBypass = cfg.probeFrom;
 
       services.prometheus.exporters.node = {
         enable = true;
@@ -141,7 +141,9 @@ in
       networking.firewall.extraCommands = lib.concatMapStrings (
         port:
         lib.concatMapStrings (ip: ''
-          iptables -A nixos-fw -p tcp -s ${ip} --dport ${toString port} -j nixos-fw-accept
+          ${
+            if lib.hasInfix ":" ip then "ip6tables" else "iptables"
+          } -A nixos-fw -p tcp -s ${ip} --dport ${toString port} -j nixos-fw-accept
         '') cfg.allowFrom
       ) ports;
     })

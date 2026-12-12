@@ -15,6 +15,16 @@
       description = "How long Prometheus keeps metrics.";
     };
 
+    retentionSize = lib.mkOption {
+      type = lib.types.nullOr (lib.types.strMatching "[0-9]+(B|KB|MB|GB|TB|PB|EB)");
+      default = null;
+      example = "40GB";
+      description = ''
+        Maximum size of Prometheus' blocks; the oldest are deleted first, so history can be shorter
+        than `retentionTime`. Not a filesystem quota: leave room for the WAL, compaction, Loki and the OS.
+      '';
+    };
+
     scrapeInterval = lib.mkOption {
       type = lib.types.str;
       default = "30s";

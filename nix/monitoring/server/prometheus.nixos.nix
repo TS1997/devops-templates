@@ -103,6 +103,23 @@ let
 
   rulesFile = name: groups: (pkgs.formats.yaml { }).generate "${name}.yml" { inherit groups; };
 
+  # The server's own disks and data mounts are only watched through its node role.
+  selfHost = cfg.hosts.${hostName} or null;
+  selfDuplicates = lib.attrNames (
+    lib.filterAttrs (
+      name: host: name != hostName && selfHost != null && host.address == selfHost.address
+    ) cfg.hosts
+  );
+  selfCoverage =
+    if !config.services.ts1997.monitoring.node.enable then
+      "its node role (services.ts1997.monitoring.node.enable) is disabled."
+    else if selfHost == null || !(selfHost.exporters ? node) then
+      "no `node` job for it in `hosts.${hostName}` (keys must match networking.hostName)."
+    else if selfDuplicates != [ ] then
+      "`hosts.${hostName}` and ${lib.concatStringsSep ", " selfDuplicates} scrape the same address."
+    else
+      null;
+
   enabledRules = lib.filterAttrs (_: rule: rule.enable) alerting.rules;
 
   renderRule =
@@ -156,12 +173,24 @@ in
   imports = [ ./rules/default.nix ];
 
   config = lib.mkIf cfg.enable {
-    assertions = lib.optionals alerting.enable ruleAssertions;
+    assertions =
+      lib.optionals alerting.enable ruleAssertions
+      ++ lib.optional (alerting.enable && alerting.requireDelivery) {
+        assertion = selfCoverage == null;
+        message = "services.ts1997.monitoring.alerting.requireDelivery needs the monitoring server itself monitored: ${toString selfCoverage}";
+      };
+
+    warnings = lib.optional (
+      selfCoverage != null && !(alerting.enable && alerting.requireDelivery)
+    ) "services.ts1997.monitoring.server: ${selfCoverage}";
 
     services.prometheus = {
       enable = true;
       listenAddress = "127.0.0.1";
       retentionTime = cfg.retentionTime;
+      extraFlags = lib.optional (
+        cfg.retentionSize != null
+      ) "--storage.tsdb.retention.size=${cfg.retentionSize}";
       globalConfig.scrape_interval = cfg.scrapeInterval;
 
       scrapeConfigs = lib.mkMerge [

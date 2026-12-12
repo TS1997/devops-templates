@@ -24,6 +24,16 @@ in
   config = lib.mkIf cfg.enable {
     services.grafana = {
       enable = true;
+      declarativePlugins =
+        with pkgs.grafanaPlugins;
+        [
+          prometheus
+          grafana-metricsdrilldown-app
+        ]
+        ++ lib.optionals cfg.logs.enable [
+          loki
+          grafana-lokiexplore-app
+        ];
       settings = {
         server = {
           http_addr = "127.0.0.1";
@@ -54,6 +64,7 @@ in
             url = "http://127.0.0.1:${toString config.services.prometheus.port}";
             isDefault = true;
             editable = false;
+            jsonData.timeInterval = cfg.scrapeInterval;
           }
         ];
         dashboards.settings.providers = [

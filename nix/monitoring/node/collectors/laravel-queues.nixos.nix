@@ -8,6 +8,7 @@ let
   cfg = config.services.ts1997.monitoring.node;
   file = "${cfg.textfileDirectory}/laravel-queues.prom";
 
+  # Enabled Laravel sites with queue monitoring.
   sites = lib.filterAttrs (
     _: site: site.enable && site.monitoring.enable && site.queue.enable
   ) config.services.ts1997.laravelSites;
@@ -33,6 +34,7 @@ let
       FROM jobs GROUP BY queue'';
   };
 
+  # SQL queries for counting jobs per queue and state, and for getting the age of the oldest pending job.
   sql =
     db: query:
     if db.driver == "mysql" then
@@ -40,8 +42,10 @@ let
     else
       ''runuser -u postgres -- psql --no-psqlrc -qAt -F "$(printf '\t')" -d ${lib.escapeShellArg db.name} -c ${lib.escapeShellArg query}'';
 
+  # Escape a string for use as a label in Prometheus metrics.
   escapeLabel = lib.replaceStrings [ "\\" "\"" "\n" ] [ "\\\\" "\\\"" "\\n" ];
 
+  # Measure the queue status for a given Laravel site.
   measure =
     name: site:
     let
@@ -179,13 +183,15 @@ in
   config = lib.mkIf (cfg.enable && sites != { }) {
     systemd.services.ts1997-laravel-queues = {
       description = "Measure Laravel queues for monitoring";
-      path = [
-        pkgs.coreutils
-        pkgs.util-linux
-        config.services.redis.package
-      ]
-      ++ lib.optional config.services.mysql.enable config.services.mysql.package
-      ++ lib.optional config.services.postgresql.enable config.services.postgresql.package;
+      path =
+        with pkgs;
+        [
+          coreutils
+          util-linux
+        ]
+        ++ lib.optional config.services.ts1997.redis.enable config.services.redis.package
+        ++ lib.optional config.services.mysql.enable config.services.mysql.package
+        ++ lib.optional config.services.postgresql.enable config.services.postgresql.package;
       serviceConfig = {
         Type = "oneshot";
         ExecStart = script;

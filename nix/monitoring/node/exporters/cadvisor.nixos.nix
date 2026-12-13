@@ -10,8 +10,6 @@ let
 in
 {
   config = lib.mkMerge [
-    { services.ts1997.monitoring.node.exporters.cadvisor.enable = lib.mkDefault true; }
-
     (lib.mkIf enabled {
       # CPU, memory, I/O and processes of the per-app slices (see util.appSlice) and their services.
       services.cadvisor = {
@@ -26,9 +24,7 @@ in
           "--store_container_labels=false"
         ];
       };
-
     })
-
     {
       services.ts1997.monitoring.node.scrapeJobs.cadvisor = lib.mkIf enabled {
         inherit port;

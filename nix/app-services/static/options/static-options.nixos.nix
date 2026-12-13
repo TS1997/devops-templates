@@ -69,6 +69,12 @@
       description = "Whether to force the www prefix for this virtual host.";
     };
 
+    appUrl = lib.mkOption {
+      type = lib.types.str;
+      readOnly = true;
+      description = "The site URL.";
+    };
+
     basicAuthFile = lib.mkOption {
       type = lib.types.nullOr lib.types.path;
       default = null;
@@ -87,6 +93,12 @@
   };
 
   config = {
+    appUrl =
+      if (config.forceWWW && !(lib.hasPrefix "www." config.domain)) then
+        "https://www.${config.domain}"
+      else
+        "https://${config.domain}";
+
     currentDir = if config.releases.enable then "${config.workingDir}/current" else config.workingDir;
     sharedDir = if config.releases.enable then "${config.workingDir}/shared" else config.workingDir;
   };

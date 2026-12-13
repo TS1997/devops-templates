@@ -10,11 +10,6 @@ let
 in
 {
   config = lib.mkMerge [
-    {
-      services.ts1997.monitoring.node.exporters.postgres.enable =
-        lib.mkDefault config.services.postgresql.enable;
-    }
-
     (lib.mkIf enabled {
       # Peer authentication maps the exporter's system user to the role of the same name.
       services.prometheus.exporters.postgres = {
@@ -30,9 +25,7 @@ in
         psql -d postgres -c 'CREATE EXTENSION IF NOT EXISTS pg_stat_statements'
         psql -d postgres -c 'GRANT pg_monitor TO "${user}"'
       '';
-
     })
-
     {
       services.ts1997.monitoring.node.scrapeJobs.postgres = lib.mkIf enabled {
         port = config.services.prometheus.exporters.postgres.port;

@@ -13,31 +13,11 @@ let
   apps = cfg.applications;
   nginxErrorLog = lib.head (lib.splitString " " config.services.nginx.logError);
 
-  # Not log sources. /var/lib/mysql stays visible for the slow query log.
-  sites = lib.concatMap (option: lib.attrValues (config.services.ts1997.${option} or { })) [
-    "laravelSites"
-    "wordpressSites"
-    "symfonySites"
-  ];
-  envFiles = map (site: "${site.sharedDir}/.env") (
-    lib.filter (site: site.enable && site ? sharedDir) sites
-  );
-  secretPaths = [
-    "/run/agenix"
-    "/run/agenix.d"
-    "/root"
-    "/etc/ssh"
-    "/etc/shadow"
-    "/var/lib/acme"
-    "/var/backup"
-    "/var/lib/postgresql"
-  ]
-  ++ envFiles;
-
   # laravel-2026-12-12.log: created with content between file syncs, so read from its start.
   datedFiles = glob: "${dirOf glob}/*-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].log";
   hasDatedFiles = path: lib.hasSuffix "/*.log" path;
 
+  # Determine the log file targets for each application.
   appFileTargets = lib.concatMap (
     app:
     lib.mapAttrsToList (path: component: {
@@ -55,12 +35,14 @@ let
     }) app.logFiles
   ) apps;
 
+  # Determine the log file targets for dated files.
   datedTargets = map (target: target // { __path__ = datedFiles target.__path__; }) (
     lib.filter (target: hasDatedFiles target.__path__) appFileTargets
   );
 
   # The log files Alloy reads, with their labels for source-specific parsing.
   targets =
+    # Start with the application file targets.
     map (
       target:
       target
@@ -68,41 +50,45 @@ let
         __path_exclude__ = datedFiles target.__path__;
       }
     ) appFileTargets
+    # Include the extra files specified in the configuration.
     ++ map (file: {
       __path__ = file.path;
       inherit (file) application component;
       log_format = file.format;
       source = "file";
     }) cfg.logs.extraFiles
+    # Include the nginx access log if enabled.
     ++ lib.optional config.services.nginx.enable {
       __path__ = "/var/log/nginx/access.log";
       component = "nginx";
       source = "access";
     }
-    # The default (stderr) goes to the journal instead.
+    # Include the nginx error log if enabled; the default (stderr) goes to the journal instead.
     ++ lib.optional (config.services.nginx.enable && lib.hasPrefix "/" nginxErrorLog) {
       __path__ = nginxErrorLog;
       component = "nginx";
       source = "error";
     }
+    # Include the MySQL slow query log if enabled and the threshold is set.
     ++ lib.optional (config.services.mysql.enable && threshold != null) {
       __path__ = mysqlSlowLog;
       component = "mysql";
       source = "slow";
     };
 
-  domainApps = lib.filter (app: app.domain != "") apps;
-  vhostEntries =
-    f:
+  # Applications by host name, with and without www.
+  appsByHost = lib.listToAttrs (
     lib.concatMap (app: [
-      (lib.nameValuePair app.domain (f app))
-      (lib.nameValuePair "www.${app.domain}" (f app))
-    ]) domainApps;
+      (lib.nameValuePair app.domain app)
+      (lib.nameValuePair "www.${app.domain}" app)
+    ]) (lib.filter (app: app.domain != "") apps)
+  );
 
+  # Lookups for Alloy, including vhosts, apdex thresholds, databases, and environments.
   lookups = {
     inherit (cfg.logs) url fileFormats;
-    vhosts = lib.listToAttrs (vhostEntries (app: app.name));
-    apdex = lib.listToAttrs (vhostEntries (app: app.apdex.threshold));
+    vhosts = lib.mapAttrs (_: app: app.name) appsByHost;
+    apdex = lib.mapAttrs (_: app: app.apdex.threshold) appsByHost;
     databases = lib.listToAttrs (
       map (app: lib.nameValuePair app.database app.name) (lib.filter (app: app.database != "") apps)
     );
@@ -147,7 +133,7 @@ in
         AmbientCapabilities = [ "CAP_DAC_READ_SEARCH" ];
         CapabilityBoundingSet = [ "CAP_DAC_READ_SEARCH" ];
         # The capability reads everything else too; hide what holds secrets.
-        InaccessiblePaths = map (path: "-${path}") secretPaths;
+        InaccessiblePaths = map (path: "-${path}") cfg.logs.hiddenPaths;
       };
 
       services.mysql.settings.mysqld = lib.mkIf (threshold != null) {
@@ -175,6 +161,21 @@ in
     })
 
     {
+      # /var/lib/mysql stays visible for the slow query log.
+      services.ts1997.monitoring.node.logs.hiddenPaths = [
+        "/run/agenix"
+        "/run/agenix.d"
+        "/root"
+        "/etc/ssh"
+        "/etc/shadow"
+        "/var/lib/acme"
+        "/var/backup"
+        "/var/lib/postgresql"
+      ]
+      ++ lib.concatMap (sites: lib.mapAttrsToList (_: site: "${site.sharedDir}/.env") sites) (
+        lib.attrValues config.services.ts1997.sites
+      );
+
       services.ts1997.monitoring.node.scrapeJobs.alloy = lib.mkIf enabled {
         inherit port;
         metricRelabelConfigs = [

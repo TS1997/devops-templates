@@ -9,12 +9,19 @@ let
   apps = lib.filter (app: app.directory != null) cfg.applications;
   file = "${cfg.textfileDirectory}/disk-usage.prom";
 
-  # Per application: total size and inodes, `releases` as one entry (release names change on every deploy),
-  # and every directory holding at least 5 % of the application (at most 20), skipping pass-through
-  # levels where a single subdirectory holds almost everything.
+  # Per application: total size and inodes, and the largest directories (at most 20, at least 1 MiB),
+  # each holding at least 5 % of its top-level directory (or of the application, for top-level ones),
+  # skipping pass-through levels where a single subdirectory holds almost everything.
+  # The live release is scanned first and reported as `current`, so it gets the bytes it shares with
+  # older releases through hardlinks; `releases` is what the older releases add on top.
   directories = pkgs.writeText "ts1997-disk-usage.awk" ''
     BEGIN { FS = "\t" }
-    { size[$2] = $1 }
+    {
+      if (current != "" && (index($2 "/", current "/") == 1)) name = "current" substr($2, length(current) + 1)
+      else if ($2 == root) name = ""
+      else name = substr($2, length(root) + 2)
+      size[name] = $1
+    }
 
     function label(value) {
       gsub(/\\/, "\\\\", value)
@@ -28,30 +35,30 @@ let
     }
 
     END {
-      total = size[root]
-      if (total == "") exit
+      if (!("" in size)) exit
+      total = size[""] + (("current" in size) ? size["current"] : 0)
       printf "ts1997_application_disk_bytes{application=\"%s\"} %s\n", label(app), total
       if (inodes != "") printf "ts1997_application_disk_inodes{application=\"%s\"} %s\n", label(app), inodes
 
-      releases = root "/releases"
-      if (releases in size) directory("releases", size[releases])
-
+      # Release names change on every deploy.
       for (path in size) {
-        if (path == root || path == releases || index(path, releases "/") == 1) continue
-        if (size[path] >= 0.05 * total) candidate[path] = size[path]
+        if (path == "" || index(path, "releases/") == 1) continue
+        slash = index(path, "/")
+        whole = slash ? size[substr(path, 1, slash - 1)] : total
+        if (size[path] >= 1048576 && size[path] >= 0.05 * whole) candidate[path] = size[path] / whole
       }
       for (path in candidate) {
         keep = 1
         for (other in candidate)
           if (index(other, path "/") == 1 && index(substr(other, length(path) + 2), "/") == 0 \
-              && candidate[other] >= 0.95 * candidate[path]) { keep = 0; break }
+              && size[other] >= 0.95 * size[path]) { keep = 0; break }
         if (keep) largest[path] = candidate[path]
       }
       for (n = 0; n < 20; n++) {
         best = ""
-        for (path in largest) if (best == "" || largest[path] + 0 > largest[best] + 0) best = path
+        for (path in largest) if (best == "" || largest[path] > largest[best]) best = path
         if (best == "") break
-        directory(substr(best, length(root) + 2), largest[best])
+        directory(best, size[best])
         delete largest[best]
       }
     }
@@ -66,13 +73,20 @@ let
 
     # Only complete scans are published; files vanishing mid-scan (deploys) make it partial.
     measure() {
-      local app=$1 dir=$2 inodes sizes status=ok
+      local app=$1 dir=$2 root current inodes sizes status=ok
       if [[ ! -d $dir ]]; then
         status=missing
-      elif inodes=$(du -sx --inodes "$dir" 2>/dev/null) && sizes=$(du -x --block-size=1 --max-depth=6 "$dir" 2>/dev/null); then
-        awk -v app="$app" -v root="$dir" -v inodes="''${inodes%%$'\t'*}" -f ${directories} <<<"$sizes"
       else
-        status=partial
+        root=$(readlink -f -- "$dir")
+        current=$(readlink -f -- "$root/current")
+        [[ $current == "$root"/releases/?* && -d $current ]] || current=""
+        # With several operands du counts every file once, for the first operand reaching it.
+        if inodes=$(du -sx --inodes "$root" 2>/dev/null) \
+          && sizes=$(du -x --block-size=1 --max-depth=6 ''${current:+"$current"} "$root" 2>/dev/null); then
+          awk -v app="$app" -v root="$root" -v current="$current" -v inodes="''${inodes%%$'\t'*}" -f ${directories} <<<"$sizes"
+        else
+          status=partial
+        fi
       fi
       [[ $status == ok ]] || complete=0
       status_lines+=("ts1997_application_disk_scan_status{application=\"$app\",status=\"$status\"} 1")
@@ -108,9 +122,9 @@ in
   config = lib.mkIf (cfg.enable && apps != [ ]) {
     systemd.services.ts1997-disk-usage = {
       description = "Measure disk usage per application for monitoring";
-      path = [
-        pkgs.coreutils
-        pkgs.gawk
+      path = with pkgs; [
+        coreutils
+        gawk
       ];
       serviceConfig = {
         Type = "oneshot";

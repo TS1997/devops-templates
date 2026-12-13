@@ -17,9 +17,11 @@ let
     ./probes.nix
     ./logs.nix
     ./backups.nix
+    ./services.nix
+    ./applications.nix
   ];
 
-  # Every leaf a default, so overriding one field or label keeps the others.
+  # Apply default values to alert rules, ensuring that every leaf has a default so overriding one field or label keeps the others.
   asDefault =
     group: rule:
     lib.mapAttrs (_: lib.mkDefault) (

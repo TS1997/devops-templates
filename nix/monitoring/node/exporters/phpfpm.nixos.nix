@@ -17,8 +17,6 @@ let
 in
 {
   config = lib.mkMerge [
-    { services.ts1997.monitoring.node.exporters.phpfpm.enable = lib.mkDefault (pools != { }); }
-
     (lib.mkIf enabled {
       # Only reachable through the pool socket: nginx sends non-.php paths to index.php.
       services.phpfpm.pools = lib.mapAttrs (_: _: { settings."pm.status_path" = statusPath; }) pools;
@@ -36,9 +34,7 @@ in
         SupplementaryGroups = lib.mapAttrsToList (_: pool: pool.user) pools;
         RestrictAddressFamilies = [ "AF_UNIX" ];
       };
-
     })
-
     {
       services.ts1997.monitoring.node.scrapeJobs.phpfpm = lib.mkIf enabled {
         port = config.services.prometheus.exporters.php-fpm.port;

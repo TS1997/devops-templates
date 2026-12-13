@@ -81,6 +81,10 @@ jobs:
 
 `symfony-deploy.yml` runs `composer install --no-dev --no-scripts` (and `npm run build` with `build_assets`), rsyncs the app without `.env*` and `var/`, then runs `cache:clear`, `assets:install` and `additional_commands` in the new release before the switch. The server's `.env` is the only env file, since the repo's `.env` isn't deployed, so every variable the app needs must be set in `env`/`envSecretsFile`. `health_check_path` (default `/`) must return 200; sites behind basic auth pass `user:password` as the `BASIC_AUTH` secret.
 
+## Monitoring
+
+`services.ts1997.monitoring.node` on every host and `services.ts1997.monitoring.server` on one monitoring host give Prometheus, Alertmanager (Slack/Discord), Grafana and Loki for the whole fleet, with HTTPS checks of every site and default alerts. See [docs/monitoring.md](docs/monitoring.md) for setup, the default alerts and how to change them, and the dashboards.
+
 ## Backups and database dumps
 
 On a server, `backup.enable = true` on a `laravelSites`/`wordpressSites` entry adds a nightly restic job to `<services.ts1997.restic.repositoryBase>/<site>`. It backs up `backup.paths` (Laravel: `shared/storage/app`, WordPress: the uploads directory) and, unless `backup.database = false`, a fresh dump of the site's database. Each site gets two root-only commands:

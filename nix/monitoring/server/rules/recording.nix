@@ -59,10 +59,14 @@
       record = "server:memory_used:ratio";
       expr = "server:memory_used_bytes / max by (server) (node_memory_MemTotal_bytes)";
     }
-    # When the host's ACME should have renewed the certificate the check sees (collectors/certificates).
+    # When the host's ACME should have renewed the certificate the check sees (collectors/certificates);
+    # only while the check sees this host's current or previous certificate, not a CDN's.
     {
       record = "application:tls_renewal_due:timestamp_seconds";
-      expr = ''probe_ssl_earliest_cert_expiry{job="blackbox"} - on (server, application) group_left max by (server, application) (ts1997_tls_renewal_lead_seconds)'';
+      expr = ''
+        (probe_ssl_earliest_cert_expiry{job="blackbox"} - on (server, application) group_left max by (server, application) (ts1997_tls_renewal_lead_seconds))
+        and on (server, application, instance)
+        (probe_ssl_last_chain_info{job="blackbox"} and on (server, application, fingerprint_sha256) ts1997_tls_host_certificate_info)'';
     }
   ];
 }

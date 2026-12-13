@@ -58,12 +58,6 @@
         default = [ ];
         description = "Status codes that count as up; empty means any 2xx.";
       };
-
-      certificateFromHost = lib.mkOption {
-        type = lib.types.bool;
-        default = true;
-        description = "Whether the probed certificate is issued by this host's ACME.";
-      };
     };
 
     directory = lib.mkOption {

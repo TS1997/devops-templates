@@ -3,6 +3,7 @@
     "jnoortheen.nix-ide",
     "mkhl.direnv",
     "grafana.grafana-alloy",
+    "casualjim.gotemplate",
     "redhat.vscode-yaml",
     "github.vscode-github-actions",
     "timonwong.shellcheck",

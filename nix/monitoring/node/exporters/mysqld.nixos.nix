@@ -21,11 +21,6 @@ let
 in
 {
   config = lib.mkMerge [
-    {
-      services.ts1997.monitoring.node.exporters.mysqld.enable =
-        lib.mkDefault config.services.mysql.enable;
-    }
-
     (lib.mkIf enabled {
       # Socket authentication maps the exporter's system user to the database user of the same name.
       services.prometheus.exporters.mysqld = {

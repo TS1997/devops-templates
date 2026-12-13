@@ -14,6 +14,7 @@ let
   # Histogram `le` values as Prometheus stores them (4 -> "4.0", 0.5 -> "0.5").
   leLabel = seconds: builtins.toJSON (seconds * 1.0);
 
+  # One loop per metric: the text format needs all samples of a metric together, under one HELP/TYPE.
   applicationsMetrics = pkgs.writeText "ts1997-applications.prom" (
     ''
       # HELP ts1997_application_info Applications running on this host.
@@ -75,6 +76,7 @@ in
   options.services.ts1997.monitoring.node = lib.mkOption {
     type = util.submodule {
       imports = [ ./options/node-options.nixos.nix ];
+      config._module.args.nixosConfig = config;
     };
     default = { };
     description = "Node exporter and application inventory for the central monitoring server.";
@@ -139,6 +141,7 @@ in
         "L+ ${cfg.textfileDirectory}/applications.prom - - - - ${applicationsMetrics}"
       ];
 
+      # Firewall rules to allow access to the exporter ports from allowed IPs.
       networking.firewall.extraCommands = lib.concatMapStrings (
         port:
         lib.concatMapStrings (ip: ''

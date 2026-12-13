@@ -11,8 +11,6 @@ let
 in
 {
   config = lib.mkMerge [
-    { services.ts1997.monitoring.node.exporters.redis.enable = lib.mkDefault (servers != { }); }
-
     (lib.mkIf enabled {
       services.prometheus.exporters.redis.enable = true;
 
@@ -22,7 +20,6 @@ in
         RestrictAddressFamilies = [ "AF_UNIX" ];
       };
     })
-
     {
       services.ts1997.monitoring.node.scrapeJobs.redis = lib.mkIf enabled {
         port = config.services.prometheus.exporters.redis.port;

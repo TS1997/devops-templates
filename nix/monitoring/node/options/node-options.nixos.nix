@@ -1,5 +1,25 @@
-{ lib, util, ... }:
+{
+  config,
+  lib,
+  nixosConfig,
+  util,
+  ...
+}:
 let
+  phpfpm = nixosConfig.services.ts1997.phpfpm;
+  redis = nixosConfig.services.ts1997.redis;
+
+  # Exporters and whether they're enabled by default: cadvisor always, the others when their service runs.
+  exporterDefaults = {
+    nginx = nixosConfig.services.nginx.enable;
+    phpfpm = phpfpm.enable && phpfpm.pools != { };
+    mysqld = nixosConfig.services.mysql.enable;
+    postgres = nixosConfig.services.postgresql.enable;
+    redis = redis.enable && lib.any (server: server.enable) (lib.attrValues redis.servers);
+    cadvisor = true;
+  };
+
+  # Log formats for application logs.
   logFormat = lib.types.enum [
     "plain"
     "json"
@@ -23,12 +43,14 @@ in
     };
 
     probeFrom = lib.mkOption {
-      type = lib.types.nullOr (lib.types.listOf lib.types.str);
-      default = [ ];
+      type = lib.types.listOf lib.types.str;
+      default = config.allowFrom;
+      defaultText = lib.literalExpression "allowFrom";
       example = [ "203.0.113.10" ];
       description = ''
         Addresses whose requests skip basic auth on this host's sites, so the monitoring server's HTTP
-        checks see the real status code. Independent of `allowFrom`.
+        checks see the real status code. Set it when the checks come from elsewhere than the scrapes;
+        `[ ]` turns the bypass off.
       '';
     };
 
@@ -43,7 +65,7 @@ in
     };
 
     logs = {
-      enable = lib.mkEnableOption "shipping logs to the monitoring server with Grafana Alloy";
+      enable = lib.mkEnableOption "Shipping logs to the monitoring server with Grafana Alloy";
 
       url = lib.mkOption {
         type = lib.types.str;
@@ -85,6 +107,13 @@ in
         default = [ ];
         description = "Additional non-overlapping file targets. Use monolog or php only for dedicated timestamp-prefixed writers; docker is the JSON-file driver envelope.";
       };
+
+      hiddenPaths = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [ ];
+        example = [ "/var/lib/myapp/secrets" ];
+        description = "Paths hidden from Alloy, which can read every file; anything holding secrets. Missing paths are ignored. Secret stores and the sites' .env files are added by default.";
+      };
     };
 
     textfileDirectory = lib.mkOption {
@@ -97,16 +126,18 @@ in
       '';
     };
 
-    exporters = lib.genAttrs [ "nginx" "phpfpm" "mysqld" "postgres" "redis" "cadvisor" ] (
-      name:
+    exporters = lib.mapAttrs (
+      name: default:
       lib.mkOption {
         type = lib.types.submodule {
-          options.enable = lib.mkEnableOption "the ${name} exporter (defaults to whether the service runs on the host)";
+          options.enable = lib.mkEnableOption "The ${name} exporter" // {
+            inherit default;
+          };
         };
         default = { };
         description = "The ${name} exporter.";
       }
-    );
+    ) exporterDefaults;
 
     scrapeJobs = lib.mkOption {
       type = lib.types.attrsOf (

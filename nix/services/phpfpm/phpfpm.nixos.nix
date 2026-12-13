@@ -29,15 +29,13 @@ in
     systemd.tmpfiles.rules = [
       "d /var/log/php-fpm 0755 root root -"
     ]
-    ++ lib.mapAttrsToList (
-      poolName: poolCfg: "f /var/log/php-fpm/${poolName}-error.log 0640 ${poolCfg.user} - -"
-    ) cfg.pools;
+    ++ lib.mapAttrsToList (_: poolCfg: "f ${poolCfg.errorLog} 0640 ${poolCfg.user} - -") cfg.pools;
 
     # PHP reopens error_log for every message, so moving the file aside needs no signal.
     services.logrotate.settings = lib.mapAttrs' (
       poolName: poolCfg:
       lib.nameValuePair "php-fpm-${poolName}" {
-        files = "/var/log/php-fpm/${poolName}-error.log";
+        files = poolCfg.errorLog;
         frequency = "daily";
         maxsize = "50M";
         rotate = 14;
@@ -53,11 +51,11 @@ in
       phpPackage = cfg.fullPackage;
       extraConfig = cfg.extraConfig;
 
-      pools = lib.mapAttrs (poolName: poolCfg: {
+      pools = lib.mapAttrs (_: poolCfg: {
         extraConfig = poolCfg.extraConfig;
         phpEnv = poolCfg.phpEnv;
         phpOptions = poolCfg.phpOptions + ''
-          error_log = /var/log/php-fpm/${poolName}-error.log
+          error_log = ${poolCfg.errorLog}
         '';
         phpPackage = poolCfg.fullPackage;
         # Errors go to the log, never into responses; admin values can't be changed with ini_set().
@@ -70,7 +68,7 @@ in
             "listen.owner" = "nginx";
             "listen.group" = poolCfg.user;
             "listen.mode" = "0660";
-            "php_admin_value[error_log]" = "/var/log/php-fpm/${poolName}-error.log";
+            "php_admin_value[error_log]" = poolCfg.errorLog;
             "php_admin_flag[display_errors]" = false;
             "php_admin_flag[display_startup_errors]" = false;
             "php_admin_flag[log_errors]" = true;

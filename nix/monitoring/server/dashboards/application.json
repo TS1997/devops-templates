@@ -3458,7 +3458,7 @@
         "spec": {
           "id": 602,
           "title": "Directories",
-          "description": "Every directory with at least 5 % of the application, nested paths below their parent; levels where one subdirectory holds almost everything are skipped. `releases` is all deployed releases together (hardlinked, so each release only adds what changed). Measured every 6 hours.",
+          "description": "The largest directories (at least 1 MiB), each holding at least 5 % of its top-level directory; levels where one subdirectory holds almost everything are skipped. `current` is the live release, `releases` what older releases add on top of it (they're hardlinked, so each only adds what changed). Measured every 6 hours.",
           "links": [],
           "data": {
             "kind": "QueryGroup",

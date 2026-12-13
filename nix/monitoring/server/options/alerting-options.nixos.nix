@@ -28,7 +28,7 @@ in
     };
 
     requireDelivery = lib.mkEnableOption ''
-      the delivery path required for staffed monitoring: alerting enabled and at least one human
+      The delivery path required for staffed monitoring: alerting enabled and at least one human
       receiver. Evaluation fails if either is missing
     '';
 
@@ -93,10 +93,10 @@ in
         {
           DiskAlmostFull.for = "15m";
           HighLoad.enable = false;
-          QueueBacklog = {
-            expr = "ts1997_queue_oldest_pending_seconds > 1800";
+          FailedJobs = {
+            expr = "increase(ts1997_queue_failed_jobs[1h]) > 10";
             labels.severity = "warning";
-            annotations.summary = "{{ $labels.application }} has a job waiting over 30 minutes.";
+            annotations.summary = "{{ $labels.application }} had more than 10 failed jobs in the last hour.";
           };
         }
       '';

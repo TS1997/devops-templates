@@ -16,10 +16,6 @@ let
 in
 {
   config = lib.mkMerge [
-    {
-      services.ts1997.monitoring.node.exporters.nginx.enable = lib.mkDefault config.services.nginx.enable;
-    }
-
     (lib.mkIf enabled {
       services.nginx = {
         statusPage = true;
@@ -84,9 +80,7 @@ in
       systemd.services.prometheus-nginxlog-exporter.serviceConfig.SupplementaryGroups = [
         config.services.nginx.group
       ];
-
     })
-
     {
       services.ts1997.monitoring.node.scrapeJobs = lib.mkIf enabled {
         nginx.port = config.services.prometheus.exporters.nginx.port;

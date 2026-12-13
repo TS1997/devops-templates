@@ -9,10 +9,12 @@ let
   alerting = config.services.ts1997.monitoring.alerting;
   hostName = config.networking.hostName;
 
+  # Unique exporter names across all hosts.
   exporterNames = lib.unique (
     lib.concatMap (host: lib.attrNames host.exporters) (lib.attrValues cfg.hosts)
   );
 
+  # Hosts that have a specific exporter.
   hostsWith = exporter: lib.filterAttrs (_: host: host.exporters ? ${exporter}) cfg.hosts;
 
   # Prometheus has one scrape config per job, so these must be the same on every host.
@@ -108,6 +110,7 @@ let
     // lib.optionalAttrs (first.params != { }) { inherit (first) params; }
     // lib.optionalAttrs (first.interval != null) { scrape_interval = first.interval; };
 
+  # Meta scrape configurations for the monitoring stack on this host.
   metaScrapeConfig = job: port: {
     job_name = job;
     static_configs = [
@@ -144,6 +147,8 @@ let
       name: host: name != hostName && selfHost != null && host.address == selfHost.address
     ) cfg.hosts
   );
+
+  # Coverage information for the server itself, ensuring it is monitored correctly.
   selfCoverage =
     if !config.services.ts1997.monitoring.node.enable then
       "its node role (services.ts1997.monitoring.node.enable) is disabled."
@@ -156,6 +161,7 @@ let
 
   enabledRules = lib.filterAttrs (_: rule: rule.enable) alerting.rules;
 
+  # Render a single alert rule into the Prometheus rule format.
   renderRule =
     name: rule:
     lib.filterAttrs (_: value: value != null && value != { }) {
@@ -181,6 +187,7 @@ let
     "critical"
   ];
 
+  # Assertions for alert rules, ensuring they are correctly defined.
   ruleAssertions = lib.concatLists (
     lib.mapAttrsToList (
       name: rule:

@@ -73,11 +73,13 @@
 
     webRoot = lib.mkDefault "${config.currentDir}/public";
 
+    # Laravel 11+'s health route (`health: '/up'` in bootstrap/app.php).
+    monitoring.http.path = lib.mkDefault "/up";
+
     # Derived from the site name so it stays stable when other sites are added.
     inertiaSsr.port = lib.mkDefault (
       20000
       + lib.mod (lib.fromHexString (builtins.substring 0 7 (builtins.hashString "sha256" name))) 10000
     );
-
   };
 }

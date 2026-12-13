@@ -19,7 +19,7 @@ let
   startFile = name: "/run/restic-backups-${name}/ts1997-start";
   hours = n: n * 3600;
 
-  # The template's 03:30 and the NixOS module's "daily" schedules; anything else needs an explicit deadline.
+  # Determine the schedule for daily checks.
   dailySchedule =
     timer:
     timer != null
@@ -31,6 +31,8 @@ let
       "0"
       "1h"
     ];
+
+  # Determine the schedule for weekly checks.
   weeklyCheckSchedule =
     restic.check.timerConfig == {
       OnCalendar = "Sun 13:00";
@@ -38,6 +40,7 @@ let
       Persistent = "true";
     };
 
+  # Max seconds since a backup's last success: explicit maxAgeHours, else a day plus slack for the default timer.
   runDeadline =
     name: backup:
     if (restic.jobs.${name}.maxAgeHours or null) != null then
@@ -46,6 +49,8 @@ let
       hours 26
     else
       null;
+
+  # Same for checks, shared by all jobs: explicit maxAgeHours, else a week plus a day for the default timer.
   checkDeadline =
     if restic.check.maxAgeHours != null then
       hours restic.check.maxAgeHours
@@ -54,10 +59,15 @@ let
     else
       null;
 
+  # Backups with a known deadline, by job name.
   runDeadlines = lib.filterAttrs (_: deadline: deadline != null) (lib.mapAttrs runDeadline backups);
+
+  # Checks with a known deadline, by job name.
   checkDeadlines = lib.optionalAttrs (checkDeadline != null) (
     lib.mapAttrs (_: _: checkDeadline) checks
   );
+
+  # Custom-scheduled jobs that can't be expected without maxAgeHours; reported as warnings.
   noDeadline =
     lib.attrNames (lib.filterAttrs (name: _: !(runDeadlines ? ${name})) backups)
     ++ lib.optionals (checkDeadline == null) (map (name: "check-${name}") (lib.attrNames checks));
@@ -116,6 +126,7 @@ let
     done
   '';
 
+  # Post-stop hook for backup jobs: records the last run and repository statistics.
   postStop =
     name: backup:
     let
@@ -171,6 +182,7 @@ let
       ) || echo "Failed to write backup metrics" >&2
     '';
 
+  # Post-stop hook for backup checks: records the last check timestamp and success.
   checkPostStop =
     name:
     let

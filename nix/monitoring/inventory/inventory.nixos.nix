@@ -8,23 +8,9 @@ let
   cfg = config.services.ts1997.monitoring.node;
   ts1997 = config.services.ts1997;
 
-  siteOptions = {
-    laravel = "laravelSites";
-    wordpress = "wordpressSites";
-    symfony = "symfonySites";
-    static = "staticSites";
-  };
-
-  siteHost =
-    site:
-    if (site.forceWWW or false) && !(lib.hasPrefix "www." site.domain) then
-      "www.${site.domain}"
-    else
-      site.domain;
-
-  probe = host: http: {
-    url = lib.optionalString (host != "" && http.enable) "https://${host}${http.path}";
-    inherit (http) validStatusCodes certificateFromHost;
+  probe = baseUrl: http: {
+    url = lib.optionalString (baseUrl != "" && http.enable) "${baseUrl}${http.path}";
+    inherit (http) validStatusCodes;
   };
 
   # The application's own services run in its slice (util.appSlice); shared services are matched
@@ -42,13 +28,14 @@ let
   phpErrorLog =
     name:
     lib.optionalAttrs (ts1997.phpfpm.enable && ts1997.phpfpm.pools ? ${name}) {
-      "/var/log/php-fpm/${name}-error.log" = "phpfpm";
+      ${ts1997.phpfpm.pools.${name}.errorLog} = "phpfpm";
     };
 
   frameworkLogs = {
     laravel = site: { "${site.sharedDir}/storage/logs/*.log" = "laravel"; };
   };
 
+  # Group systemd units by their slice.
   unitsBySlice = lib.groupBy (unit: unit.slice) (
     lib.filter (unit: lib.isString unit.slice) (
       lib.mapAttrsToList (name: service: {
@@ -66,6 +53,7 @@ let
     in
     if match == null then unit else lib.head match;
 
+  # Determine the component name for a given unit based on its name and the application name.
   ownUnits =
     name:
     lib.listToAttrs (
@@ -74,6 +62,7 @@ let
       )
     );
 
+  # Determine the components for each site based on its own units and shared services.
   detectComponents =
     {
       name,
@@ -92,34 +81,34 @@ let
       lib.unique (lib.attrNames (lib.filterAttrs (_: present: present) shared) ++ own)
     );
 
+  # Determine the applications for each site based on the site options and the framework.
   siteApplications = lib.concatLists (
     lib.mapAttrsToList (
-      framework: option:
-      lib.mapAttrsToList
-        (
-          name: site:
-          let
-            database = if site.database.enable or false then site.database.name else "";
-          in
-          {
-            inherit name framework database;
+      framework: sites:
+      lib.mapAttrsToList (
+        name: site:
+        let
+          database = if site.database.enable or false then site.database.name else "";
+        in
+        {
+          inherit name framework database;
+          inherit (site) domain;
+          inherit (site.monitoring) environment;
+          components = detectComponents {
+            inherit name database;
             inherit (site) domain;
-            inherit (site.monitoring) environment;
-            components = detectComponents {
-              inherit name database;
-              inherit (site) domain;
-            };
-            units = ownUnits name;
-            probe = probe (siteHost site) site.monitoring.http;
-            apdex = { inherit (site.monitoring.apdex) threshold; };
-            directory = site.workingDir;
-            logFiles = phpErrorLog name // (frameworkLogs.${framework} or (_: { })) site;
-          }
-        )
-        (lib.filterAttrs (_: site: site.enable && site.monitoring.enable) config.services.ts1997.${option})
-    ) siteOptions
+          };
+          units = ownUnits name;
+          probe = probe site.appUrl site.monitoring.http;
+          apdex = { inherit (site.monitoring.apdex) threshold; };
+          directory = site.workingDir;
+          logFiles = phpErrorLog name // (frameworkLogs.${framework} or (_: { })) site;
+        }
+      ) (lib.filterAttrs (_: site: site.monitoring.enable) sites)
+    ) ts1997.sites
   );
 
+  # Determine the extra applications based on the extraApplications option.
   extraApplications = map (
     app:
     let
@@ -145,7 +134,7 @@ let
         inherit database;
       };
       units = ownUnits app.name;
-      probe = probe app.domain app.http;
+      probe = probe (lib.optionalString (app.domain != "") "https://${app.domain}") app.http;
       apdex = { inherit (app.apdex) threshold; };
       logFiles = phpErrorLog app.name;
     }

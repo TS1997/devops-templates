@@ -8,5 +8,6 @@
     ./opensearch/opensearch.nixos.nix
     ./gunicorn/gunicorn.nixos.nix
     ./restic/restic.nixos.nix
+    ./openbao/openbao.nixos.nix
   ];
 }

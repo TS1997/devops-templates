@@ -14,6 +14,19 @@ let
   opensearchSites = lib.filterAttrs (name: siteCfg: siteCfg.opensearch.enable) sites;
   backupSites = lib.filterAttrs (name: siteCfg: siteCfg.backup.enable) sites;
 
+  dbDumps = lib.mapAttrs (
+    name: siteCfg:
+    import ../../utils/db-dump.nixos.nix {
+      inherit
+        config
+        lib
+        pkgs
+        name
+        ;
+      databases = [ { inherit (siteCfg.database) driver name; } ];
+    }
+  ) mysqlSites;
+
   mkDefaultEnv =
     name: siteCfg:
     import ./config/default-env.nix {
@@ -171,18 +184,18 @@ in
         };
       }) backupSites;
 
-      environment.systemPackages = lib.mapAttrsToList (
-        name: siteCfg:
-        import ../../utils/db-dump.nixos.nix {
-          inherit
-            config
-            lib
-            pkgs
-            name
-            ;
-          databases = [ { inherit (siteCfg.database) driver name; } ];
-        }
-      ) mysqlSites;
+      environment.systemPackages = lib.attrValues dbDumps;
+
+      # Lets pull-app-db connect as the site's user instead of root.
+      security.sudo.extraRules = lib.mapAttrsToList (name: dbDump: {
+        users = [ sites.${name}.user ];
+        commands = [
+          {
+            command = "${lib.getExe dbDump} \"\"";
+            options = [ "NOPASSWD" ];
+          }
+        ];
+      }) dbDumps;
     })
   ];
 }

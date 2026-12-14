@@ -21,7 +21,7 @@ in
               type = types.str;
               default = config.siteName;
               defaultText = lib.literalExpression "siteName";
-              description = "SSH user the deploy workflows deploy as. The server creates the site's user with the site name unless overridden there.";
+              description = "SSH user the deploy workflows deploy as and `pull-app-db` connects as. The server creates the site's user with the site name unless overridden there.";
             };
           };
         }

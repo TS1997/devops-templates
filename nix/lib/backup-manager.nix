@@ -41,10 +41,10 @@ let
 
       # restic-<siteName> is the root-only wrapper NixOS installs for the
       # site's backup job.
-      printf -v remote '%q ' "restic-$site_name" dump --archive tar "$snapshot" "$path"
+      printf -v remote_command '%q ' "restic-$site_name" dump --archive tar "$snapshot" "$path"
       echo "Pulling $path from snapshot $snapshot of $site_name from root@$host into $out ..." >&2
-      # shellcheck disable=SC2029 # $remote is quoted above for the remote shell
-      if ! ssh "root@$host" "$remote" | tar -x -C "$out"; then
+      # shellcheck disable=SC2029 # $remote_command is quoted above for the remote shell
+      if ! ssh "root@$host" "$remote_command" | tar -x -C "$out"; then
         rm -rf "$out"
         exit 1
       fi
@@ -61,13 +61,17 @@ let
     ];
     text = ''
       if (( $# < 2 || $# > 3 )); then
-        echo "Usage: pull-db HOST SITENAME [ENV=production]" >&2
+        echo "Usage: pull-db [USER@]HOST SITENAME [ENV=production]" >&2
         exit 1
       fi
 
-      host="$1"
+      destination="$1"
       site_name="$2"
       env="''${3:-production}"
+      if [[ "$destination" != *@* ]]; then
+        destination="root@$destination"
+      fi
+      user="''${destination%%@*}"
 
       backups="$PWD/backups"
       out="$backups/$env/dump-$(date -u +%Y%m%d%H%M%S)"
@@ -75,13 +79,20 @@ let
       # Keep pulled dumps out of git.
       [[ -f "$backups/.gitignore" ]] || echo '*' > "$backups/.gitignore"
 
-      # db-dump-<siteName> is the root-only script NixOS installs for each
-      # site with a database.
-      printf -v remote '%q' "db-dump-$site_name"
-      echo "Dumping the databases of $site_name on root@$host into $out ..." >&2
-      # shellcheck disable=SC2029 # $remote is quoted above for the remote shell
-      if ! ssh "root@$host" "$remote" | tar -xz -C "$out"; then
+      # db-dump-<siteName> is installed for each site with a database. Root
+      # runs it directly, the site's user through its sudo rule.
+      if [[ "$user" == root ]]; then
+        printf -v remote_command '%q' "db-dump-$site_name"
+      else
+        printf -v remote_command 'sudo -n %q' "db-dump-$site_name"
+      fi
+      echo "Dumping the databases of $site_name on $destination into $out ..." >&2
+      # shellcheck disable=SC2029 # $remote_command is quoted above for the remote shell
+      if ! ssh "$destination" "$remote_command" | tar -xz -C "$out"; then
         rm -rf "$out"
+        if [[ "$user" != root ]]; then
+          echo "If sudo refused: $user must be the site's user on the server, and the server must run a config with the db-dump-$site_name sudo rule." >&2
+        fi
         exit 1
       fi
       echo "Done. Database dumps are in $out/." >&2
@@ -158,7 +169,8 @@ in
           inherit devenvRoot hostsAttr;
           fallback = "pull-db";
         }}
-        exec ${lib.getExe pullDb} "$host" "$site_name" "$env"
+        user="$(jq -r --arg env "$env" '.[$env].user' <<<"$hosts")"
+        exec ${lib.getExe pullDb} "$user@$host" "$site_name" "$env"
       '';
     };
 }

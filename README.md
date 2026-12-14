@@ -86,7 +86,7 @@ jobs:
 On a server, `backup.enable = true` on a `laravelSites`/`wordpressSites` entry adds a nightly restic job to `<services.ts1997.restic.repositoryBase>/<site>`. It backs up `backup.paths` (Laravel: `shared/storage/app`, WordPress: the uploads directory) and, unless `backup.database = false`, a fresh dump of the site's database. Each site gets two root-only commands:
 
 - `restic-<site>`: restic with the job's repository and credentials, e.g. `restic-<site> snapshots`.
-- `db-dump-<site>`: dumps the site's database now and writes it as a gzipped tar to stdout. Installed for every site with a database, also without `backup.enable`.
+- `db-dump-<site>`: dumps the site's database now and writes it as a gzipped tar to stdout. Installed for every site with a database, also without `backup.enable`. The site's user may also run it with `sudo` (no password, no arguments).
 
 The dumps don't lock the site: `mysqldump` runs with `--single-transaction --skip-lock-tables`, and `pg_dump` reads from a snapshot. A schema change (e.g. a migration) that starts during a dump waits for it to finish, so don't pull while deploying migrations.
 
@@ -104,7 +104,7 @@ services.ts1997.laravelSite.hosts = {
 | `pull-app-db [ENV=production]`                                   | A fresh database dump                        | `backups/<env>/dump-<UTC timestamp>/` |
 | `pull-app-backup [--db-only] [ENV=production] [SNAPSHOT=latest]` | A restic snapshot, or only its database dump | `backups/<env>/<snapshot>/`           |
 
-Both look up `host` and `siteName` for `ENV` and connect as `root@host`. For other servers use `pull-db HOST SITENAME [ENV]` and `pull-backup [--db-only] HOST SITENAME [ENV] [SNAPSHOT]` (also available as `nix run github:ts1997/devops-templates#pull-db`/`#pull-backup`). Dumps are named `<database>.<driver>.sql`. In a restored snapshot they are under `var/backup/restic-dumps/<site>/`. `backups/` gets a `.gitignore` so nothing is committed.
+Both look up `host` and `siteName` for `ENV`. `pull-app-db` connects as the entry's `user` (default `siteName`) and runs `sudo db-dump-<site>`; `pull-app-backup` connects as `root@host`. For other servers use `pull-db [USER@]HOST SITENAME [ENV]` (default user root) and `pull-backup [--db-only] HOST SITENAME [ENV] [SNAPSHOT]` (also available as `nix run github:ts1997/devops-templates#pull-db`/`#pull-backup`). Dumps are named `<database>.<driver>.sql`. In a restored snapshot they are under `var/backup/restic-dumps/<site>/`. `backups/` gets a `.gitignore` so nothing is committed.
 
 ## Shared secrets
 

@@ -11,7 +11,7 @@ let
   phpSocket = config.languages.php.fpm.pools.${name}.socket;
   mailpitCfg = config.services.ts1997.mailpit;
 
-  # Applied to both the CLI package and the FPM pool (pool options are appended last)
+  # Baked into both the CLI and the FPM pool package
   phpIni = ''
     ${siteCfg.php.ini}
     mysqli.default_socket = ${util.values.mysqlSocket}
@@ -56,9 +56,7 @@ in
         extensions = siteCfg.php.extensions;
         ini = phpIni;
         maxExecutionTime = siteCfg.maxExecutionTime;
-        phpOptions = phpIni + ''
-          default_charset = "${siteCfg.charset}"
-        '';
+        phpOptions.default_charset = siteCfg.charset;
         settings = siteCfg.php.settings;
       };
     };

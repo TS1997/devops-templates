@@ -50,7 +50,10 @@ in
         pools = lib.mapAttrs (poolName: poolCfg: {
           extraConfig = poolCfg.extraConfig;
           phpEnv = poolCfg.phpEnv;
-          phpOptions = poolCfg.phpOptions;
+          # devenv only accepts php.ini lines
+          phpOptions = lib.generators.toKeyValue {
+            mkKeyValue = lib.generators.mkKeyValueDefault { } " = ";
+          } (lib.filterAttrs (_: v: v != null) poolCfg.phpOptions);
           phpPackage = poolCfg.fullPackage;
           settings = poolCfg.settings;
         }) cfg.pools;

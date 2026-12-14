@@ -28,17 +28,18 @@
     };
 
     phpOptions = lib.mkOption {
-      type = lib.types.lines;
-      default = ''
-        error_reporting = -1
-        log_errors = On
-        log_errors_max_len = 0
-        upload_max_filesize = 50M
-        post_max_size = 64M
-        memory_limit = ${config.memoryLimit}
-        max_execution_time = ${toString config.maxExecutionTime}
-      '';
-      description = "PHP options for the PHP-FPM pool.";
+      type =
+        with lib.types;
+        attrsOf (
+          nullOr (oneOf [
+            bool
+            int
+            float
+            str
+          ])
+        );
+      default = { };
+      description = "php.ini options for the PHP-FPM pool (overridden by the package `ini`).";
     };
 
     settings = lib.mkOption {
@@ -54,7 +55,18 @@
     };
   };
 
-  # Per-key defaults so individual settings can be overridden without dropping the rest.
+  # Per-key defaults so individual values can be overridden without dropping the rest.
+  config.phpOptions = lib.mapAttrs (_: lib.mkDefault) {
+    error_reporting = -1;
+    log_errors = true;
+    log_errors_max_len = 0;
+    upload_max_filesize = "64M";
+    post_max_size = "64M";
+    memory_limit = config.memoryLimit;
+    max_execution_time = config.maxExecutionTime;
+  };
+
+  # php.ini values belong in phpOptions; php_value here would override the package `ini`.
   config.settings = lib.mapAttrs (_: lib.mkDefault) {
     "clear_env" = "no";
     "pm" = "dynamic";
@@ -65,9 +77,6 @@
     "request_terminate_timeout" = config.maxExecutionTime + 60;
     "php_flag[display_errors]" = true;
     "php_admin_flag[log_errors]" = true;
-    "php_value[memory_limit]" = config.memoryLimit;
     "catch_workers_output" = true;
-    "php_value[upload_max_filesize]" = "64M";
-    "php_value[post_max_size]" = "64M";
   };
 }

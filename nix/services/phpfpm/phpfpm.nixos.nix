@@ -54,9 +54,9 @@ in
       pools = lib.mapAttrs (_: poolCfg: {
         extraConfig = poolCfg.extraConfig;
         phpEnv = poolCfg.phpEnv;
-        phpOptions = poolCfg.phpOptions + ''
-          error_log = ${poolCfg.errorLog}
-        '';
+        phpOptions = poolCfg.phpOptions // {
+          error_log = poolCfg.errorLog;
+        };
         phpPackage = poolCfg.fullPackage;
         # Errors go to the log, never into responses; admin values can't be changed with ini_set().
         settings =

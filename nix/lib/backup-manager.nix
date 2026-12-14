@@ -84,7 +84,9 @@ let
       if [[ "$user" == root ]]; then
         printf -v remote_command '%q' "db-dump-$site_name"
       else
-        printf -v remote_command 'sudo -n %q' "db-dump-$site_name"
+        # The sudo rule names the store path; sudo rejects the /run/current-system symlink.
+        # shellcheck disable=SC2016 # expanded by the remote shell
+        printf -v remote_command 'sudo -n "$(readlink -f "$(command -v %q)")"' "db-dump-$site_name"
       fi
       echo "Dumping the databases of $site_name on $destination into $out ..." >&2
       # shellcheck disable=SC2029 # $remote_command is quoted above for the remote shell

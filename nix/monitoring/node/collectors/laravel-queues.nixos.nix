@@ -183,6 +183,13 @@ in
   config = lib.mkIf (cfg.enable && sites != { }) {
     systemd.services.ts1997-laravel-queues = {
       description = "Measure Laravel queues for monitoring";
+      # Wait for databases restarted in the same switch; the timer fires immediately when added.
+      after = [
+        "postgresql.service"
+        "postgresql.target"
+        "mysql.service"
+      ]
+      ++ map (name: "redis-${name}.service") (lib.attrNames redisServers);
       path =
         with pkgs;
         [

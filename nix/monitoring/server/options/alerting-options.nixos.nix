@@ -33,7 +33,7 @@ in
     '';
 
     # Both may be set; alerts then go to both.
-    receiver = {
+    receivers = {
       slack.webhookFile = secretFile "File with the Slack incoming webhook URL human alerts are sent to.";
       discord.webhookFile = secretFile "File with the Discord webhook URL human alerts are sent to.";
     };

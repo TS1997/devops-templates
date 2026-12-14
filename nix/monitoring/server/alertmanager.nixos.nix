@@ -13,8 +13,8 @@ let
   # Alertmanager runs as a DynamicUser, so secrets come in via LoadCredential.
   credential = name: "/run/credentials/alertmanager.service/${name}";
 
-  slackFile = cfg.receiver.slack.webhookFile;
-  discordFile = cfg.receiver.discord.webhookFile;
+  slackFile = cfg.receivers.slack.webhookFile;
+  discordFile = cfg.receivers.discord.webhookFile;
   hasReceiver = slackFile != null || discordFile != null;
 
   templates = pkgs.replaceVars ./templates/notifications.tmpl { inherit (server) domain; };
@@ -41,7 +41,7 @@ in
         assertions = [
           {
             assertion = cfg.requireDelivery -> cfg.enable && hasReceiver;
-            message = "services.ts1997.monitoring.alerting.requireDelivery needs alerting enabled and receiver.slack or receiver.discord.";
+            message = "services.ts1997.monitoring.alerting.requireDelivery needs alerting enabled and receivers.slack or receivers.discord.";
           }
         ];
       }

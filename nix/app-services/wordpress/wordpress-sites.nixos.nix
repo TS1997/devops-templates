@@ -36,13 +36,24 @@ let
         name
         siteCfg
         ;
+    }
+    # Read by the bravomedia/nginx-cache-purge mu-plugin.
+    // lib.optionalAttrs (siteCfg.nginxCache.enable && siteCfg.nginxCache.purge.enable) {
+      NGINX_CACHE_PURGE_PATH = siteCfg.nginxCache.purge.pathPrefix;
     };
 
   mkLocations =
     name: siteCfg:
+    let
+      cache = import ../../services/nginx/fastcgi-cache.nixos.nix {
+        inherit lib name;
+        cacheCfg = siteCfg.nginxCache;
+      };
+    in
     import ./config/nginx-locations.nix {
       inherit config lib siteCfg;
       phpSocket = config.services.phpfpm.pools.${name}.socket;
+      fastcgiCacheConfig = cache.phpLocationConfig;
     };
 
   # Directories below `base` down to and including `path`, so intermediate
@@ -148,6 +159,7 @@ in
           basicAuthFile = siteCfg.basicAuthFile;
           basicAuth = siteCfg.basicAuth;
           user = siteCfg.user;
+          cache = siteCfg.nginxCache;
           locations = mkLocations name siteCfg;
         }) sites;
       };

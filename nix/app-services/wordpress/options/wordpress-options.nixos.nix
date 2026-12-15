@@ -27,5 +27,39 @@
     backup.paths = lib.mkDefault [ config.uploadsDir ];
 
     webRoot = lib.mkDefault "${config.currentDir}/public";
+
+    # WordPress does not emit `Cache-Control: public` by default, so FastCGI
+    # caching ignores `Cache-Control`/`Expires` and relies on cookie + URI
+    # bypasses (still respecting `Set-Cookie` to avoid leaking sessions).
+    nginxCache = {
+      ignoreHeaders = lib.mkDefault [
+        "Cache-Control"
+        "Expires"
+      ];
+      bypassUris = lib.mkDefault [
+        "/wp-admin/"
+        "/xmlrpc\\.php"
+        "/wp-.*\\.php"
+        "/feed/"
+        "/wp-json/"
+        "index\\.php"
+        "sitemap(_index)?\\.xml"
+        "/cart/"
+        "/basket/"
+        "/checkout/"
+        "/my-account/"
+      ];
+      bypassCookies = lib.mkDefault [
+        "comment_author"
+        "wordpress_[a-f0-9]+"
+        "wp-postpass"
+        "wordpress_no_cache"
+        "wordpress_logged_in"
+        "edd_items_in_cart"
+        "woocommerce_items_in_cart"
+        "woocommerce_cart_hash"
+        "wp_woocommerce_session_"
+      ];
+    };
   };
 }

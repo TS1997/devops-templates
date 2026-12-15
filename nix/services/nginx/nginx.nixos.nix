@@ -11,6 +11,20 @@ let
   # Basic auth is off when the realm evaluates to "off"; usable as default in other `map`s too.
   basicAuthRealm = "$ts1997_basic_auth_realm";
 
+  cacheHelpers = lib.mapAttrs (
+    name: siteCfg:
+    import ./fastcgi-cache.nixos.nix {
+      inherit lib name;
+      cacheCfg = siteCfg.cache;
+    }
+  ) cfg.virtualHosts;
+
+  cachedVhosts = lib.filterAttrs (_: siteCfg: siteCfg.cache.enable) cfg.virtualHosts;
+
+  cacheHttpConfig = lib.concatStringsSep "\n" (
+    lib.mapAttrsToList (name: _: cacheHelpers.${name}.httpConfig) cachedVhosts
+  );
+
   basicAuthConfig =
     name: siteCfg:
     let
@@ -100,26 +114,36 @@ in
           default "secured";
           ${lib.concatMapStrings (address: "${address} off;\n") cfg.basicAuthBypass}
         }
+        ${cacheHttpConfig}
       '';
 
       virtualHosts = lib.mkMerge [
-        (lib.mapAttrs (name: siteCfg: {
-          enableACME = true;
-          forceSSL = true;
-          serverName =
-            if (siteCfg.forceWWW && !(lib.hasPrefix "www." siteCfg.serverName)) then
-              "www.${siteCfg.serverName}"
-            else
-              siteCfg.serverName;
-          serverAliases = siteCfg.serverAliases;
-          root = siteCfg.root;
-          extraConfig = basicAuthConfig name siteCfg + siteCfg.extraConfig;
-          locations = (siteCfg.locations) // {
-            "~ /\\.(?!well-known).*" = {
-              extraConfig = "deny all;";
-            };
-          };
-        }) cfg.virtualHosts)
+        (lib.mapAttrs (
+          name: siteCfg:
+          let
+            cache = cacheHelpers.${name};
+          in
+          {
+            enableACME = true;
+            forceSSL = true;
+            serverName =
+              if (siteCfg.forceWWW && !(lib.hasPrefix "www." siteCfg.serverName)) then
+                "www.${siteCfg.serverName}"
+              else
+                siteCfg.serverName;
+            serverAliases = siteCfg.serverAliases;
+            root = siteCfg.root;
+            extraConfig = basicAuthConfig name siteCfg + cache.serverConfig + siteCfg.extraConfig;
+            locations =
+              siteCfg.locations
+              // cache.purgeLocations
+              // {
+                "~ /\\.(?!well-known).*" = {
+                  extraConfig = "deny all;";
+                };
+              };
+          }
+        ) cfg.virtualHosts)
 
         # WWW redirects
         (lib.mkMerge (

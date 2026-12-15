@@ -81,5 +81,12 @@
       20000
       + lib.mod (lib.fromHexString (builtins.substring 0 7 (builtins.hashString "sha256" name))) 10000
     );
+
+    # Laravel stays opt-in (`ignoreHeaders = []`) so Nginx respects
+    # `Cache-Control` and `Set-Cookie` unless a route explicitly allows public caching.
+    nginxCache.bypassUris = lib.mkDefault [
+      "^/livewire/"
+      "^/up$"
+    ];
   };
 }

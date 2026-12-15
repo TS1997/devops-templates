@@ -109,6 +109,15 @@
       description = "Basic auth users and passwords (stored in the Nix store); ignored when `basicAuthFile` is set.";
     };
 
+    nginxCache = lib.mkOption {
+      # Use lib.types.submodule here instead of util.submodule to avoid circular dependency
+      type = lib.types.submodule {
+        imports = [ ../../services/nginx/options/nginx-cache-options.nixos.nix ];
+      };
+      default = { };
+      description = "Nginx FastCGI page cache configuration for this site.";
+    };
+
     database = lib.mkOption {
       # Use lib.types.submodule here instead of util.submodule to avoid circular dependency
       type = lib.types.submodule {

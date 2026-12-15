@@ -32,6 +32,14 @@
       };
       description = "Basic auth users and passwords (stored in the Nix store); ignored when `basicAuthFile` is set.";
     };
+
+    cache = lib.mkOption {
+      type = lib.types.submodule {
+        imports = [ ./nginx-cache-options.nixos.nix ];
+      };
+      default = { };
+      description = "Nginx FastCGI page cache configuration for this virtual host.";
+    };
   };
 
   config = {

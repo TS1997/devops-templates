@@ -12,9 +12,16 @@ let
 
   mkLocations =
     name: siteCfg:
+    let
+      cache = import ../../services/nginx/fastcgi-cache.nixos.nix {
+        inherit lib name;
+        cacheCfg = siteCfg.nginxCache;
+      };
+    in
     import ./config/nginx-locations.nix {
       inherit config siteCfg;
       phpSocket = config.services.phpfpm.pools.${name}.socket;
+      fastcgiCacheConfig = cache.phpLocationConfig;
     };
 
   # "a/b/c" -> [ "a" "a/b" "a/b/c" ], so parents aren't created as root.
@@ -84,6 +91,7 @@ in
     services.ts1997.nginx = {
       enable = true;
       virtualHosts = lib.mapAttrs (name: siteCfg: {
+        cache = siteCfg.nginxCache;
         serverName = siteCfg.domain;
         serverAliases = siteCfg.extraDomains;
         root = siteCfg.webRoot;

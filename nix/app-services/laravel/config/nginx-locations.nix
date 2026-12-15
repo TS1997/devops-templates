@@ -2,6 +2,7 @@
   config,
   siteCfg,
   phpSocket,
+  fastcgiCacheConfig ? "",
   ...
 }:
 let
@@ -25,6 +26,7 @@ in
       fastcgi_read_timeout ${toString (siteCfg.maxExecutionTime + 60)}s;
       fastcgi_buffer_size 128k;
       fastcgi_buffers 16 64k;
+      ${fastcgiCacheConfig}
       fastcgi_busy_buffers_size 256k;
     '';
   };

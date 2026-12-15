@@ -3,6 +3,7 @@
   lib,
   siteCfg,
   phpSocket,
+  fastcgiCacheConfig ? "",
   ...
 }:
 let
@@ -40,6 +41,7 @@ in
       fastcgi_param DOCUMENT_ROOT $realpath_root;
       fastcgi_index index.php;
       fastcgi_hide_header X-Powered-By;
+      ${fastcgiCacheConfig}
       fastcgi_read_timeout ${toString (siteCfg.maxExecutionTime + 60)}s;
     '';
   };

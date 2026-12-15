@@ -33,7 +33,7 @@
       description = "Time after which unaccessed cached entries are evicted (`inactive=`).";
     };
 
-    valid = lib.mkOption {
+    httpCodesCacheDuration = lib.mkOption {
       type = lib.types.attrsOf lib.types.str;
       # 302 is left out: `wp_redirect()` defaults to 302 and is often per-user.
       default = {

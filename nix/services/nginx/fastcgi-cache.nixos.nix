@@ -61,9 +61,9 @@ let
     + "\n"
   );
 
-  validLines = lib.mapAttrsToList (
+  httpCodesCacheDuration = lib.mapAttrsToList (
     statusCodes: duration: "fastcgi_cache_valid ${statusCodes} ${duration};"
-  ) cacheCfg.valid;
+  ) cacheCfg.httpCodesCacheDuration;
 
   phpLocationConfig = lib.optionalString cacheCfg.enable (
     lib.concatStringsSep "\n" (
@@ -74,7 +74,7 @@ let
           "fastcgi_cache_bypass ${skipVar};"
           "fastcgi_no_cache ${skipVar};"
         ]
-        ++ validLines # Det är måste vi ändra, det är inte "valid" på det sätt som den kommunicerar
+        ++ httpCodesCacheDuration
         ++ lib.optional (
           cacheCfg.ignoreHeaders != [ ]
         ) "fastcgi_ignore_headers ${lib.concatStringsSep " " cacheCfg.ignoreHeaders};"

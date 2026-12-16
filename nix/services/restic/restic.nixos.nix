@@ -13,9 +13,11 @@ let
 
   dumpCommand =
     name: db:
-    "${
-      lib.getExe config.services.ts1997.${db.driver}.dumpScript
-    } ${lib.escapeShellArg db.name} > ${lib.escapeShellArg "${dumpDir name}/${db.name}.${db.driver}.sql"}";
+    "${lib.getExe config.services.ts1997.${db.driver}.dumpScript} ${
+      lib.escapeShellArgs (
+        [ db.name ] ++ map (table: "--exclude-table-data=${table}") db.excludeTableData
+      )
+    } > ${lib.escapeShellArg "${dumpDir name}/${db.name}.${db.driver}.sql"}";
 
   jobOptions = {
     options = {
@@ -45,6 +47,12 @@ let
               name = lib.mkOption {
                 type = lib.types.str;
                 description = "Name of the database to dump.";
+              };
+              excludeTableData = lib.mkOption {
+                type = lib.types.listOf lib.types.str;
+                default = [ ];
+                example = [ "rasters" ];
+                description = "pgsql only: tables (pg_dump patterns) whose rows are left out of the dump. Their schema is still dumped, so a restore keeps the empty tables.";
               };
             };
           }
@@ -149,6 +157,10 @@ in
         map (db: {
           assertion = config.services.ts1997.${db.driver}.enable;
           message = "services.ts1997.restic.jobs.${name}: database ${db.name} needs services.ts1997.${db.driver}.enable.";
+        }) job.databases
+        ++ map (db: {
+          assertion = db.excludeTableData == [ ] || db.driver == "pgsql";
+          message = "services.ts1997.restic.jobs.${name}: excludeTableData is only supported for pgsql (database ${db.name}).";
         }) job.databases
       ) cfg.jobs
     );

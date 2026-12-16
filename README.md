@@ -87,7 +87,7 @@ jobs:
 
 ## Backups and database dumps
 
-On a server, `backup.enable = true` on a `laravelSites`/`wordpressSites` entry adds a nightly restic job to `<services.ts1997.restic.repositoryBase>/<site>`. It backs up `backup.paths` (Laravel: `shared/storage/app`, WordPress: the uploads directory) and, unless `backup.database = false`, a fresh dump of the site's database. Each site gets two root-only commands:
+On a server, `backup.enable = true` on a `laravelSites`/`wordpressSites` entry adds a nightly restic job to `<services.ts1997.restic.repositoryBase>/<site>`. It backs up `backup.paths` (Laravel: `shared/storage/app`, WordPress: the uploads directory) and, unless `backup.database = false`, a fresh dump of the site's database. On pgsql, `backup.excludeTableData = [ "<table>" ]` leaves those tables' rows out of the dump (their schema is kept), e.g. for large data that can be re-imported. Each site gets two root-only commands:
 
 - `restic-<site>`: restic with the job's repository and credentials, e.g. `restic-<site> snapshots`.
 - `db-dump-<site>`: dumps the site's database now and writes it as a gzipped tar to stdout. Installed for every site with a database, also without `backup.enable`. The site's user may also run it with `sudo` (no password, no arguments), but only by its resolved store path: `sudo "$(readlink -f "$(command -v db-dump-<site>)")"`.

@@ -193,6 +193,7 @@ in
         inherit (siteCfg.backup) paths exclude;
         databases = lib.optional (siteCfg.database.enable && siteCfg.backup.database) {
           inherit (siteCfg.database) driver name;
+          inherit (siteCfg.backup) excludeTableData;
         };
       }) backupSites;
 

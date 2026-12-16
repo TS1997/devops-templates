@@ -90,6 +90,13 @@
             default = true;
             description = "Whether to dump and back up the site's database (when database.enable is set). Disable for sites sharing another site's database.";
           };
+
+          excludeTableData = lib.mkOption {
+            type = lib.types.listOf lib.types.str;
+            default = [ ];
+            example = [ "rasters" ];
+            description = "pgsql only: tables whose rows are left out of the backup's database dump (schema is kept). For large data that can be re-imported.";
+          };
         };
       };
       default = { };

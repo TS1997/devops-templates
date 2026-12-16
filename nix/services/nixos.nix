@@ -9,5 +9,6 @@
     ./gunicorn/gunicorn.nixos.nix
     ./restic/restic.nixos.nix
     ./openbao/openbao.nixos.nix
+    ./fail2ban/fail2ban.nixos.nix
   ];
 }

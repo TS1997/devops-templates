@@ -110,6 +110,11 @@ services.ts1997.laravelSite.hosts = {
 
 Both look up `host` and `siteName` for `ENV`. `pull-app-db` connects as the entry's `user` (default `siteName`) and runs `sudo db-dump-<site>`; `pull-app-backup` connects as `root@host`. For other servers use `pull-db [USER@]HOST SITENAME [ENV]` (default user root) and `pull-backup [--db-only] HOST SITENAME [ENV] [SNAPSHOT]` (also available as `nix run github:ts1997/devops-templates#pull-db`/`#pull-backup`). Dumps are named `<database>.<driver>.sql`. In a restored snapshot they are under `var/backup/restic-dumps/<site>/`. `backups/` gets a `.gitignore` so nothing is committed.
 
+## fail2ban
+
+`services.ts1997.fail2ban.enable = true` bans SSH brute force (`sshd`, aggressive mode) and, when nginx runs, scanners and auth failures (`nginx-http-auth`, `nginx-forbidden`, `nginx-limit-req`, `nginx-botsearch`, `nginx-bad-request`). Bans start at 1 hour and double for repeat offenders across all jails, up to a week. Cloudflare's ranges are never banned; add your own with `services.ts1997.fail2ban.ignoreIP`. nginx sees Cloudflare's address for proxied domains, so the nginx jails mostly catch traffic sent straight to the server's IP.
+On a monitored host (`services.ts1997.monitoring.node`), current bans, new bans and failures per jail appear on the server dashboard under Diagnostics → fail2ban.
+
 ## Shared secrets
 
 The `people` list and `masterPubkey` (the passphrase protected break-glass key `secrets/master.age`) in `nix/lib/master-identity.nix` are the recipients for all team secrets. Deploy repos such as terraflake use them through `devops-templates.lib.masterIdentity` and do the host rekeying themselves.
@@ -132,9 +137,9 @@ services.ts1997.tokens.variables = [ "composer_auth:COMPOSER_AUTH" ];
 
 App options set these by default:
 
-| Option                 | Exports                                                                         | Default                                        |
-| ---------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `composer.auth.enable` | `composer_auth` → `COMPOSER_AUTH`                                               | on for Laravel site/package and WordPress      |
+| Option                 | Exports                                                                        | Default                                        |
+| ---------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------- |
+| `composer.auth.enable` | `composer_auth` → `COMPOSER_AUTH`                                              | on for Laravel site/package and WordPress      |
 | `nodejs.auth.enable`   | `bravo_npm_token` → `BRAVO_NPM_TOKEN`, `ts1997_npm_token` → `TS1997_NPM_TOKEN` | on for Laravel site/package, off for WordPress |
 
 e.g. `services.ts1997.laravelSite.nodejs.auth.enable = false;`. The npm tokens are read by the project's committed `.npmrc`:

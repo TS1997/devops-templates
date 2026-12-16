@@ -69,6 +69,7 @@ in
     ./collectors/backups.nixos.nix
     ./collectors/certificates.nixos.nix
     ./collectors/disk-usage.nixos.nix
+    ./collectors/fail2ban.nixos.nix
     ./collectors/laravel-queues.nixos.nix
     ./logs.nixos.nix
     ./faro/faro.nixos.nix

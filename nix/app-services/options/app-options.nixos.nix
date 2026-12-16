@@ -5,7 +5,10 @@
   ...
 }:
 {
-  imports = [ ../../monitoring/options/site-monitoring-options.nixos.nix ];
+  imports = [
+    ../../monitoring/options/site-monitoring-options.nixos.nix
+    ./openbao.nixos.nix
+  ];
 
   options = {
     envSecretsFile = lib.mkOption {

@@ -5,7 +5,10 @@
   ...
 }:
 {
-  imports = [ ../../../monitoring/options/site-monitoring-options.nixos.nix ];
+  imports = [
+    ../../../monitoring/options/site-monitoring-options.nixos.nix
+    ../../options/openbao.nixos.nix
+  ];
 
   options = {
     enable = lib.mkEnableOption "this static site";

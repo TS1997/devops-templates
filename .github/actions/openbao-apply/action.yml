@@ -1,0 +1,48 @@
+# Runs a deploy repo's `openbao-apply` (devops-templates lib.openbao.mkAccessPackages
+# with `applyFrom` set) as the GitHub Actions job. Run it after flake-setup in a
+# job with `permissions: id-token: write` that matches `applyFrom`:
+#
+#   - uses: TS1997/devops-templates/.github/actions/openbao-apply@master
+#
+# An admin runs `nix run .#openbao-apply` once first: that creates the mounts
+# and the `openbao-apply` role this action logs in with.
+
+name: OpenBao apply
+description: Apply the flake's declared OpenBao access configuration
+
+inputs:
+  package:
+    description: Flake installable of the openbao-apply package
+    required: false
+    default: .#openbao-apply
+
+runs:
+  using: composite
+  steps:
+    - name: Apply OpenBao access
+      shell: bash
+      env:
+        PACKAGE: ${{ inputs.package }}
+      run: |
+        set -euo pipefail
+        set +x
+        if [[ -z ${ACTIONS_ID_TOKEN_REQUEST_URL:-} ]]; then
+          echo "::error::openbao-apply needs 'permissions: id-token: write' on the job"
+          exit 1
+        fi
+        manifest=$(nix build --no-link --print-out-paths "$PACKAGE.manifest")
+        BAO_ADDR=$(jq -er '.address' "$manifest")
+        export BAO_ADDR
+
+        jwt=$(curl -fsS -H @<(printf 'Authorization: bearer %s\n' "$ACTIONS_ID_TOKEN_REQUEST_TOKEN") \
+          "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=openbao-apply" | jq -er '.value')
+        echo "::add-mask::$jwt"
+        BAO_TOKEN=$(jq -n --arg jwt "$jwt" '{role: "openbao-apply", jwt: $jwt}' |
+          curl -fsS -X POST --data @- "$BAO_ADDR/v1/auth/github-actions/login" |
+          jq -er '.auth.client_token')
+        unset jwt
+        echo "::add-mask::$BAO_TOKEN"
+        export BAO_TOKEN
+        trap 'curl -fsS -X POST -H @<(printf "X-Vault-Token: %s\n" "$BAO_TOKEN") "$BAO_ADDR/v1/auth/token/revoke-self" > /dev/null || true' EXIT
+
+        nix run "$PACKAGE"

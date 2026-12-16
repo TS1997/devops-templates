@@ -1,5 +1,7 @@
 {
   config = {
+    services.ts1997.openbao.address = "https://credentials.bravomedia.se";
+
     services.ts1997.laravelPackage = {
       enable = true;
       # BEGIN FILAMENT_ASSETS

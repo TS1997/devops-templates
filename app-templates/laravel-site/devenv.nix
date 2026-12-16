@@ -4,6 +4,8 @@ let
 in
 {
   config = {
+    services.ts1997.openbao.address = "https://credentials.bravomedia.se";
+
     services.ts1997.laravelSite = {
       enable = true;
       appName = siteName;

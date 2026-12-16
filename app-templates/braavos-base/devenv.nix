@@ -15,6 +15,8 @@ in
   config = {
     name = name;
 
+    services.ts1997.openbao.address = "https://credentials.bravomedia.se";
+
     services.ts1997.wordpressSite = {
       enable = true;
       domain = "${name}.test";
@@ -51,7 +53,10 @@ in
       };
     };
 
-    packages = [ pkgs.git pkgs.wp-cli ];
+    packages = [
+      pkgs.git
+      pkgs.wp-cli
+    ];
 
     scripts.init-assets.exec = ''
       echo "Kopiera bilder från data/uploads till public/content/uploads"

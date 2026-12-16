@@ -1,12 +1,14 @@
 {
   config,
   lib,
+  pkgs,
   util,
   ...
 }:
 let
   cfg = config.services.ts1997.openbao;
   socket = "/run/openbao/openbao.sock";
+  auditLog = "/var/log/openbao/audit.log";
   autoUnseal = cfg.autoUnseal.keyFile != null;
 in
 {
@@ -23,8 +25,20 @@ in
     services.openbao = {
       enable = true;
       package = cfg.package;
+      plugins = [ pkgs.openbaoPlugins.auth-github ];
       settings = {
         inherit (cfg) ui;
+        audit = [
+          {
+            file.local-audit = {
+              description = "Private local audit log";
+              options = {
+                file_path = auditLog;
+                mode = "0600";
+              };
+            };
+          }
+        ];
         seal = lib.mkIf autoUnseal {
           static = {
             current_key_id = cfg.autoUnseal.keyId;
@@ -50,10 +64,23 @@ in
       };
     };
 
-    # DynamicUser can't read root-owned secrets, so hand the key over as a systemd credential.
-    systemd.services.openbao.serviceConfig.LoadCredential = lib.mkIf autoUnseal [
-      "unseal-key:${cfg.autoUnseal.keyFile}"
-    ];
+    systemd.services.openbao.serviceConfig = {
+      LogsDirectory = "openbao";
+      LogsDirectoryMode = "0700";
+      # DynamicUser can't read root-owned secrets, so hand the key over as a systemd credential.
+      LoadCredential = lib.mkIf autoUnseal [ "unseal-key:${cfg.autoUnseal.keyFile}" ];
+    };
+
+    services.logrotate.settings.openbao = {
+      files = [ auditLog ];
+      frequency = "daily";
+      rotate = 30;
+      compress = true;
+      delaycompress = true;
+      missingok = true;
+      nocreate = true;
+      postrotate = "${pkgs.systemd}/bin/systemctl kill -s HUP --kill-whom=main openbao.service";
+    };
 
     environment.systemPackages = [ cfg.package ];
     environment.variables.BAO_ADDR = "unix://${socket}";

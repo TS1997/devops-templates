@@ -91,10 +91,13 @@ in
           path = mkPackages siteCfg;
           script = startCommand siteCfg;
 
+          # Bundle paths inertia-laravel's BundleDetector looks for (v3 builds app.js from app.tsx).
           unitConfig.ConditionPathExists = [
             "${siteCfg.currentDir}/artisan"
             "|${siteCfg.currentDir}/bootstrap/ssr/ssr.mjs"
             "|${siteCfg.currentDir}/bootstrap/ssr/ssr.js"
+            "|${siteCfg.currentDir}/bootstrap/ssr/app.mjs"
+            "|${siteCfg.currentDir}/bootstrap/ssr/app.js"
           ];
 
           serviceConfig = {

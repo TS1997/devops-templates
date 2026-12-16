@@ -46,6 +46,11 @@ runs:
         # Split the switches like a shell would (quotes, no expansion), without eval.
         mapfile -d '' switches < <(python3 -c 'import os, shlex, sys; sys.stdout.write("".join(a + "\0" for a in shlex.split(os.environ["SWITCHES"])))')
 
+        destination="$REMOTE_USER@$REMOTE_HOST:$REMOTE_PATH"
+        # One line per transferred file: "<file> -> <remote path>/<file>" (% escaped for rsync).
+        out_format="%n -> ${REMOTE_PATH//%/%%}%n"
+
         rsync "${switches[@]}" \
+          --out-format="$out_format" \
           -e "ssh -i $key_file -o BatchMode=yes -o StrictHostKeyChecking=accept-new" \
-          -- "$SOURCE" "$REMOTE_USER@$REMOTE_HOST:$REMOTE_PATH"
+          -- "$SOURCE" "$destination"

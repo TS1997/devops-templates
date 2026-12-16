@@ -93,14 +93,14 @@ jobs:
 
             # Only the build output is uploaded.
             - name: Deploy to server via rsync
-              uses: burnett01/rsync-deployments@2cbb5ed94b73d111d07a40b071b1c7d3c0272435 # 9.0.2
+              uses: TS1997/devops-templates/.github/actions/rsync@master
               with:
                   switches: -avzr --delete ${{ steps.release.outputs.rsync-args }}
                   path: ${{ inputs.build_dir }}/
-                  remote_path: ${{ steps.release.outputs.remote-path }}
-                  remote_host: ${{ steps.target.outputs.host }}
-                  remote_user: ${{ steps.target.outputs.user }}
-                  remote_key: ${{ secrets.SSH_KEY }}
+                  remote-path: ${{ steps.release.outputs.remote-path }}
+                  host: ${{ steps.target.outputs.host }}
+                  user: ${{ steps.target.outputs.user }}
+                  key: ${{ secrets.SSH_KEY }}
 
             - name: Activate release
               if: steps.release.outputs.id != ''

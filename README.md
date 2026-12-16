@@ -54,6 +54,10 @@ Manual rollback on the server: `ln -sfn "$(cat ~/current/.previous)" ~/current.t
 
 `services.ts1997.staticSites.<name>` on the server serves `~/current` with nginx. In the site repo, `services.ts1997.staticSite` (devenv) sets up Node.js and `hosts`, and `static-deploy.yml` runs `npm run build` and deploys only `build_dir` (default `dist`) as a release. Nothing is shared between releases.
 
+### npm packages
+
+A package repo enables `services.ts1997.nodejs` (`enable`, `install.enable`, `auth.enable`) in its devenv.nix and commits the `.npmrc` that names its registry. `npm-publish.yml`, called for a tag, runs `npm run build` (`npm_build_script`), sets the version to the tag name and runs `npm publish`. It requires `CI_AGE_KEY`, which provides the npm tokens.
+
 ### Symfony sites
 
 `services.ts1997.symfonySites.<name>` on the server serves `~/current/public` with PHP-FPM, where only `index.php` is executable. `.env` (`APP_ENV`/`APP_DEBUG` plus `env` and `envSecretsFile`) is written to `~/shared`, and `sharedDirs` creates directories in `~/shared` for the deploy's `shared_paths`. Database and Redis provisioning isn't supported yet.
@@ -171,7 +175,7 @@ Use the same key (`composer_auth`) to get this merge. A different key mapped to 
 
 The shared file is also encrypted to the CI key (`ciPubkey`, GitHub secret `CI_AGE_KEY`):
 
-- `laravel-deploy.yml` / `wordpress-deploy.yml` / `symfony-deploy.yml` / `laravel-publish-types.yml`: require `CI_AGE_KEY`. `devenv-setup` then exports the same variables in CI and masks them. There is no separate `AUTH_JSON` secret; `COMPOSER_AUTH` comes from `composer_auth`.
+- `laravel-deploy.yml` / `wordpress-deploy.yml` / `symfony-deploy.yml` / `laravel-publish-types.yml` / `npm-publish.yml`: require `CI_AGE_KEY`. `devenv-setup` then exports the same variables in CI and masks them. There is no separate `AUTH_JSON` secret; `COMPOSER_AUTH` comes from `composer_auth`.
 - terraflake: `mkTokenScripts { extraTokensJsonAgeFilePaths = [ devops-templates.lib.sharedTokensFile ]; ... }` merges it with terraflake's own bundle, so `tokenVariablePairs` can use its keys. Its `tokens` script prints `export` lines (the dev shell runs `eval "$(tokens)"`), or with `--github-env` masks the values and appends them to `$GITHUB_ENV` (CI).
 
 After changing `nix/lib/master-identity.nix`, run `agenix update-masterkeys`, push, and run `nix flake update devops-templates` followed by `agenix update-masterkeys && agenix rekey -a` in terraflake.

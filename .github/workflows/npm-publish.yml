@@ -1,0 +1,72 @@
+name: npm Publish
+
+on:
+  workflow_call:
+    inputs:
+      npm_build_script:
+        required: false
+        default: "build"
+        type: string
+        description: "npm script that builds the package before it is published."
+      environment:
+        required: false
+        default: "production"
+        type: string
+        description: "Environment to run workflow in."
+
+    secrets:
+      CI_AGE_KEY:
+        # Decrypts the shared tokens (services.ts1997.nodejs.auth.enable) read
+        # by the package's committed .npmrc.
+        required: true
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    concurrency:
+      group: npm-publish-${{ github.repository }}-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Resolve package version
+        id: version
+        shell: bash
+        run: |
+          if [ "$GITHUB_REF_TYPE" != "tag" ]; then
+            echo "::error::This workflow must run for a tag so the npm package version can be resolved."
+            exit 1
+          fi
+
+          echo "version=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Setup devenv
+        uses: TS1997/devops-templates/.github/actions/devenv-setup@master
+        with:
+          age-key: ${{ secrets.CI_AGE_KEY }}
+
+      - name: Build package
+        uses: TS1997/devops-templates/.github/actions/npm-build@master
+        with:
+          npm-build-script: ${{ inputs.npm_build_script }}
+
+      - name: Publish package
+        shell: devenv-run {0}
+        env:
+          PACKAGE_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          npm version "$PACKAGE_VERSION" --no-git-tag-version --allow-same-version
+          npm publish
+
+      - name: Publish summary
+        if: always()
+        run: |
+          if [ "${{ job.status }}" = "success" ]; then
+            echo "Published version ${{ steps.version.outputs.version }}"
+          else
+            echo "Failed to publish npm package."
+          fi

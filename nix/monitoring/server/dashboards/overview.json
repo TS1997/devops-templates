@@ -1702,7 +1702,20 @@
         ]
       }
     },
-    "links": [],
+    "links": [
+      {
+        "title": "Errors",
+        "type": "link",
+        "icon": "dashboard",
+        "tooltip": "",
+        "url": "/d/ts1997-errors/errors",
+        "tags": [],
+        "asDropdown": false,
+        "targetBlank": false,
+        "includeVars": false,
+        "keepTime": true
+      }
+    ],
     "liveNow": false,
     "preload": false,
     "tags": ["ts1997"],

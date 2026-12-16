@@ -95,6 +95,11 @@ let
     environments = lib.listToAttrs (map (app: lib.nameValuePair app.name app.environment) apps);
   };
 
+  faro = import ./faro/faro-config.nixos.nix {
+    inherit lib pkgs;
+    applications = apps;
+  };
+
   alloyConfig =
     pkgs.runCommand "ts1997-alloy" { nativeBuildInputs = [ config.services.alloy.package ]; }
       ''
@@ -102,6 +107,7 @@ let
         for source in ${./alloy}/*.alloy; do
           alloy fmt "$source" > "$out/$(basename "$source")"
         done
+        alloy fmt ${faro.receivers} > "$out/faro-receivers.alloy"
         alloy validate "$out"
       '';
 in
@@ -122,6 +128,8 @@ in
         "alloy/ts1997-files.alloy".source = "${alloyConfig}/files.alloy";
         "alloy/ts1997-dated.alloy".source = "${alloyConfig}/dated.alloy";
         "alloy/ts1997-pipeline.alloy".source = "${alloyConfig}/pipeline.alloy";
+        "alloy/ts1997-faro.alloy".source = "${alloyConfig}/faro.alloy";
+        "alloy/ts1997-faro-receivers.alloy".source = "${alloyConfig}/faro-receivers.alloy";
         "alloy/ts1997-targets.json".text = builtins.toJSON targets;
         "alloy/ts1997-dated-targets.json".text = builtins.toJSON datedTargets;
         "alloy/ts1997-lookups.json".text = builtins.toJSON lookups;
@@ -181,7 +189,7 @@ in
         metricRelabelConfigs = [
           {
             source_labels = [ "__name__" ];
-            regex = "loki_write_.+|loki_process_dropped_lines_total|loki_source_file_.+|loki_source_journal_.+|alloy_build_info|alloy_component_controller_running_components";
+            regex = "loki_write_.+|loki_process_dropped_lines_total|loki_source_file_.+|loki_source_journal_.+|alloy_build_info|alloy_component_controller_running_components|ts1997_log_errors_total|faro_receiver_(exceptions|logs|events|exporter_errors)_total";
             action = "keep";
           }
         ];

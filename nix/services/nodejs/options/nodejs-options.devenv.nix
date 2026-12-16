@@ -5,7 +5,7 @@
 
     install.enable = lib.mkEnableOption "Enable automatic installation of Node.js dependencies.";
 
-    auth.enable = lib.mkEnableOption "Export the shared npm registry token (bravo_npm_token in devops-templates secrets) as BRAVO_NPM_TOKEN, for use in .npmrc.";
+    auth.enable = lib.mkEnableOption "Export the shared npm registry tokens (bravo_npm_token and ts1997_npm_token in devops-templates secrets) as BRAVO_NPM_TOKEN and TS1997_NPM_TOKEN, for use in .npmrc.";
 
     package = lib.mkOption {
       type = lib.types.package;

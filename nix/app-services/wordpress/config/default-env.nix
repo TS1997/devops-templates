@@ -37,6 +37,9 @@ in
 
   SMTP_HOST = if (mailpitCfg != null && mailpitCfg.enable) then mailpitCfg.smtp.host else "127.0.0.1";
   SMTP_PORT = if (mailpitCfg != null && mailpitCfg.enable) then mailpitPorts.smtp.value else 1025;
+
+  # Collector of @ts1997/error-tracking, proxied by nginx with monitoring.frontend (monitoring/node/faro).
+  ERROR_TRACKING_URL = if siteCfg.monitoring.frontend.enable or false then "/_faro/collect" else null;
 }
 // lib.optionalAttrs siteCfg.opensearch.enable {
   EP_HOST = opensearchCfg.url;

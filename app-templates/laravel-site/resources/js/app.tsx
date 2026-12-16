@@ -1,5 +1,6 @@
 import './bootstrap';
 import { createInertiaApp } from '@inertiajs/react';
+import { initErrorTracking } from '@ts1997/error-tracking';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
@@ -8,6 +9,8 @@ import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+
+initErrorTracking();
 
 createInertiaApp({
   title: (title) => (title ? `${title} - ${appName}` : appName),

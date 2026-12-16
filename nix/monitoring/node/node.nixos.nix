@@ -71,6 +71,7 @@ in
     ./collectors/disk-usage.nixos.nix
     ./collectors/laravel-queues.nixos.nix
     ./logs.nixos.nix
+    ./faro/faro.nixos.nix
   ];
 
   options.services.ts1997.monitoring.node = lib.mkOption {
@@ -98,6 +99,7 @@ in
                 removeAttrs app [
                   "directory"
                   "logFiles"
+                  "frontend"
                 ]
               ) cfg.applications;
             }

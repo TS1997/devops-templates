@@ -5,6 +5,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
+    @if (config('services.error_tracking.url'))
+        <meta name="error-tracking" content="{{ config('services.error_tracking.url') }}" data-environment="{{ app()->environment() }}" data-release="{{ config('services.error_tracking.release') }}">
+    @endif
+
     {{-- Inline script to detect system dark mode preference and apply it immediately --}}
     <script>
         (function() {

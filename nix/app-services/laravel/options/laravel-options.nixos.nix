@@ -73,8 +73,13 @@
 
     webRoot = lib.mkDefault "${config.currentDir}/public";
 
-    # Laravel 11+'s health route (`health: '/up'` in bootstrap/app.php).
-    monitoring.http.path = lib.mkDefault "/up";
+    monitoring = {
+      # Laravel 11+'s health route (`health: '/up'` in bootstrap/app.php).
+      http.path = lib.mkDefault "/up";
+
+      # Vite's output; build with `build.sourcemap = 'hidden'` to deploy the maps.
+      frontend.sourcemaps = lib.mkDefault { "/build/" = "${config.webRoot}/build"; };
+    };
 
     # Derived from the site name so it stays stable when other sites are added.
     inertiaSsr.port = lib.mkDefault (

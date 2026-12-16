@@ -29,5 +29,14 @@ in
       labels.severity = "${production}warning{{ else }}info{{ end }}";
       annotations.summary = "The oldest queued job of {{ $labels.application }} on {{ $labels.server }} has waited {{ $value | humanizeDuration }}.";
     };
+    ApplicationErrors = {
+      enable = anyHostExports "alloy";
+      # Error lines of the application's logs, services and browsers; nginx's own are HighServerErrorRate's.
+      expr = ''
+        sum by (server, application, environment, component) (increase(ts1997_log_errors_total{application!="", component!="nginx"}[15m]))
+        > 5'';
+      labels.severity = "${production}warning{{ else }}info{{ end }}";
+      annotations.summary = "{{ $labels.application }} on {{ $labels.server }} logged {{ $value | humanize }} errors ({{ $labels.component }}) in the last 15 minutes.";
+    };
   };
 }

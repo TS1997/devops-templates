@@ -72,6 +72,24 @@ loki.process "applications" {
 	stage.label_drop {
 		values = ["vhost", "database", "level", "log_format"]
 	}
+
+	// Labelled like the stream; alerted on by rules/applications.nix.
+	stage.template {
+		source   = "is_error"
+		template = `{{ if has (toString .level) (list "error" "critical") }}true{{ end }}`
+	}
+
+	stage.metrics {
+		metric.counter {
+			name              = "log_errors_total"
+			prefix            = "ts1997_"
+			description       = "Log lines at level error or critical."
+			source            = "is_error"
+			value             = "true"
+			action            = "inc"
+			max_idle_duration = "24h"
+		}
+	}
 	forward_to = [loki.write.monitoring.receiver]
 }
 

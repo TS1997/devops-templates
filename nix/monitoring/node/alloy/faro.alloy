@@ -1,0 +1,26 @@
+// Browser telemetry from the sites' Faro receivers (ts1997-faro-receivers.alloy), as logfmt lines.
+loki.process "faro" {
+	// Page URLs and stack frames can carry tokens in the query string or fragment; a frame's :line:column stays.
+	stage.replace {
+		expression = `https?://[^\s"?#]*[?#]([^\s"\\]*?)(?::\d+:\d+)?(?:[\s"\\)]|$)`
+		replace    = "redacted"
+	}
+
+	stage.logfmt {
+		mapping = {faro_level = "level", session_id = "", app_release = ""}
+	}
+
+	stage.template {
+		source   = "level"
+		template = `{{ if eq .kind "exception" }}error{{ else if eq .kind "log" }}{{ or (get (dict "log" "info" "trace" "debug") (toString .faro_level)) .faro_level }}{{ else }}info{{ end }}`
+	}
+
+	stage.labels {
+		values = {level = ""}
+	}
+
+	stage.structured_metadata {
+		values = {session_id = "", app_release = ""}
+	}
+	forward_to = [loki.process.applications.receiver]
+}

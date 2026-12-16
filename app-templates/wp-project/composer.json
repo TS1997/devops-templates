@@ -36,6 +36,7 @@
   },
   "require": {
     "php": "^8.3",
+    "bravomedia/error-tracking": "@dev",
     "inpsyde/wp-translation-downloader": "^2.5",
     "oscarotero/env": "^2.1",
     "roots/bedrock-autoloader": "^1.0",

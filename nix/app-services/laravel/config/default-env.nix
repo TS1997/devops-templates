@@ -107,4 +107,7 @@ in
 
   INERTIA_SSR_ENABLED = siteCfg.inertiaSsr.enable;
   INERTIA_SSR_URL = ssrUrl;
+
+  # Collector of @ts1997/error-tracking, proxied by nginx with monitoring.frontend (monitoring/node/faro).
+  ERROR_TRACKING_URL = if siteCfg.monitoring.frontend.enable or false then "/_faro/collect" else null;
 }

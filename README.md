@@ -128,16 +128,18 @@ services.ts1997.tokens.variables = [ "composer_auth:COMPOSER_AUTH" ];
 
 App options set these by default:
 
-| Option                 | Exports                               | Default                                        |
-| ---------------------- | ------------------------------------- | ---------------------------------------------- |
-| `composer.auth.enable` | `composer_auth` → `COMPOSER_AUTH`     | on for Laravel site/package and WordPress      |
-| `nodejs.auth.enable`   | `bravo_npm_token` → `BRAVO_NPM_TOKEN` | on for Laravel site/package, off for WordPress |
+| Option                 | Exports                                                                         | Default                                        |
+| ---------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `composer.auth.enable` | `composer_auth` → `COMPOSER_AUTH`                                               | on for Laravel site/package and WordPress      |
+| `nodejs.auth.enable`   | `bravo_npm_token` → `BRAVO_NPM_TOKEN`, `ts1997_npm_token` → `TS1997_NPM_TOKEN` | on for Laravel site/package, off for WordPress |
 
-e.g. `services.ts1997.laravelSite.nodejs.auth.enable = false;`. The npm token is read by the project's committed `.npmrc`:
+e.g. `services.ts1997.laravelSite.nodejs.auth.enable = false;`. The npm tokens are read by the project's committed `.npmrc`:
 
 ```ini
 @bravomedia:registry=https://npmregistry.bravomedia.se/
 //npmregistry.bravomedia.se/:_authToken=${BRAVO_NPM_TOKEN}
+@ts1997:registry=https://npmregistry.ts1997.com/
+//npmregistry.ts1997.com/:_authToken=${TS1997_NPM_TOKEN}
 ```
 
 ### Project secrets

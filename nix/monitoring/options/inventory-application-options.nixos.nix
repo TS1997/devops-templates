@@ -71,5 +71,26 @@
       default = { };
       description = "Log files (globs) of the application mapped to their component, shipped by Alloy (only known on the host itself).";
     };
+
+    frontend = {
+      enable = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = "Whether browser errors of the site are collected (only known on the host itself).";
+      };
+
+      sourcemaps = lib.mkOption {
+        type = lib.types.listOf (
+          lib.types.submodule {
+            options = {
+              path = lib.mkOption { type = lib.types.str; };
+              urlPrefix = lib.mkOption { type = lib.types.str; };
+            };
+          }
+        );
+        default = [ ];
+        description = "Source map directories by script URL prefix, read by the Alloy Faro receiver (only known on the host itself).";
+      };
+    };
   };
 }

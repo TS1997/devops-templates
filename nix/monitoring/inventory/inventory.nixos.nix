@@ -103,6 +103,16 @@ let
           apdex = { inherit (site.monitoring.apdex) threshold; };
           directory = site.workingDir;
           logFiles = phpErrorLog name // (frameworkLogs.${framework} or (_: { })) site;
+          frontend = {
+            inherit (site.monitoring.frontend) enable;
+            sourcemaps = lib.concatMap (
+              url:
+              lib.mapAttrsToList (urlPath: path: {
+                inherit path;
+                urlPrefix = "${url}${urlPath}";
+              }) site.monitoring.frontend.sourcemaps
+            ) ([ site.appUrl ] ++ site.extraAppUrls or [ ]);
+          };
         }
       ) (lib.filterAttrs (_: site: site.monitoring.enable) sites)
     ) ts1997.sites

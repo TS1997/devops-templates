@@ -1,0 +1,5 @@
+{
+  "name": "bravomedia/error-tracking",
+  "description": "Prints the meta tag the theme's @ts1997/error-tracking reports browser errors with.",
+  "type": "wordpress-muplugin"
+}

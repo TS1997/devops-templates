@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    // Browser error collection (@ts1997/error-tracking) through the server's Faro receiver.
+    'error_tracking' => [
+        'url' => env('ERROR_TRACKING_URL'),
+        // The release id with atomic deploys (releases/<id>), for matching source maps and regressions.
+        'release' => basename(dirname(base_path())) === 'releases' ? basename(base_path()) : null,
+    ],
+
 ];

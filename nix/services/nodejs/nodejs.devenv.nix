@@ -28,6 +28,7 @@ in
 
     services.ts1997.tokens.variables = lib.mkIf cfg.auth.enable [
       "bravo_npm_token:BRAVO_NPM_TOKEN"
+      "ts1997_npm_token:TS1997_NPM_TOKEN"
     ];
 
     processes = lib.mkIf (cfg.script != null) {

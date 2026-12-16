@@ -18,6 +18,10 @@ export default defineConfig({
     }),
     tailwindcss(),
   ],
+  // Maps without the sourceMappingURL comment: read by the server's Faro receiver, not served.
+  build: {
+    sourcemap: 'hidden',
+  },
   server: {
     watch: {
       ignored: [

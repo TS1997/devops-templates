@@ -7,7 +7,7 @@ on:
         required: false
         default: ""
         type: string
-        description: "Hostname to health-check, e.g. example.com. Defaults to the resolved hosts.<environment>.host from devenv.nix; only set this if the public domain differs from the deploy host. Defaults to https://; pass an explicit http:// or https:// prefix to override."
+        description: "Hostname to health-check, e.g. example.com. Defaults to hosts.<environment>.domain from devenv.nix (which defaults to host). Defaults to https://; pass an explicit http:// or https:// prefix to override."
       health_check_path:
         required: false
         default: "/"
@@ -103,6 +103,8 @@ jobs:
           fi
           echo "host=$(jq -r .host <<<"$target")" >> "$GITHUB_OUTPUT"
           echo "user=$(jq -r .user <<<"$target")" >> "$GITHUB_OUTPUT"
+          domain="$(jq -r '.domain // .host' <<<"$target")"
+          echo "health_check_domain=${HEALTH_CHECK_DOMAIN_INPUT:-$domain}" >> "$GITHUB_OUTPUT"
 
       # Flex auto-scripts (cache:clear, assets:install) need the server's
       # .env, so they run on the server instead.

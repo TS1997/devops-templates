@@ -13,6 +13,12 @@ in
               type = types.str;
               description = "DNS name or IP of the server.";
             };
+            domain = mkOption {
+              type = types.str;
+              default = config.host;
+              defaultText = lib.literalExpression "host";
+              description = "Public domain the deploy workflows health-check. Set it when `host` is an IP or an unproxied name (e.g. behind Cloudflare).";
+            };
             siteName = mkOption {
               type = types.str;
               description = "Name of the site on the server; backups are pulled with its `restic-<siteName>` command and fresh database dumps with `db-dump-<siteName>`.";

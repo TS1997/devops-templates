@@ -58,9 +58,7 @@ in
         script = null;
       };
 
-    services.ts1997.tokens.variables = lib.mkIf packageCfg.composer.auth.enable [
-      "composer_auth:COMPOSER_AUTH"
-    ];
+    services.ts1997.secrets.composer.useSharedBuildSecrets = packageCfg.composer.auth.enable;
 
     enterShell = lib.optionalString packageCfg.composer.install.enable ''
       source ${initComposerScript}

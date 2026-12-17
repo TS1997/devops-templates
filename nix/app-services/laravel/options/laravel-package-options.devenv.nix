@@ -43,7 +43,7 @@
 
     composer = {
       install.enable = lib.mkEnableOption "Enable automatic Composer installation in development shell.";
-      auth.enable = lib.mkEnableOption "Export the shared Composer auth (composer_auth in devops-templates secrets) as COMPOSER_AUTH.";
+      auth.enable = lib.mkEnableOption "Credentials for the shared Composer registries (packages.ts1997.com, packages.bravomedia.se), combined into COMPOSER_AUTH. See services.ts1997.secrets.composer.";
     };
 
     generate-types.enable = lib.mkEnableOption "Enable automatic TypeScript type generation.";

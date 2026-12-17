@@ -3,7 +3,6 @@
 # Before enabling, replace {{DOMAIN}} with the production domain, set
 # laravelSite.hosts.production (host, user, siteName) in devenv.nix and add the
 # SSH_KEY secret to the production environment in GitHub.
-# CI_AGE_KEY (shared tokens, e.g. COMPOSER_AUTH) must be available too.
 
 name: Deploy Production
 
@@ -15,10 +14,12 @@ on:
 
 jobs:
   deploy:
+    permissions:
+      contents: read
+      id-token: write
     uses: TS1997/devops-templates/.github/workflows/laravel-deploy.yml@master
     with:
       domain: "{{DOMAIN}}"
       environment: "production"
     secrets:
       SSH_KEY: ${{ secrets.SSH_KEY }}
-      CI_AGE_KEY: ${{ secrets.CI_AGE_KEY }}

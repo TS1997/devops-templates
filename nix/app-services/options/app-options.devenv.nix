@@ -32,7 +32,7 @@ in
 
     composer = {
       install.enable = mkEnableOption "Enable automatic Composer installation in development shell.";
-      auth.enable = mkEnableOption "Export the shared Composer auth (composer_auth in devops-templates secrets) as COMPOSER_AUTH.";
+      auth.enable = mkEnableOption "Credentials for the shared Composer registries (packages.ts1997.com, packages.bravomedia.se), combined into COMPOSER_AUTH. See services.ts1997.secrets.composer.";
     };
 
     nodejs = mkOption {

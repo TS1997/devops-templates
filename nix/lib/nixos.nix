@@ -10,9 +10,6 @@ in
   mkInfraScripts =
     args: options: import ./mkInfraScripts.nixos.nix args options // mkSkillScripts args { };
   inherit mkSkillScripts;
-  masterIdentity = import ./master-identity.nix;
   monitoring = import ./monitoring.nix;
   openbao = import ./openbao.nix;
-  # Common secrets (JSON object), readable by people, master and CI
-  sharedTokensFile = ../../secrets/build-pipeline/tokens.json.age;
 }

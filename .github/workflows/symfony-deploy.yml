@@ -63,8 +63,9 @@ on:
     secrets:
       SSH_KEY:
         required: true
-      CI_AGE_KEY:
-        required: true
+      AGE_IDENTITY:
+        required: false
+        description: "Age key for services.ts1997.secrets.age.enable."
       BASIC_AUTH:
         required: false
         description: "user:password for the health check on sites behind basic auth."
@@ -73,8 +74,6 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
-    permissions:
-      contents: read
     # One deploy per environment at a time. A newer run waits, replacing any
     # run that is still pending; a running deploy is never cancelled. Callers
     # must not use the same group name.
@@ -88,7 +87,7 @@ jobs:
       - name: Setup devenv
         uses: TS1997/devops-templates/.github/actions/devenv-setup@master
         with:
-          age-key: ${{ secrets.CI_AGE_KEY }}
+          age-identity: ${{ secrets.AGE_IDENTITY }}
 
       - name: Resolve deploy target
         id: target

@@ -8,9 +8,6 @@
 let
   actionsIssuer = "https://token.actions.githubusercontent.com";
   address = "https://${domain}";
-  templates = "TS1997/devops-templates";
-  # Callers use the reusable workflows at @master, so that branch must stay protected.
-  workflowRef = file: "${templates}/.github/workflows/${file}@refs/heads/master";
   read.capabilities = [ "read" ];
   upsert.capabilities = [
     "create"
@@ -31,16 +28,13 @@ let
 
   # Standalone projects bypass the site schema. Validate before building ACL paths.
   build =
-    project: framework:
+    project:
     let
       name = "app-${project}-build";
     in
     assert lib.assertMsg (
       builtins.match "[a-z0-9]+(-[a-z0-9]+)*" project != null
     ) "Invalid OpenBao project: ${project}";
-    assert lib.assertMsg (
-      builtins.match "[a-z]+" framework != null
-    ) "Invalid workflow framework for ${project}";
     lib.nameValuePair name {
       policy.path = {
         "kv/data/shared/build-pipeline" = read;
@@ -49,15 +43,14 @@ let
       role = mkRole name "openbao-build" {
         repository = "${github.organization}/${project}";
         repository_owner_id = toString github.organizationId;
-        # Any branch: pushers can already read these documents. Excludes pull_request, so forks never qualify.
+        # Any branch and workflow: pushers already control what CI runs. Excludes pull_request(_target), so forks never qualify.
         event_name = [
           "push"
           "workflow_dispatch"
         ];
-        job_workflow_ref = workflowRef "${framework}-deploy.yml";
       };
     };
-  builds = lib.mapAttrs' build projects;
+  builds = lib.listToAttrs (map build projects);
 
   # Admin-equivalent: it can rewrite any policy. Only for a deploy job that already has root on the OpenBao host.
   apply = lib.optionalAttrs (applyFrom != null) {

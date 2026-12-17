@@ -19,11 +19,10 @@ inputs:
       after a successful job.
     required: false
     default: "true"
-  age-key:
+  age-identity:
     description: >
-      age identity for the common secrets (secret CI_AGE_KEY). When set,
-      services.ts1997.tokens.variables are exported to the following steps
-      like the dev shell does locally, and their values are masked in the log.
+      Age private key for projects with services.ts1997.secrets.age.enable
+      (the caller's AGE_IDENTITY secret).
     required: false
     default: ""
 
@@ -66,23 +65,17 @@ runs:
         tools="$(devenv "${args[@]}" build outputs.ci | jq -r '.["outputs.ci"]')"
         echo "$tools/bin" >> "$GITHUB_PATH"
 
-    - name: Load tokens
-      if: inputs.age-key != ''
+    # services.ts1997.secrets: from OpenBao (needs id-token: write), or an age file with `age-identity`.
+    - name: Load secrets
       shell: bash
       env:
-        AGE_KEY: ${{ inputs.age-key }}
+        AGE_IDENTITY: ${{ inputs.age-identity }}
       run: |
-        if ! command -v tokens > /dev/null; then
-          echo "No services.ts1997.tokens.variables set; skipping tokens."
+        if ! command -v load-secrets > /dev/null; then
+          echo "No services.ts1997.secrets.build set; skipping secrets."
           exit 0
         fi
-
-        key_file="$RUNNER_TEMP/ci-age-key"
-        trap 'rm -f "$key_file"' EXIT
-        (umask 077 && printf '%s\n' "$AGE_KEY" > "$key_file")
-        # Masks the values and appends them to $GITHUB_ENV. DEVENV_ROOT
-        # locates services.ts1997.tokens.projectFile.
-        DEVENV_ROOT="$PWD" AGE_IDENTITY="$key_file" tokens --github-env
+        load-secrets
 
     - name: Show CI tools
       shell: devenv-run {0}

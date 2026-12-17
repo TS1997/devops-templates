@@ -1,11 +1,10 @@
-# Example production deployment workflow.
-# To enable it, rename this file to deploy-production.yml.
+# Example staging deployment workflow.
+# To enable it, rename this file to deploy-staging.yml.
 # Before enabling, replace {{DOMAIN}} with the production domain, set
 # laravelSite.hosts.staging (host, user, siteName) in devenv.nix and add the
 # SSH_KEY secret to the staging environment in GitHub.
-# CI_AGE_KEY (shared tokens, e.g. COMPOSER_AUTH) must be available too.
 
-name: Deploy Production
+name: Deploy Staging
 
 on:
   push:
@@ -15,10 +14,12 @@ on:
 
 jobs:
   deploy:
+    permissions:
+      contents: read
+      id-token: write
     uses: TS1997/devops-templates/.github/workflows/laravel-deploy.yml@master
     with:
       domain: "{{DOMAIN}}"
       environment: "staging"
     secrets:
       SSH_KEY: ${{ secrets.SSH_KEY }}
-      CI_AGE_KEY: ${{ secrets.CI_AGE_KEY }}

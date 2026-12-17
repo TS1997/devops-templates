@@ -1,6 +1,6 @@
 ---
 name: deploy-repo
-description: "Workflows, safety rules and cross-repo map for NixOS + OpenTofu deploy repos built on devops-templates (Hetzner, Cloudflare, deploy-rs, nixos-anywhere, disko, agenix-rekey, infra-sync). Explains what lives in the deploy repo, in devops-templates (services.ts1997.* modules, deploy workflows, secret recipients, infra/token scripts) and in app repos, and when to read or change each. Use when adding or changing a site/application or service, NixOS host config, age secrets, OpenTofu servers/DNS, infrastructure.nix, app deploys, or when deploying, rekeying, or validating changes."
+description: "Workflows, safety rules and cross-repo map for NixOS + OpenTofu deploy repos built on devops-templates (Hetzner, Cloudflare, deploy-rs, nixos-anywhere, disko, agenix-rekey, infra-sync). Explains what lives in the deploy repo, in devops-templates (services.ts1997.* modules, deploy workflows, infra/token scripts) and in app repos, and when to read or change each. Use when adding or changing a site/application or service, NixOS host config, age secrets, OpenTofu servers/DNS, infrastructure.nix, app deploys, or when deploying, rekeying, or validating changes."
 ---
 
 # deploy-repo
@@ -27,11 +27,11 @@ NixOS modules receive `node` (this host's entry), `nodes`, `infrastructureMeta`,
 
 ## Repositories and what lives where
 
-| Repo | Owns |
-| --- | --- |
-| **This deploy repo** | Cloud infra (OpenTofu), host configs, which sites run on which host with their domain, `env`, options and secrets, host keys and rekeyed secrets, NixOS deploys (deploy-rs, CI). |
-| **devops-templates** (`TS1997/devops-templates`, flake input `devops-templates`) | NixOS modules `services.ts1997.{laravelSites,wordpressSites,staticSites,symfonySites,restic,...}` (nginx, PHP-FPM, databases, queues, atomic releases, backups, monitoring); devenv modules for app repos (`services.ts1997.laravelSite` etc.); reusable app deploy workflows (`.github/workflows/*-deploy.yml`); the `flake-setup` CI action; `lib.masterIdentity` (who can decrypt); the shared tokens file; `lib.mkInfraScripts` (`infra-sync`, `infra-check`, `ssh-host`, `install-skills`), `lib.mkTokenScripts` (`tokens`, `add-ssh-key`), `lib.mkSkillScripts` (custom skill sets); `pull-db`/`pull-backup`; this skill. Its README documents releases, backups, secrets and the infra scripts. |
-| **App repos** (one per site, see the README `## Sites` table) | Application code. Their `devenv.nix` sets `services.ts1997.<type>Site.hosts.<env> = { host = <server IP>; siteName = <site>; }`, and their deploy workflow calls devops-templates' `<type>-deploy.yml`, which ships a release to the server and switches `current`. |
+| Repo                                                                             | Owns                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **This deploy repo**                                                             | Cloud infra (OpenTofu), host configs, which sites run on which host with their domain, `env`, options and secrets, host keys and rekeyed secrets, NixOS deploys (deploy-rs, CI).                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| **devops-templates** (`TS1997/devops-templates`, flake input `devops-templates`) | NixOS modules `services.ts1997.{laravelSites,wordpressSites,staticSites,symfonySites,restic,...}` (nginx, PHP-FPM, databases, queues, atomic releases, backups, monitoring); devenv modules for app repos (`services.ts1997.laravelSite` etc.); reusable app deploy workflows (`.github/workflows/*-deploy.yml`); the `flake-setup` CI action; `lib.mkInfraScripts` (`infra-sync`, `infra-check`, `ssh-host`, `install-skills`), `lib.mkTokenScripts` (`tokens`, `add-ssh-key`), `lib.mkSkillScripts` (custom skill sets); `pull-db`/`pull-backup`; this skill. Its README documents releases, backups, secrets and the infra scripts. |
+| **App repos** (one per site, see the README `## Sites` table)                    | Application code. Their `devenv.nix` sets `services.ts1997.<type>Site.hosts.<env> = { host = <server IP>; siteName = <site>; }`, and their deploy workflow calls devops-templates' `<type>-deploy.yml`, which ships a release to the server and switches `current`.                                                                                                                                                                                                                                                                                                                                                                    |
 
 A site is split three ways: **this repo** decides that it exists on a host and how it is configured; **devops-templates** defines what those options do on the server; **the app repo** ships code into it. Deploying this repo never deploys app code, and an app deploy never changes the NixOS config. "terraflake" in older devops-templates docs means a deploy repo like this one.
 
@@ -48,7 +48,7 @@ A site is split three ways: **this repo** decides that it exists on a host and h
 
 ### When to look in the other repos
 
-- **Read devops-templates (pinned)** before setting or changing any `services.ts1997.*` option, when a site misbehaves at nginx/PHP-FPM/systemd/release level, for backups or monitoring, when the dev shell or CI setup fails (`mkTokenScripts`, `mkInfraScripts`, `flake-setup`), or to see who can decrypt secrets.
+- **Read devops-templates (pinned)** before setting or changing any `services.ts1997.*` option, when a site misbehaves at nginx/PHP-FPM/systemd/release level, for backups or monitoring, when the dev shell or CI setup fails (`mkTokenScripts`, `mkInfraScripts`, `flake-setup`).
 - **Read the app repo** when a change affects what the app expects: new or renamed env vars (set them in `env` or the `envSecretsFile` secret here), PHP version/extensions, queues/scheduler/SSR, shared paths, the health-check domain. Also when an app deploy fails after a NixOS change.
 - **Change the app repo too** when a site's name, host IP or domain changes: `hosts` in its `devenv.nix`, the health-check domain in its deploy workflow and, if the deploy key changes, its GitHub `SSH_KEY` secret. The IP is copied there by hand; `infrastructure.nix` is the source.
 - **Change devops-templates instead of working around it here** when an option is missing or a module bug affects every site (see below).
@@ -94,8 +94,8 @@ Before writing a new service, module, app type or reusable script in this repo (
 ## Secrets (agenix-rekey)
 
 - Edit: `agenix edit <file.age>`. Generate missing: `agenix generate -a`. Rekey for hosts: `agenix rekey -a` (writes `secrets/rekeyed/<host>/`).
-- Recipients come from devops-templates `lib.masterIdentity`; after it changes: `nix flake update devops-templates && agenix update-masterkeys && agenix rekey -a`.
-- Provisioning tokens: `secrets/tofu-tokens/tokens.json.age`, merged with devops-templates' shared tokens; the exported variables are listed in `tokenVariablePairs` in `secrets/ci.nix`.
+- Recipients (who can decrypt) are this repo's `secrets/master-identity.nix`; after changing it: `agenix update-masterkeys && agenix rekey -a`.
+- Provisioning tokens: `secrets/tofu-tokens/tokens.json.age`; the exported variables are listed in `tokenVariablePairs` in `secrets/ci.nix`.
 
 ## OpenTofu changes
 

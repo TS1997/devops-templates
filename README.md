@@ -56,7 +56,7 @@ Manual rollback on the server: `ln -sfn "$(cat ~/current/.previous)" ~/current.t
 
 ### npm packages
 
-A package repo enables `services.ts1997.nodejs` (`enable`, `install.enable`, `auth.enable`) in its devenv.nix and commits the `.npmrc` that names its registry. `npm-publish.yml`, called for a tag, runs `npm run build` (`npm_build_script`), sets the version to the tag name and runs `npm publish`. It requires `CI_AGE_KEY`, which provides the npm tokens.
+A package repo enables `services.ts1997.nodejs` (`enable`, `install.enable`, `auth.enable`) in its devenv.nix and commits the `.npmrc` that names its registry. `npm-publish.yml`, called for a tag, runs `npm run build` (`npm_build_script`), sets the version to the tag name and runs `npm publish`. The npm tokens are [build secrets](#build-secrets); the caller grants `id-token: write`.
 
 ### Symfony sites
 
@@ -80,7 +80,9 @@ jobs:
       domain: https://packages.bravomedia.se
       health_check_path: /packages.json # with the BASIC_AUTH secret
       shared_paths: satis.json var/satis public/dist
-    secrets: inherit
+    secrets:
+      SSH_KEY: ${{ secrets.SSH_KEY }}
+      BASIC_AUTH: ${{ secrets.BASIC_AUTH }}
 ```
 
 `symfony-deploy.yml` runs `composer install --no-dev --no-scripts` (and `npm run build` with `build_assets`), rsyncs the app without `.env*` and `var/`, then runs `cache:clear`, `assets:install` and `additional_commands` in the new release before the switch. The server's `.env` is the only env file, since the repo's `.env` isn't deployed, so every variable the app needs must be set in `env`/`envSecretsFile`. `health_check_path` (default `/`) must return 200; sites behind basic auth pass `user:password` as the `BASIC_AUTH` secret.
@@ -115,75 +117,56 @@ Both look up `host` and `siteName` for `ENV`. `pull-app-db` connects as the entr
 `services.ts1997.fail2ban.enable = true` bans SSH brute force (`sshd`, aggressive mode) and, when nginx runs, scanners and auth failures (`nginx-http-auth`, `nginx-forbidden`, `nginx-limit-req`, `nginx-botsearch`, `nginx-bad-request`). Bans start at 1 hour and double for repeat offenders across all jails, up to a week. Cloudflare's ranges are never banned; add your own with `services.ts1997.fail2ban.ignoreIP`. nginx sees Cloudflare's address for proxied domains, so the nginx jails mostly catch traffic sent straight to the server's IP.
 On a monitored host (`services.ts1997.monitoring.node`), current bans, new bans and failures per jail appear on the server dashboard under Diagnostics → fail2ban.
 
-## Shared secrets
+## Build secrets
 
-The `people` list and `masterPubkey` (the passphrase protected break-glass key `secrets/master.age`) in `nix/lib/master-identity.nix` are the recipients for all team secrets. Deploy repos such as terraflake use them through `devops-templates.lib.masterIdentity` and do the host rekeying themselves.
+Install-time secrets (Composer and npm auth, project tokens such as Font Awesome) are declared in `devenv.nix` and loaded as environment variables when entering the shell and in CI. A [SecretSpec](https://secretspec.dev) manifest is generated from them; values are never written to Nix or disk.
 
-Shared dev secrets live in `secrets/build-pipeline/tokens.json.age` (a JSON object), managed with agenix-rekey like in terraflake (`nix/lib/agenix-rekey.nix`). In this repo's dev shell (`direnv allow`, or `nix develop`):
-
-```sh
-agenix edit secrets/build-pipeline/tokens.json.age   # edit / create
-agenix view secrets/build-pipeline/tokens.json.age   # print
-agenix update-masterkeys                             # re-encrypt everything to the current list
-```
-
-The dev shell sets `AGE_IDENTITY` to the first `~/.ssh/*.pub` key listed in `people` (`select-age-identity`; set `AGE_IDENTITY` yourself to override).
-
-A project exports values from it when entering the devenv shell (decrypted with your `~/.ssh` key, or `$AGE_IDENTITY`, on every shell entry; nothing is written to disk, so run `direnv reload` after the encrypted file changes):
+`composer.auth.enable` adds the shared Composer registries `packages.ts1997.com` and `packages.bravomedia.se`, and `nodejs.auth.enable` adds `BRAVO_NPM_TOKEN` and `TS1997_NPM_TOKEN` (read by the committed `.npmrc`). Each Composer registry is a username and password secret; the loader combines all of them into `COMPOSER_AUTH` and doesn't export them on their own. A project adds its own registries and secrets, keeping the shared ones:
 
 ```nix
-services.ts1997.tokens.variables = [ "composer_auth:COMPOSER_AUTH" ];
-```
-
-App options set these by default:
-
-| Option                 | Exports                                                                        | Default                                        |
-| ---------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------- |
-| `composer.auth.enable` | `composer_auth` → `COMPOSER_AUTH`                                              | on for Laravel site/package and WordPress      |
-| `nodejs.auth.enable`   | `bravo_npm_token` → `BRAVO_NPM_TOKEN`, `ts1997_npm_token` → `TS1997_NPM_TOKEN` | on for Laravel site/package, off for WordPress |
-
-e.g. `services.ts1997.laravelSite.nodejs.auth.enable = false;`. The npm tokens are read by the project's committed `.npmrc`:
-
-```ini
-@bravomedia:registry=https://npmregistry.bravomedia.se/
-//npmregistry.bravomedia.se/:_authToken=${BRAVO_NPM_TOKEN}
-@ts1997:registry=https://npmregistry.ts1997.com/
-//npmregistry.ts1997.com/:_authToken=${TS1997_NPM_TOKEN}
-```
-
-### Project secrets
-
-A project can keep its own secrets in a committed, encrypted JSON file:
-
-```nix
-services.ts1997.tokens = {
-  projectFile = "secrets/tokens.json.age"; # relative to the project root
-  variables = [ "fontawesome_token:FONTAWESOME_TOKEN" ];
+services.ts1997.secrets = {
+  composer.registries."repo.example.com" = {
+    user = "EXAMPLE_COMPOSER_USER";
+    password = "EXAMPLE_COMPOSER_PASS";
+  };
+  build.FONTAWESOME_TOKEN.description = "Font Awesome npm token";
 };
 ```
 
-Run `tokens-edit` in the project's shell to create or edit it. It encrypts to the same recipients as the shared file (`people`, `masterPubkey`, `ciPubkey`); run it again and save after `people` changes.
+Drop a shared registry with `composer.registries."packages.bravomedia.se".enable = false;`.
 
-The project file is deep-merged over the shared file, so the project wins only on identical paths. For example, a project `composer_auth` with another host keeps the shared `packages.bravomedia.se` entry and `COMPOSER_AUTH` contains both:
+### With OpenBao (team projects)
 
-```json
-{
-  "composer_auth": {
-    "http-basic": { "repo.example.com": { "username": "…", "password": "…" } }
-  }
-}
+```nix
+services.ts1997.openbao = {
+  address = "https://credentials.bravomedia.se";
+  project = "my-repo"; # the GitHub repository name
+};
 ```
 
-Use the same key (`composer_auth`) to get this merge. A different key mapped to the same variable replaces it instead.
+- Shared values (`TS1997_COMPOSER_USER`/`_PASS`, `BRAVO_COMPOSER_USER`/`_PASS`, the npm tokens) are fields of `kv/shared/build-pipeline`; project values are fields of `kv/apps/<project>/build-pipeline`, named like the variable.
+- Locally: `bao login -method=oidc` once, then `direnv reload`. Without a session the shell still opens and says what's missing.
+- CI: register the project in terraflake (`openbao.project` on the site, or its repository name in `extraProjects`), and let the caller grant the token in its job: `permissions: { contents: read, id-token: write }`. Any workflow in the repository can log in on `push` or `workflow_dispatch` (not on pull requests), including your own workflows that use `devenv-setup`. Callers pass secrets by name (`SSH_KEY: ${{ secrets.SSH_KEY }}`): `secrets: inherit` only works within one organization, and these workflows live in `TS1997`.
 
-### CI and terraflake
+### Without OpenBao (personal projects)
 
-The shared file is also encrypted to the CI key (`ciPubkey`, GitHub secret `CI_AGE_KEY`):
+Keep the values in a committed age file, encrypted to everyone who may read them:
 
-- `laravel-deploy.yml` / `wordpress-deploy.yml` / `symfony-deploy.yml` / `laravel-publish-types.yml` / `npm-publish.yml`: require `CI_AGE_KEY`. `devenv-setup` then exports the same variables in CI and masks them. There is no separate `AUTH_JSON` secret; `COMPOSER_AUTH` comes from `composer_auth`.
-- terraflake: `mkTokenScripts { extraTokensJsonAgeFilePaths = [ devops-templates.lib.sharedTokensFile ]; ... }` merges it with terraflake's own bundle, so `tokenVariablePairs` can use its keys. Its `tokens` script prints `export` lines (the dev shell runs `eval "$(tokens)"`), or with `--github-env` masks the values and appends them to `$GITHUB_ENV` (CI).
+```nix
+services.ts1997.secrets.age.enable = true;
+```
 
-After changing `nix/lib/master-identity.nix`, run `agenix update-masterkeys`, push, and run `nix flake update devops-templates` followed by `agenix update-masterkeys && agenix rekey -a` in terraflake.
+1. List the public keys in `secrets/build.recipients`, one per line: your SSH keys (`cat ~/.ssh/id_ed25519.pub`) and a CI key. Use SSH keys without a passphrase, or `age-keygen -pq=false` keys (SecretSpec can't read the default post-quantum ones).
+2. Enter the shell. It decrypts with the first `~/.ssh` key listed in the recipients file (set `AGE_IDENTITY` to the key material to override). Store each value with `secretspec set NAME`, which creates or updates `secrets/build.age`. Commit both files.
+3. CI: create the CI key with `ssh-keygen -t ed25519 -N "" -f ci_key`, add `ci_key.pub` to the recipients and the private key as repository secret `AGE_IDENTITY`, then delete both files. Callers pass it on with `AGE_IDENTITY: ${{ secrets.AGE_IDENTITY }}` under `secrets:`; in your own workflow pass it to `devenv-setup` as `age-identity`.
+
+Every write re-encrypts the whole file to the current recipients, so after adding or removing someone run `secretspec set` for any one secret. A removed person can still read old versions from git history: rotate the values too.
+
+Any other [SecretSpec provider](https://secretspec.dev/concepts/providers/) works through `services.ts1997.secrets.provider`, e.g. `keyring://` in the ignored `devenv.local.nix` for values only you need. CI fails without OpenBao or `age.enable`.
+
+## Deploy repos
+
+Deploy repos (terraflake, kodifiera-deployments) own their age roster, break-glass key and agenix-rekey config. `lib.mkTokenScripts` gives them `tokens` (decrypts one age JSON file, `eval "$(tokens)"` in the dev shell or `tokens --github-env` in CI) and `add-ssh-key`; the `flake-setup` action runs their `ci-secrets` with their own CI key.
 
 ### OpenTofu outputs in a deploy repo
 

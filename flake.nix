@@ -2,10 +2,6 @@
   description = "DevOps Templates";
   inputs.nixpkgs.url = "github:cachix/devenv-nixpkgs/rolling";
   inputs.flake-utils.url = "github:numtide/flake-utils";
-  inputs.agenix-rekey = {
-    url = "github:oddlama/agenix-rekey";
-    inputs.nixpkgs.follows = "nixpkgs";
-  };
   # Third-party agent skills installed by lib.mkSkillScripts.
   inputs.hashicorp-agent-skills = {
     url = "github:hashicorp/agent-skills";
@@ -21,7 +17,6 @@
       self,
       nixpkgs,
       flake-utils,
-      agenix-rekey,
       hashicorp-agent-skills,
       awesome-copilot,
     }:
@@ -47,13 +42,8 @@
         }
       );
 
-      agenix-rekey = import ./nix/lib/agenix-rekey.nix { inherit self agenix-rekey; };
-
       devShells = flake-utils.lib.eachDefaultSystemMap (system: {
-        default = import ./nix/lib/devshell.nix {
-          pkgs = nixpkgs.legacyPackages.${system};
-          agenix-rekey = agenix-rekey.packages.${system}.default;
-        };
+        default = import ./nix/lib/devshell.nix { pkgs = nixpkgs.legacyPackages.${system}; };
       });
 
       nixosModules = {

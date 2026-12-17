@@ -15,12 +15,9 @@ on:
         description: "Environment to run workflow in."
 
     secrets:
-      CI_AGE_KEY:
-        # Decrypts the shared tokens (services.ts1997.nodejs.auth.enable) read
-        # by the package's committed .npmrc.
-        required: true
-permissions:
-  contents: read
+      AGE_IDENTITY:
+        required: false
+        description: "Age key for services.ts1997.secrets.age.enable."
 
 jobs:
   publish:
@@ -47,7 +44,7 @@ jobs:
       - name: Setup devenv
         uses: TS1997/devops-templates/.github/actions/devenv-setup@master
         with:
-          age-key: ${{ secrets.CI_AGE_KEY }}
+          age-identity: ${{ secrets.AGE_IDENTITY }}
 
       - name: Build package
         uses: TS1997/devops-templates/.github/actions/npm-build@master

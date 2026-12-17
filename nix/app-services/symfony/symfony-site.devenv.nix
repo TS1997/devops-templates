@@ -27,7 +27,7 @@ in
           install.enable = lib.mkEnableOption "automatic Composer installation in the development shell" // {
             default = true;
           };
-          auth.enable = lib.mkEnableOption "the shared Composer auth (composer_auth in devops-templates secrets) as COMPOSER_AUTH";
+          auth.enable = lib.mkEnableOption "credentials for the shared Composer registries, combined into COMPOSER_AUTH (see services.ts1997.secrets.composer)";
         };
 
         nodejs = lib.mkOption {
@@ -50,9 +50,7 @@ in
       composer.install.enable = siteCfg.composer.install.enable;
     };
 
-    services.ts1997.tokens.variables = lib.mkIf siteCfg.composer.auth.enable [
-      "composer_auth:COMPOSER_AUTH"
-    ];
+    services.ts1997.secrets.composer.useSharedBuildSecrets = siteCfg.composer.auth.enable;
 
     services.ts1997.nodejs = siteCfg.nodejs;
 

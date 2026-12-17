@@ -26,10 +26,16 @@ in
       };
     };
 
-    services.ts1997.tokens.variables = lib.mkIf cfg.auth.enable [
-      "bravo_npm_token:BRAVO_NPM_TOKEN"
-      "ts1997_npm_token:TS1997_NPM_TOKEN"
-    ];
+    services.ts1997.secrets.build = lib.mkIf cfg.auth.enable {
+      BRAVO_NPM_TOKEN = {
+        description = "npm token for npmregistry.bravomedia.se";
+        shared = true;
+      };
+      TS1997_NPM_TOKEN = {
+        description = "npm token for npmregistry.ts1997.com";
+        shared = true;
+      };
+    };
 
     processes = lib.mkIf (cfg.script != null) {
       nodejs.exec = cfg.script;

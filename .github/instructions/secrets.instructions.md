@@ -1,46 +1,34 @@
 ---
-description: Shared (common) secrets in devops-templates and how projects, terraflake and CI consume them.
-applyTo: "secrets/**,nix/lib/**,nix/pkgs/**,nix/utils/tokens.devenv.nix,.github/**,flake.nix,README.md"
+description: Build secrets (OpenBao / SecretSpec / per-project age) in devops-templates and how projects, deploy repos and CI consume them.
+applyTo: "nix/lib/**,nix/utils/secrets.devenv.nix,nix/utils/openbao.devenv.nix,.github/**,flake.nix,README.md"
 ---
 
-# Shared secrets
+# Secrets
 
-## Layout
+devops-templates holds no secrets and no recipient roster. Team values live in OpenBao (Terraflake's credentials host); projects without OpenBao use their own age file; deploy repos (terraflake, kodifiera-deployments) own their age roster, break-glass `master.age` and agenix-rekey config.
 
-- `secrets/build-pipeline/tokens.json.age`: one age-encrypted JSON object with all common secrets, e.g. `composer_auth` (Composer `http-basic` for packages.bravomedia.se).
-- `nix/lib/master-identity.nix`: the recipients, i.e. `people` (ssh pubkeys), `masterPubkey`, `ciPubkey` (same key as terraflake `secrets/ci-identity.pub`, private key = GitHub secret `CI_AGE_KEY`). `extraEncryptionPubkeys = people` there deliberately leaves CI out; CI is added only in `agenix-rekey.nix`.
-- `nix/lib/agenix-rekey.nix`: `agenix-rekey.configure` with a plain-attrset node `devSecrets` (exported as flake output `agenix-rekey`; `nix flake check` warns "unknown flake output", harmless).
-- `nix/lib/devshell.nix`: dev shell (`.envrc` = `use flake`) with `age`, the agenix-rekey CLI `agenix` and `select-age-identity`, which sets `AGE_IDENTITY` (an ssh key that is a recipient).
-- `nix/lib/nixos.nix` (flake `lib`): exposes `mkTokenScripts`, `mkInfraScripts`, `masterIdentity`, `sharedTokensFile`.
+## Build secrets (OpenBao / SecretSpec)
+
+- `nix/utils/secrets.devenv.nix`: `services.ts1997.secrets.build.<NAME> = { description; shared ? false; required ? true; }` generates a SecretSpec manifest in the store (profile `build`). With `services.ts1997.openbao.{address,project}` each secret reads field `<NAME>` of `kv/shared/build-pipeline` (`shared = true`) or `kv/apps/<project>/build-pipeline`. `enterShell` (`lib.mkBefore`) evals `secretspec export`; failures only warn. `services.ts1997.secrets.provider` overrides every source (relative age/dotenv/file paths and `identity=`/`recipients-file=` are made relative to the project).
+- Without OpenBao (personal/other teams' projects) prefer `services.ts1997.secrets.age.enable`: provider `age://secrets/build.age?recipients-file=secrets/build.recipients`. For an age provider with a roster but no `identity=`, `enterShell` appends `&identity=<key>` for the first `~/.ssh/*.pub` listed in the roster (skipped when `AGE_IDENTITY` is set). CI gets the key material from the repository secret `AGE_IDENTITY`. A write re-encrypts the whole blob to the current roster, so after roster changes one `secretspec set` re-encrypts everything.
+- CI: `load-secrets` (in `outputs.ci`) logs in with the job's OIDC token as `app-<project>-build` (audience `openbao-build`), runs `secretspec export --format json`, masks every value, writes the variables to `$GITHUB_ENV`, revokes the session. Without OpenBao it uses `provider` (an age provider reads `AGE_IDENTITY`, the `devenv-setup` input `age-identity`), otherwise it fails. Errors in CI when OpenBao is used without `openbao.project`.
+- Build roles (`nix/lib/openbao-access.nix`) bind only the repository, its owner ID and push/workflow_dispatch (no `job_workflow_ref`: pushers control what CI runs anyway, and the project's own workflows may load secrets too). Projects come from `openbao.project` on terraflake sites plus `extraProjects` (a list of repository names).
+- Reusable workflows declare no job permissions (they inherit the caller's, which grants `id-token: write`), declare an optional `AGE_IDENTITY` secret and pass it to `devenv-setup` as `age-identity`. Callers pass secrets by name: `secrets: inherit` only works within one organization or enterprise, and the workflows live in the `TS1997` user account while callers are in `bravomedia`. A called workflow only sees secrets it declares.
+- `services.ts1997.secrets.composer.registries.<host> = { user; password; shared ? false; enable ? true; }` declares the two secrets; the jq program `toEnv` combines all pairs into `COMPOSER_AUTH` and drops the pairs from the exported variables. `composer.auth.enable` → `composer.useSharedBuildSecrets` (packages.ts1997.com: `TS1997_COMPOSER_USER`/`_PASS`, packages.bravomedia.se: `BRAVO_COMPOSER_USER`/`_PASS`). `nodejs.auth.enable` → `BRAVO_NPM_TOKEN`, `TS1997_NPM_TOKEN` (shared), read by the committed `.npmrc`. Always pass `--reason` to SecretSpec: it refuses agent-detected sessions without one.
+- `services.ts1997.openbao.address` must be `https://`. To test the loaders end to end, run a local OpenBao with a self-signed certificate and point `SSL_CERT_FILE` at it.
+- SecretSpec's age provider can't read native post-quantum age keys (age ≥ 1.4 default) or passphrase-protected SSH keys; use SSH keys without passphrase or `age-keygen -pq=false`.
+
+## Deploy repo helpers
+
+- `nix/lib/mkTokenScripts.nixos.nix`: `tokens` decrypts one age JSON file (`tokensJsonAgeFilePath`) and writes no file. `tokens` prints `export VAR=<%q>` lines for `eval "$(tokens)"`; `tokens --github-env` emits `::add-mask::` per line and appends heredoc entries to `$GITHUB_ENV`. `add-ssh-key` with `sshKeyAgeFilePath`. Don't put `tokens` in a shell's packages: run by store path, so nobody prints secrets to the terminal by habit. Recipients and identity selection live in the deploy repo (terraflake `secrets/master-identity.nix`, `secrets/select-age-identity.nix`).
+- `.github/actions/flake-setup`: input `ci-age-key` is the deploy repo's own CI identity; it runs the repo's `ci-secrets` with `$CI_AGE_KEY_FILE`.
 - `nix/lib/mkInfraScripts.nixos.nix`: `infra-sync`, `infra-check`, `ssh-host` for deploy repos (no tofu wrapper; they run `tofu -chdir=tofuDir`, which must be initialized). Credentials come from the environment (no credentials file). Nix never reads tofu state; the non-sensitive root output `nix` is rendered (`nix-instantiate` + `nixfmt`) into a committed `infrastructure.nix`. `infra-sync` renders from `tofu plan` (`output_changes.<name>.after`), so it is committed with the tf change before the apply, and fails on `after_unknown` paths (new server IP). `infra-check --plan FILE` (CI plan job; warns on unknowns) and `infra-check` (applied output, deploy job). Plan files hold secrets: temp dir only, and only the output leaves `jq`. Refuses sensitive outputs. Deploy tooling (deploy-rs, nixos-anywhere) stays in the deploy repo.
-- `nix/lib/mkTokenScripts.nixos.nix`: `tokens` decrypts and deep-merges (`jq -s '.[0] * .[1]'`; `extraTokensJsonAgeFilePaths` first, so the main file wins) and writes no file. `tokens` prints `export VAR=<%q>` lines for `eval "$(tokens)"`; `tokens --github-env` emits `::add-mask::` per line and appends heredoc entries to `$GITHUB_ENV`. Don't put `tokens` in a shell's packages: run by store path, so nobody prints secrets to the terminal by habit.
-- `nix/utils/tokens.devenv.nix`: devenv option `services.ts1997.tokens.variables = [ "json_key:ENV_VAR" ]`. `enterShell` (`lib.mkBefore`) evals the exports, and in GitHub Actions masks them (verified: devenv passes enterShell stdout through `devenv shell -- cmd`). Refresh with `direnv reload`.
-
-## Workflow (run in this repo's dev shell)
-
-- `agenix edit secrets/build-pipeline/tokens.json.age`, `agenix view …`, then commit and push. Editing already encrypts to every recipient.
-- After changing `people` or `ciPubkey`, run `agenix update-masterkeys`.
-- Never run `agenix rekey` here. There are no hosts and CI is a direct recipient. The plain-attrset node lacks `storageMode`/`hostPubkey`, so `rekey` errors with `attribute 'storageMode' missing`. Rekey is only for NixOS hosts (terraflake).
-- Check a change without printing values: `agenix view secrets/build-pipeline/tokens.json.age | grep -v '^Collecting\|^Age identity' | jq -c '[paths(scalars)|join(".")]'`. The dev shell hook prints `Age identity: …` on stdout, which breaks a plain `| jq`. Use `grep -ac '^-> ' file.age` to count recipients (currently 6: 4 people + master + CI).
-
-## Consumers
-
-- **Project (devenv)**: set `services.ts1997.tokens.variables = [ "composer_auth:COMPOSER_AUTH" ];`. Use top-level JSON keys only, because a dotted path would split `packages.bravomedia.se`.
-  - App options wrap this: `composer.auth.enable` (app-options, laravelPackage) → `COMPOSER_AUTH`, `nodejs.auth.enable` (nodejs options) → `bravo_npm_token:BRAVO_NPM_TOKEN` and `ts1997_npm_token:TS1997_NPM_TOKEN` (npmregistry.ts1997.com, scope `@ts1997`), read by the committed template `.npmrc` as `${BRAVO_NPM_TOKEN}` / `${TS1997_NPM_TOKEN}` (npm 10 doesn't support the `${VAR?}` form). Composer auth defaults on for Laravel site/package and WordPress; npm auth on for Laravel site/package, off for WordPress.
-  - Project-only secrets: `services.ts1997.tokens.projectFile = "secrets/tokens.json.age"` (relative to `$DEVENV_ROOT`, read from the working tree, merged over the shared file so it wins). `tokens-edit` creates/edits it and encrypts to the same recipients as the shared file (people + master + CI); re-run and save to pick up recipient changes. Used by weland-configurators for `fontawesome_package_token`.
-  - `devenv.yaml` must point at `github:ts1997/devops-templates`, not a local path, before committing. Then `devenv update templates`.
-  - If devops-templates is private, the project's `.envrc` needs the GitHub token block (`gh auth token` → `NIX_CONFIG extra-access-tokens`) before `use devenv`, as in terraflake. It can't live here, because the token is needed to fetch this repo.
-- **terraflake**: `extraTokensJsonAgeFilePaths = [ devops-templates.lib.sharedTokensFile ]` (devshell.nix and secrets/ci.nix). Its `flake.lock` must point at a devops-templates rev that has this option (≥ b775eb9), so after pushing here run `nix flake update devops-templates` there.
-- **CI**: `.github/actions/devenv-setup` takes input `age-key`. It doesn't enter the dev shell: it builds `outputs.ci` (`nix/utils/ci.devenv.nix`, which the tokens module adds `tokens` to) and runs `DEVENV_ROOT=$PWD tokens --github-env` once with a temporary key file. `flake-setup` (deploy repos) runs the repo's `ci-secrets`, which calls `tokens --github-env`.
-  - The workflows `laravel-deploy.yml`, `wordpress-deploy.yml` and `laravel-publish-types.yml` require secret `CI_AGE_KEY`. Callers pass `secrets: inherit`. There is no `AUTH_JSON` secret: `COMPOSER_AUTH` comes from the shared `composer_auth`. A host missing from it goes in the project's `projectFile` under `composer_auth`.
-  - `laravel-publish-types.yml` publishes with `BRAVO_NPM_TOKEN` through the committed `resources/types/.npmrc`. npm only reads the `.npmrc` of the package it runs in, not the root one.
-  - Composite actions can't read `secrets`, so the key must be passed in from the workflow.
-  - `devenv-setup` uses `github.token` for Nix, which can't fetch a private devops-templates from another repo.
-  - Projects whose own workflows don't use devenv (e.g. falkopingsmejeri-api `tests.yml`) don't get the secrets.
 
 ## Gotchas
 
-- `nixpkgs` here is `cachix/devenv-nixpkgs/rolling`, which has no `lib.nixosSystem` or `nixos/`. That's why the agenix-rekey node is a plain attrset.
-- Paths in `nix/lib/*` are relative to that folder (`../../secrets`, `../pkgs`).
+- `devenv.yaml` must point at `github:ts1997/devops-templates`, not a local path, before committing. Then `devenv update templates`.
+- If devops-templates is private, the project's `.envrc` needs the GitHub token block (`gh auth token` → `NIX_CONFIG extra-access-tokens`) before `use devenv`, as in terraflake. `devenv-setup` uses `github.token` for Nix, which can't fetch a private devops-templates from another repo.
+- `laravel-publish-types.yml` publishes with `BRAVO_NPM_TOKEN` through the committed `resources/types/.npmrc`. npm only reads the `.npmrc` of the package it runs in, not the root one.
+- Projects whose own workflows don't use devenv-setup (e.g. falkopingsmejeri-api `tests.yml`) don't get the secrets.
+- `nixpkgs` here is `cachix/devenv-nixpkgs/rolling`, which has no `lib.nixosSystem` or `nixos/`.
 - devenv git-hooks now installs via prek. A leftover `.git/hooks/pre-commit.legacy` from pre-commit makes hooks run twice with a "migration mode" warning, so delete it.
-- Security: `CI_AGE_KEY` is shared with terraflake. Anyone who can edit a workflow in a repo with this secret can also decrypt terraflake's CI-rekeyed tofu tokens.

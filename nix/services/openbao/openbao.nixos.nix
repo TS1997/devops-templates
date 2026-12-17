@@ -61,6 +61,9 @@ in
           unix = {
             type = "unix";
             address = socket;
+            socket_mode = "600";
+            # Break-glass root generation with the recovery shares, only for root on the host.
+            disable_unauthed_generate_root_endpoints = false;
           };
         };
       };
@@ -149,7 +152,10 @@ in
     };
     systemd.services.dex.environment.DEX_EXPAND_ENV = lib.mkIf sso "1";
 
-    environment.systemPackages = [ cfg.package ];
+    environment.systemPackages = [
+      cfg.package
+      (pkgs.callPackage ../../pkgs/openbao-generate-root.nix { })
+    ];
     environment.variables.BAO_ADDR = "unix://${socket}";
 
     networking.firewall.allowedTCPPorts = [

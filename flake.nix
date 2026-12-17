@@ -41,6 +41,9 @@
         {
           pull-backup = backupManager.pullBackup;
           pull-db = backupManager.pullDb;
+          openbao-generate-root =
+            nixpkgs.legacyPackages.${system}.callPackage ./nix/pkgs/openbao-generate-root.nix
+              { };
         }
       );
 

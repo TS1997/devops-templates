@@ -31,6 +31,10 @@
       description = "Whether to serve the OpenBao web UI.";
     };
 
+    backup = lib.mkEnableOption ''
+      Nightly restic backups of OpenBao's data, with services.ts1997.restic configured.
+      OpenBao stops for a few seconds per run. Restoring also needs the autoUnseal key'';
+
     github = lib.mkOption {
       type = lib.types.nullOr (
         lib.types.submodule {

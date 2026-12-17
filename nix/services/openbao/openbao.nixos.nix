@@ -12,6 +12,7 @@ let
   autoUnseal = cfg.autoUnseal.keyFile != null;
   sso = cfg.github != null;
   dexPort = 5556;
+  backupDir = "/var/backup/openbao";
 in
 {
   options.services.ts1997.openbao = lib.mkOption {
@@ -81,6 +82,28 @@ in
       missingok = true;
       nocreate = true;
       postrotate = "${pkgs.systemd}/bin/systemctl kill -s HUP --kill-whom=main openbao.service";
+    };
+
+    assertions = [
+      {
+        assertion = !cfg.backup || autoUnseal;
+        message = "services.ts1997.openbao.backup restarts OpenBao, so it needs autoUnseal.";
+      }
+    ];
+
+    services.ts1997.restic.jobs.openbao = lib.mkIf cfg.backup { paths = [ backupDir ]; };
+    services.restic.backups.openbao = lib.mkIf cfg.backup {
+      # Raft files are only consistent while OpenBao is stopped; the static seal unseals it on start.
+      backupPrepareCommand = ''
+        #!${pkgs.runtimeShell}
+        set -euo pipefail
+        rm -rf ${backupDir}
+        install -d -m 0700 ${backupDir}
+        trap 'systemctl start openbao.service' EXIT
+        systemctl stop openbao.service
+        cp -a /var/lib/openbao/. ${backupDir}/
+      '';
+      backupCleanupCommand = "rm -rf ${backupDir}";
     };
 
     # GitHub's OAuth isn't OIDC, so Dex bridges it and admits only the configured team.

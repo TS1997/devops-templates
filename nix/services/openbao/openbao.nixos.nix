@@ -10,6 +10,8 @@ let
   socket = "/run/openbao/openbao.sock";
   auditLog = "/var/log/openbao/audit.log";
   autoUnseal = cfg.autoUnseal.keyFile != null;
+  sso = cfg.github != null;
+  dexPort = 5556;
 in
 {
   options.services.ts1997.openbao = lib.mkOption {
@@ -25,7 +27,6 @@ in
     services.openbao = {
       enable = true;
       package = cfg.package;
-      plugins = [ pkgs.openbaoPlugins.auth-github ];
       settings = {
         inherit (cfg) ui;
         audit = [
@@ -82,6 +83,49 @@ in
       postrotate = "${pkgs.systemd}/bin/systemctl kill -s HUP --kill-whom=main openbao.service";
     };
 
+    # GitHub's OAuth isn't OIDC, so Dex bridges it and admits only the configured team.
+    services.dex = lib.mkIf sso {
+      enable = true;
+      inherit (cfg.github) environmentFile;
+      settings = {
+        issuer = "https://${cfg.domain}/dex";
+        storage.type = "memory";
+        web.http = "127.0.0.1:${toString dexPort}";
+        oauth2.skipApprovalScreen = true;
+        connectors = [
+          {
+            type = "github";
+            id = "github";
+            name = "GitHub";
+            config = {
+              clientID = "$GITHUB_CLIENT_ID";
+              clientSecret = "$GITHUB_CLIENT_SECRET";
+              redirectURI = "https://${cfg.domain}/dex/callback";
+              orgs = [
+                {
+                  name = cfg.github.organization;
+                  teams = [ cfg.github.team ];
+                }
+              ];
+              teamNameField = "slug";
+            };
+          }
+        ];
+        staticClients = [
+          {
+            id = "openbao";
+            name = "OpenBao";
+            secretEnv = "OPENBAO_OIDC_CLIENT_SECRET";
+            redirectURIs = [
+              "https://${cfg.domain}/ui/vault/auth/oidc/oidc/callback"
+              "http://localhost:8250/oidc/callback"
+            ];
+          }
+        ];
+      };
+    };
+    systemd.services.dex.environment.DEX_EXPAND_ENV = lib.mkIf sso "1";
+
     environment.systemPackages = [ cfg.package ];
     environment.variables.BAO_ADDR = "unix://${socket}";
 
@@ -97,6 +141,10 @@ in
         forceSSL = true;
         locations."/" = {
           proxyPass = "http://127.0.0.1:${toString cfg.port}";
+          recommendedProxySettings = true;
+        };
+        locations."/dex/" = lib.mkIf sso {
+          proxyPass = "http://127.0.0.1:${toString dexPort}";
           recommendedProxySettings = true;
         };
       };

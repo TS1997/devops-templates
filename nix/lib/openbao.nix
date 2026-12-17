@@ -57,8 +57,7 @@ in
       manifest = pkgs.writeText "openbao-access.json" (builtins.toJSON access);
     in
     {
-      openbao-login = pkgs.callPackage ../pkgs/openbao-login.nix { inherit (access) address; };
-      # Run by an admin session. Additive only: removed declarations keep their access until deleted by hand.
+      # Run by an admin session or CI. Additive only: removed declarations keep their access until deleted by hand.
       openbao-apply = pkgs.writeShellApplication {
         name = "openbao-apply";
         inherit runtimeInputs;
@@ -86,20 +85,27 @@ in
             fi
           }
           ensure_mount secrets kv kv -version=2
-          ensure_mount auth github github
+          ensure_mount auth oidc oidc
           ensure_mount auth github-actions jwt
 
           jq .kv "$m" | bao write kv/config -
-          jq .github "$m" | bao write auth/github/config -
-          jq .jwt "$m" | bao write auth/github-actions/config -
+          # The Dex client secret is only needed on the first run and after rotating it.
+          if [[ -n ''${OPENBAO_OIDC_CLIENT_SECRET:-} ]]; then
+            jq '.oidc.config + {oidc_client_secret: env.OPENBAO_OIDC_CLIENT_SECRET}' "$m" |
+              bao write auth/oidc/config -
+          elif ! bao read auth/oidc/config > /dev/null 2>&1; then
+            echo 'First run: set OPENBAO_OIDC_CLIENT_SECRET to configure the OIDC login.' >&2
+            exit 1
+          fi
+          jq .actions.config "$m" | bao write auth/github-actions/config -
           for name in $(jq -r '.policies | keys[]' "$m"); do
             jq --arg n "$name" '.policies[$n]' "$m" | bao policy write "$name" -
           done
-          for name in $(jq -r '.roles | keys[]' "$m"); do
-            jq --arg n "$name" '.roles[$n]' "$m" | bao write "auth/github-actions/role/$name" -
+          for name in $(jq -r '.oidc.roles | keys[]' "$m"); do
+            jq --arg n "$name" '.oidc.roles[$n]' "$m" | bao write "auth/oidc/role/$name" -
           done
-          for name in $(jq -r '.groups[]' "$m"); do
-            bao write "identity/group/name/$name" type=internal policies="$name"
+          for name in $(jq -r '.actions.roles | keys[]' "$m"); do
+            jq --arg n "$name" '.actions.roles[$n]' "$m" | bao write "auth/github-actions/role/$name" -
           done
         '';
       };

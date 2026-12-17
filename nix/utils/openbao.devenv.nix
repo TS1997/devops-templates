@@ -12,14 +12,11 @@ in
     type = lib.types.nullOr (lib.types.strMatching "https://[^/]+");
     default = null;
     example = "https://credentials.example.com";
-    description = "OpenBao origin for `openbao-login` and `bao` in the shell. Unset leaves both out.";
+    description = "OpenBao origin for `bao` in the shell (sign in with `bao login -method=oidc`). Unset leaves it out.";
   };
 
   config = lib.mkIf (cfg.address != null) {
-    packages = [
-      pkgs.openbao
-      (pkgs.callPackage ../pkgs/openbao-login.nix { inherit (cfg) address; })
-    ];
+    packages = [ pkgs.openbao ];
     env = {
       BAO_ADDR = cfg.address;
       BAO_DISABLE_REDIRECTS = "true";

@@ -31,6 +31,34 @@
       description = "Whether to serve the OpenBao web UI.";
     };
 
+    github = lib.mkOption {
+      type = lib.types.nullOr (
+        lib.types.submodule {
+          options = {
+            organization = lib.mkOption {
+              type = lib.types.str;
+              example = "my-org";
+            };
+            organizationId = lib.mkOption {
+              type = lib.types.ints.positive;
+              description = "Numeric organization ID, required by the CI roles.";
+            };
+            team = lib.mkOption {
+              type = lib.types.str;
+              example = "owners";
+              description = "Slug of the team whose members may sign in, with full access.";
+            };
+            environmentFile = lib.mkOption {
+              type = lib.types.str;
+              description = "Runtime path to a file setting GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET (a GitHub OAuth app) and OPENBAO_OIDC_CLIENT_SECRET.";
+            };
+          };
+        }
+      );
+      default = null;
+      description = "GitHub single sign-on through Dex at https://<domain>/dex.";
+    };
+
     autoUnseal = {
       keyFile = lib.mkOption {
         type = lib.types.nullOr lib.types.str;

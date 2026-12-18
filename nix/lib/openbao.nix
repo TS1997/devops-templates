@@ -4,9 +4,6 @@
       pkgs,
       domain,
       github,
-      nixosConfigurations,
-      # Repository names that need CI access without a hosted site, e.g. [ "my-project" ].
-      extraProjects ? [ ],
       # Repository in the organization whose `deploy` environment may run openbao-apply from master.
       applyFrom ? null,
     }:
@@ -16,22 +13,11 @@
         pkgs.openbao
         pkgs.jq
       ];
-      # Every site config on every host, flattened from sites.<framework>.<name>.
-      sites = lib.concatMap (
-        host: lib.concatMap lib.attrValues (lib.attrValues (host.config.services.ts1997.sites or { }))
-      ) (lib.attrValues nixosConfigurations);
-
-      # Each project gets one build role, even when several hosts or environments declare it.
-      projects = lib.unique (
-        lib.filter (project: project != null) (map (site: site.openbao.project or null) sites)
-        ++ extraProjects
-      );
       access = import ./openbao-access.nix {
         inherit lib;
         inherit
           domain
           github
-          projects
           applyFrom
           ;
       };
@@ -39,7 +25,7 @@
       manifest = pkgs.writeText "openbao-access.json" (builtins.toJSON access);
     in
     {
-      # Run by an admin session or CI. Additive only: removed declarations keep their access until deleted by hand.
+      # Run with a root token or by CI. Additive only: removed declarations keep their access until deleted by hand.
       openbao-apply = pkgs.writeShellApplication {
         name = "openbao-apply";
         inherit runtimeInputs;
@@ -88,6 +74,18 @@
           done
           for name in $(jq -r '.actions.roles | keys[]' "$manifest"); do
             jq --arg name "$name" '.actions.roles[$name]' "$manifest" | bao write "auth/github-actions/role/$name" -
+          done
+
+          # Each kv/apps/<repo>/ folder is the registration: its repository gets app-<repo>-build.
+          apps=$(bao list -format=json kv/metadata/apps) || apps='[]'
+          for repo in $(jq -r '.[] | select(endswith("/")) | rtrimstr("/")' <<< "$apps"); do
+            if [[ ! $repo =~ ^[a-z0-9][a-z0-9_.-]*$ ]]; then
+              echo "Skipping kv/apps/$repo/: not a lowercase GitHub repository name." >&2
+              continue
+            fi
+            app=$(jq --arg repo "$repo" '.appBuild | tojson | gsub("@REPO@"; $repo) | fromjson' "$manifest")
+            jq .policy <<< "$app" | bao policy write "app-$repo-build" -
+            jq .role <<< "$app" | bao write "auth/github-actions/role/app-$repo-build" -
           done
         '';
       };

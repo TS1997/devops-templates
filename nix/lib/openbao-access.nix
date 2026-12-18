@@ -2,13 +2,13 @@
   lib,
   domain,
   github,
-  projects,
   applyFrom,
 }:
 let
   actionsIssuer = "https://token.actions.githubusercontent.com";
   address = "https://${domain}";
   read.capabilities = [ "read" ];
+  list.capabilities = [ "list" ];
   upsert.capabilities = [
     "create"
     "update"
@@ -26,31 +26,31 @@ let
     token_explicit_max_ttl = "10m";
   };
 
-  # Standalone projects bypass the site schema. Validate before building ACL paths.
-  build =
-    project:
-    let
-      name = "app-${project}-build";
-    in
-    assert lib.assertMsg (
-      builtins.match "[a-z0-9]+(-[a-z0-9]+)*" project != null
-    ) "Invalid OpenBao project: ${project}";
-    lib.nameValuePair name {
-      policy.path = {
-        "kv/data/shared/build-pipeline" = read;
-        "kv/data/apps/${project}/build-pipeline" = read;
-      };
-      role = mkRole name "openbao-build" {
-        repository = "${github.organization}/${project}";
-        repository_owner_id = toString github.organizationId;
-        # Any branch and workflow: pushers already control what CI runs. Excludes pull_request(_target), so forks never qualify.
-        event_name = [
-          "push"
-          "workflow_dispatch"
-        ];
-      };
+  # Any branch and workflow: pushers already control what CI runs. Excludes pull_request(_target), so forks never qualify.
+  buildClaims = {
+    repository_owner_id = toString github.organizationId;
+    event_name = [
+      "push"
+      "workflow_dispatch"
+    ];
+  };
+
+  # Any repository in the organization: only the shared build secrets.
+  sharedBuild = {
+    policy.path."kv/data/shared/build-pipeline" = read;
+    role = mkRole "app-build" "openbao-build" buildClaims;
+  };
+
+  # openbao-apply instantiates this for every kv/apps/<repo>/ folder, replacing @REPO@.
+  appBuild = {
+    policy.path = {
+      "kv/data/shared/build-pipeline" = read;
+      "kv/data/apps/@REPO@/build-pipeline" = read;
     };
-  builds = lib.listToAttrs (map build projects);
+    role = mkRole "app-@REPO@-build" "openbao-build" (
+      buildClaims // { repository = "${github.organization}/@REPO@"; }
+    );
+  };
 
   # Admin-equivalent: it can rewrite any policy. Only for a deploy job that already has root on the OpenBao host.
   apply = lib.optionalAttrs (applyFrom != null) {
@@ -69,6 +69,7 @@ let
         "sudo"
       ];
       "kv/config" = upsert;
+      "kv/metadata/apps/".capabilities = [ "list" ];
       # The OIDC config holds the Dex client secret, so only an admin writes it.
       "auth/oidc/config" = read;
       "auth/oidc/role/*" = upsert;
@@ -106,9 +107,9 @@ in
         "${address}/ui/vault/auth/oidc/oidc/callback"
         "http://localhost:8250/oidc/callback"
       ];
-      token_policies = [ "admin" ];
-      token_ttl = "1h";
-      token_max_ttl = "8h";
+      token_policies = [ "team" ];
+      token_ttl = "720h";
+      token_max_ttl = "720h";
     };
   };
 
@@ -117,22 +118,39 @@ in
       oidc_discovery_url = actionsIssuer;
       bound_issuer = actionsIssuer;
     };
-    roles =
-      lib.mapAttrs (_: build: build.role) builds
-      // lib.optionalAttrs (apply ? role) { openbao-apply = apply.role; };
+    roles = {
+      app-build = sharedBuild.role;
+    }
+    // lib.optionalAttrs (apply ? role) { openbao-apply = apply.role; };
   };
 
   policies = {
-    admin.path."*".capabilities = [
-      "create"
-      "read"
-      "update"
-      "patch"
-      "delete"
-      "list"
-      "sudo"
-    ];
+    team.path = {
+      "kv/*".capabilities = [
+        "create"
+        "read"
+        "update"
+        "patch"
+        "delete"
+        "list"
+      ];
+      "kv/config" = read;
+      "sys/policies/acl" = list;
+      "sys/policies/acl/*" = read;
+      "sys/auth" = read;
+      "sys/mounts" = read;
+      "auth/*".capabilities = [
+        "read"
+        "list"
+      ];
+      "identity/*".capabilities = [
+        "read"
+        "list"
+      ];
+    };
+    app-build = sharedBuild.policy;
   }
-  // lib.mapAttrs (_: build: build.policy) builds
   // lib.optionalAttrs (apply ? policy) { openbao-apply = apply.policy; };
+
+  inherit appBuild;
 }

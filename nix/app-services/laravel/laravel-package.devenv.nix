@@ -37,7 +37,10 @@ in
 {
   options.services.ts1997.laravelPackage = lib.mkOption {
     type = util.submodule {
-      imports = [ ./options/laravel-package-options.devenv.nix ];
+      imports = [
+        ./options/laravel-package-options.devenv.nix
+        ../options/app-secrets.devenv.nix
+      ];
     };
     default = { };
     description = "Laravel package development configuration.";
@@ -45,6 +48,12 @@ in
 
   config = lib.mkIf packageCfg.enable {
     env = packageCfg.env;
+
+    services.ts1997.openbao = packageCfg.openbao;
+    services.ts1997.secrets = lib.mkMerge [
+      packageCfg.secrets
+      { composer.useSharedBuildSecrets = packageCfg.composer.auth.enable; }
+    ];
 
     languages.php = {
       enable = true;
@@ -57,8 +66,6 @@ in
         enable = true;
         script = null;
       };
-
-    services.ts1997.secrets.composer.useSharedBuildSecrets = packageCfg.composer.auth.enable;
 
     enterShell = lib.optionalString packageCfg.composer.install.enable ''
       source ${initComposerScript}

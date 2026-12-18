@@ -7,7 +7,6 @@
 {
   imports = [
     ../../monitoring/options/site-monitoring-options.nixos.nix
-    ./openbao.nixos.nix
   ];
 
   options = {

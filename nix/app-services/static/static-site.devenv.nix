@@ -10,7 +10,10 @@ in
 {
   options.services.ts1997.staticSite = lib.mkOption {
     type = util.submodule {
-      imports = [ ../options/app-hosts.devenv.nix ];
+      imports = [
+        ../options/app-hosts.devenv.nix
+        ../options/app-secrets.devenv.nix
+      ];
 
       options = {
         enable = lib.mkEnableOption "a static site built with npm and deployed with static-deploy.yml";
@@ -36,6 +39,8 @@ in
 
   config = lib.mkIf siteCfg.enable {
     services.ts1997.nodejs = siteCfg.nodejs;
+    services.ts1997.openbao = siteCfg.openbao;
+    services.ts1997.secrets = siteCfg.secrets;
 
     processes = lib.mkIf (siteCfg.nodejs.enable && siteCfg.nodejs.script != null) {
       nodejs.exec = siteCfg.nodejs.script;

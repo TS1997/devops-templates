@@ -10,7 +10,10 @@ in
 {
   options.services.ts1997.symfonySite = lib.mkOption {
     type = util.submodule {
-      imports = [ ../options/app-hosts.devenv.nix ];
+      imports = [
+        ../options/app-hosts.devenv.nix
+        ../options/app-secrets.devenv.nix
+      ];
 
       options = {
         enable = lib.mkEnableOption "a Symfony application deployed with symfony-deploy.yml";
@@ -50,7 +53,11 @@ in
       composer.install.enable = siteCfg.composer.install.enable;
     };
 
-    services.ts1997.secrets.composer.useSharedBuildSecrets = siteCfg.composer.auth.enable;
+    services.ts1997.openbao = siteCfg.openbao;
+    services.ts1997.secrets = lib.mkMerge [
+      siteCfg.secrets
+      { composer.useSharedBuildSecrets = siteCfg.composer.auth.enable; }
+    ];
 
     services.ts1997.nodejs = siteCfg.nodejs;
 

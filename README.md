@@ -135,18 +135,20 @@ services.ts1997.secrets = {
 
 Drop a shared registry with `composer.registries."packages.bravomedia.se".enable = false;`.
 
+Every app service (`laravelSite`, `laravelPackage`, `wordpressSite`, `symfonySite`, `bravoadminSite`, `staticSite`) also accepts `openbao` and `secrets` and passes them on to `services.ts1997.openbao` and `services.ts1997.secrets`, e.g. `services.ts1997.laravelSite.secrets.build.FONTAWESOME_TOKEN.description = "…";`.
+
 ### With OpenBao (team projects)
 
 ```nix
 services.ts1997.openbao = {
   address = "https://credentials.bravomedia.se";
-  project = "my-repo"; # the GitHub repository name
+  repository = "my-repo"; # the GitHub repository name; only with project secrets
 };
 ```
 
-- Shared values (`TS1997_COMPOSER_USER`/`_PASS`, `BRAVO_COMPOSER_USER`/`_PASS`, the npm tokens) are fields of `kv/shared/build-pipeline`; project values are fields of `kv/apps/<project>/build-pipeline`, named like the variable.
-- Locally: `bao login -method=oidc` once, then `direnv reload`. Without a session the shell still opens and says what's missing.
-- CI: register the project in terraflake (`openbao.project` on the site, or its repository name in `extraProjects`), and let the caller grant the token in its job: `permissions: { contents: read, id-token: write }`. Any workflow in the repository can log in on `push` or `workflow_dispatch` (not on pull requests), including your own workflows that use `devenv-setup`. Callers pass secrets by name (`SSH_KEY: ${{ secrets.SSH_KEY }}`): `secrets: inherit` only works within one organization, and these workflows live in `TS1997`.
+- Shared values (`TS1997_COMPOSER_USER`/`_PASS`, `BRAVO_COMPOSER_USER`/`_PASS`, the npm tokens) are fields of `kv/shared/build-pipeline`; project values are fields of `kv/apps/<repository>/build-pipeline`, named like the variable.
+- Locally: `bao login -method=oidc` once (the session lasts 30 days), then `direnv reload`. Without a session the shell still opens and says what's missing.
+- CI: let the caller grant the token in its job: `permissions: { contents: read, id-token: write }`. Every repository in the organization can read the shared values (role `app-build`). Project values need `repository` and the document `kv/apps/<repo>/build-pipeline`; terraflake's next `openbao-apply` then creates the role `app-<repo>-build` for that repository. Any workflow in the repository can log in on `push` or `workflow_dispatch` (not on pull requests), including your own workflows that use `devenv-setup`. Callers pass secrets by name (`SSH_KEY: ${{ secrets.SSH_KEY }}`): `secrets: inherit` only works within one organization, and these workflows live in `TS1997`.
 
 ### Without OpenBao (personal projects)
 

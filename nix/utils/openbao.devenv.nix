@@ -16,11 +16,15 @@ in
       description = "OpenBao origin for `bao` in the shell (sign in with `bao login -method=oidc`) and services.ts1997.secrets. Unset leaves both out.";
     };
 
-    project = lib.mkOption {
-      type = lib.types.nullOr (lib.types.strMatching "[a-z0-9]+(-[a-z0-9]+)*");
+    repository = lib.mkOption {
+      type = lib.types.nullOr (lib.types.strMatching "[a-z0-9][a-z0-9_.-]*");
       default = null;
       example = "weland-configurators";
-      description = "GitHub repository name: OpenBao reads apps/<project>/ and CI logs in as app-<project>-build.";
+      description = ''
+        GitHub repository name, only for project secrets in apps/<repository>/. CI then logs in as
+        app-<repository>-build, which openbao-apply creates for every kv/apps/<repo>/ folder;
+        without it CI reads shared secrets only.
+      '';
     };
   };
 

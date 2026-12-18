@@ -37,7 +37,10 @@ in
 {
   options.services.ts1997.bravoadminSite = lib.mkOption {
     type = util.submodule {
-      imports = [ ./options/bravoadmin-options.devenv.nix ];
+      imports = [
+        ./options/bravoadmin-options.devenv.nix
+        ../options/app-secrets.devenv.nix
+      ];
     };
     default = { };
     description = "Bravoadmin (Yii) site configuration";
@@ -45,6 +48,9 @@ in
 
   config = lib.mkIf siteCfg.enable {
     env = defaultEnv // siteCfg.env;
+
+    services.ts1997.openbao = siteCfg.openbao;
+    services.ts1997.secrets = siteCfg.secrets;
 
     services.ts1997.phpfpm = {
       enable = true;

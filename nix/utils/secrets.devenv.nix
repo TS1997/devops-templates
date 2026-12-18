@@ -94,8 +94,8 @@ let
       providers = {
         shared = document "shared/build-pipeline";
       }
-      // lib.optionalAttrs (bao.project != null) {
-        project = document "apps/${bao.project}/build-pipeline";
+      // lib.optionalAttrs (bao.repository != null) {
+        project = document "apps/${bao.repository}/build-pipeline";
       };
     }
   );
@@ -117,7 +117,7 @@ let
   loadSecrets = pkgs.writeShellApplication {
     name = "load-secrets";
     inherit runtimeInputs;
-    # The missing-project and missing-source branches exit before the rest of the script.
+    # The missing-source branch exits before the rest of the script.
     excludeShellChecks = [ "SC2317" ];
     text = ''
       set +x
@@ -126,13 +126,14 @@ let
       ${
         if provider != null then
           "export SECRETSPEC_PROVIDER=${lib.escapeShellArg provider}"
-        else if useOpenbao && bao.project == null then
-          ''
-            echo "::error::Set services.ts1997.openbao.project to the GitHub repository name and register it in terraflake"
-            exit 1
-          ''
         else if useOpenbao then
           ''
+            ${lib.optionalString (bao.repository != null) ''
+              if [[ ''${GITHUB_REPOSITORY#*/} != ${lib.escapeShellArg bao.repository} ]]; then
+                echo "::error::services.ts1997.openbao.repository is ${bao.repository} but this is $GITHUB_REPOSITORY"
+                exit 1
+              fi
+            ''}
             if [[ -z ''${ACTIONS_ID_TOKEN_REQUEST_URL:-} ]]; then
               echo "::error::OpenBao needs 'permissions: id-token: write' on the calling job"
               exit 1
@@ -140,7 +141,9 @@ let
             jwt=$(curl -fsS -H @<(printf 'Authorization: bearer %s\n' "$ACTIONS_ID_TOKEN_REQUEST_TOKEN") \
               "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=openbao-build" | jq -er .value)
             echo "::add-mask::$jwt"
-            BAO_TOKEN=$(jq -n --arg jwt "$jwt" '{role: "app-${bao.project}-build", jwt: $jwt}' |
+            BAO_TOKEN=$(jq -n --arg jwt "$jwt" '{role: "${
+              if bao.repository != null then "app-${bao.repository}-build" else "app-build"
+            }", jwt: $jwt}' |
               curl -fsS -X POST --data @- ${lib.escapeShellArg bao.address}/v1/auth/github-actions/login |
               jq -er .auth.client_token)
             unset jwt
@@ -181,7 +184,7 @@ let
       shared = lib.mkOption {
         type = lib.types.bool;
         default = false;
-        description = "Read from OpenBao's shared/build-pipeline instead of apps/<project>/build-pipeline.";
+        description = "Read from OpenBao's shared/build-pipeline instead of apps/<repository>/build-pipeline.";
       };
       required = lib.mkOption {
         type = lib.types.bool;
@@ -207,7 +210,7 @@ let
       shared = lib.mkOption {
         type = lib.types.bool;
         default = false;
-        description = "Both secrets are in OpenBao's shared/build-pipeline instead of apps/<project>/build-pipeline.";
+        description = "Both secrets are in OpenBao's shared/build-pipeline instead of apps/<repository>/build-pipeline.";
       };
     };
   };
@@ -247,8 +250,8 @@ in
 
     name = lib.mkOption {
       type = lib.types.str;
-      default = if bao.project != null then bao.project else baseNameOf config.devenv.root;
-      defaultText = "services.ts1997.openbao.project, else the project directory name";
+      default = if bao.repository != null then bao.repository else baseNameOf config.devenv.root;
+      defaultText = "services.ts1997.openbao.repository, else the project directory name";
       description = "SecretSpec project name, part of where keyring and dotenv providers store values.";
     };
 
@@ -304,8 +307,8 @@ in
       assertions = [
         {
           assertion =
-            !useOpenbao || bao.project != null || lib.all (secret: secret.shared) (lib.attrValues cfg.build);
-          message = "services.ts1997.secrets.build has project secrets in OpenBao; set services.ts1997.openbao.project to the GitHub repository name.";
+            !useOpenbao || bao.repository != null || lib.all (secret: secret.shared) (lib.attrValues cfg.build);
+          message = "services.ts1997.secrets.build has project secrets in OpenBao; set services.ts1997.openbao.repository to the GitHub repository name.";
         }
       ];
 

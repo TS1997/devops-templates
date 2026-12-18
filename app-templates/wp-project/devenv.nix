@@ -15,10 +15,9 @@ in
   config = {
     name = name;
 
-    services.ts1997.openbao.address = "https://credentials.bravomedia.se";
-
     services.ts1997.wordpressSite = {
       enable = true;
+      openbao.address = "https://credentials.bravomedia.se";
       domain = "${name}.test";
       appName = name;
 

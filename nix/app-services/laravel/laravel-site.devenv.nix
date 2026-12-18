@@ -59,7 +59,11 @@ in
 
     services.ts1997.nodejs = siteCfg.nodejs;
 
-    services.ts1997.secrets.composer.useSharedBuildSecrets = siteCfg.composer.auth.enable;
+    services.ts1997.openbao = siteCfg.openbao;
+    services.ts1997.secrets = lib.mkMerge [
+      siteCfg.secrets
+      { composer.useSharedBuildSecrets = siteCfg.composer.auth.enable; }
+    ];
 
     services.ts1997.nginx = {
       enable = true;

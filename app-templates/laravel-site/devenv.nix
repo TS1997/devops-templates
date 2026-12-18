@@ -4,10 +4,9 @@ let
 in
 {
   config = {
-    services.ts1997.openbao.address = "https://credentials.bravomedia.se";
-
     services.ts1997.laravelSite = {
       enable = true;
+      openbao.address = "https://credentials.bravomedia.se";
       appName = siteName;
       domain = "${siteSlug}.local";
       database = {

@@ -9,7 +9,10 @@ let
   inherit (lib) types mkOption mkEnableOption;
 in
 {
-  imports = [ ./app-hosts.devenv.nix ];
+  imports = [
+    ./app-hosts.devenv.nix
+    ./app-secrets.devenv.nix
+  ];
 
   options = {
     port = mkOption {

@@ -26,6 +26,9 @@ in
       enable = cfg.enable;
       package = cfg.package;
 
+      # MySQL 8 keeps binlogs 30 days by default and fills the disk; nothing replicates.
+      settings.mysqld.binlog_expire_logs_seconds = lib.mkDefault 86400;
+
       initialDatabases = map (dbCfg: {
         name = dbCfg.name;
       }) cfg.databases;

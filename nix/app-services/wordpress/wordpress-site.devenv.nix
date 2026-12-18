@@ -51,7 +51,7 @@ in
   config = lib.mkIf (siteCfg.enable) {
     env = defaultEnv // siteCfg.env;
 
-    packages = with pkgs; [ wp-cli ];
+    packages = [ (pkgs.wp-cli.override { php = siteCfg.phpPool.fullPackage; }) ];
 
     services.ts1997.nodejs = siteCfg.nodejs;
 
